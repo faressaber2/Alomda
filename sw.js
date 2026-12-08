@@ -1,0 +1,98 @@
+/* العمدة — Service Worker (تحديث تلقائي) */
+const VER = 'omda-v5';           // غيّر الرقم لو عدّلت ملفات الأيقونات أو الـ manifest
+const SHELL = 'shell-' + VER;
+const RUNTIME = 'rt-' + VER;
+const PRECACHE = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './fawry-logo.png'];
+const INDEX = './index.html';
+const HASH_KEY = './__index-hash';
+
+async function sha(buf) {
+  const d = await crypto.subtle.digest('SHA-1', buf);
+  return Array.from(new Uint8Array(d)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// يخزّن index.html ومعاه بصمته؛ يرجّع true لو البصمة اتغيّرت عن اللي كان مخزّن قبله
+async function storeIndex(res) {
+  const copy = res.clone();
+  const h = await sha(await res.arrayBuffer());
+  const cache = await caches.open(SHELL);
+  const prevRes = await cache.match(HASH_KEY);
+  const prev = prevRes ? await prevRes.text() : null;
+  await cache.put(INDEX, copy);
+  await cache.put(HASH_KEY, new Response(h));
+  return prev !== null && prev !== h;
+}
+
+async function notify() {
+  const all = await self.clients.matchAll({ type: 'window' });
+  all.forEach(c => c.postMessage({ type: 'UPDATED' }));
+}
+
+async function checkUpdate() {
+  try {
+    const res = await fetch(INDEX, { cache: 'no-store' });
+    if (!res.ok) return;
+    if (await storeIndex(res)) await notify();
+  } catch (e) { /* مفيش نت */ }
+}
+
+self.addEventListener('install', e => {
+  e.waitUntil((async () => {
+    const c = await caches.open(SHELL);
+    await c.addAll(PRECACHE);
+    try { const r = await fetch(INDEX, { cache: 'no-store' }); if (r.ok) await storeIndex(r); } catch (err) {}
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => ![SHELL, RUNTIME].includes(k)).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('message', e => {
+  if (e.data && e.data.type === 'CHECK') e.waitUntil(checkUpdate());
+});
+
+const STATIC_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com', 'res.cloudinary.com', 'images.unsplash.com'];
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  // الصفحة: الشبكة أولاً، ولو مفيش نت تفتح آخر نسخة محفوظة
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req)
+        .then(res => { if (res.ok) e.waitUntil(storeIndex(res.clone()).catch(() => {})); return res; })
+        .catch(() => caches.match(INDEX))
+    );
+    return;
+  }
+
+  // ملفات التطبيق: من الكاش فوراً وتتحدث في الخلفية
+  if (url.origin === location.origin) {
+    e.respondWith(
+      caches.open(SHELL).then(cache => cache.match(req).then(hit => {
+        const net = fetch(req).then(res => { if (res.ok) cache.put(req, res.clone()); return res; }).catch(() => hit);
+        return hit || net;
+      }))
+    );
+    return;
+  }
+
+  // الخطوط والمكتبات والصور
+  if (STATIC_HOSTS.includes(url.hostname)) {
+    e.respondWith(
+      caches.open(RUNTIME).then(cache => cache.match(req).then(hit => {
+        const net = fetch(req).then(res => { if (res.ok || res.type === 'opaque') cache.put(req, res.clone()); return res; }).catch(() => hit);
+        return hit || net;
+      }))
+    );
+  }
+  // Firebase Auth / Firestore وغيرها: بدون كاش
+});
