@@ -15,14 +15,16 @@
   'use strict';
 
   var QUICK_QUESTIONS = [
-    { id: 'fastest-iphone-cable', label: 'أسرع وصلة آيفون', prompt: 'عايز أسرع وصلة شحن لآيفون، عندكم إيه؟' },
-    { id: 'best-charger', label: 'أفضل شاحن', prompt: 'عايز أفضل شاحن عندكم، أختار إيه؟' },
-    { id: 'speaker', label: 'عندكم سبيكر؟', prompt: 'عندكم سبيكر بلوتوث؟ إيه المتاح وأسعاره؟' },
-    { id: 'earbuds', label: 'سماعات بلوتوث', prompt: 'عندكم سماعات بلوتوث؟ إيه أحسن واحد عندكم؟' },
-    { id: 'case', label: 'جرابات', prompt: 'عندكم جرابات؟ عايز أعرف المتاح.' },
-    { id: 'powerbank', label: 'باور بانك', prompt: 'عايز باور بانك، إيه المناسب ليا؟' },
-    { id: 'cheapest-cable', label: 'أرخص وصلة', prompt: 'إيه أرخص وصلة عندكم؟' },
-    { id: 'delivery', label: 'الحد الأدنى والتوصيل', prompt: 'الحد الأدنى للطلب كام والتوصيل بكام وبتوصلوا فين؟' }
+    { id: 'fastest-charger', label: 'عايز أسرع شاحن', prompt: 'عايز أسرع شاحن عندكم، أختار إيه؟' },
+    { id: 'iphone-cable', label: 'أحسن وصلة آيفون', prompt: 'أحسن وصلة آيفون عندكم إيه؟' },
+    { id: 'price', label: 'السعر كام؟', prompt: 'السعر كام؟' },
+    { id: 'shipping-time', label: 'الشحن بيوصل امتى؟', prompt: 'الشحن بيوصل امتى؟' },
+    { id: 'warranty', label: 'في ضمان؟', prompt: 'في ضمان على المنتجات؟' },
+    { id: 'in-stock', label: 'متاح ولا لأ؟', prompt: 'متاح ولا لأ؟' },
+    { id: 'wholesale', label: 'عايز أطلب بالجملة', prompt: 'عايز أطلب بالجملة، إيه نظام الكميات والأسعار؟' },
+    { id: 'return', label: 'عايز أرجّع منتج', prompt: 'عايز أرجّع منتج، أعمل إيه؟' },
+    { id: 'cancel', label: 'عايز ألغي طلبي', prompt: 'عايز ألغي طلبي، أعمل إيه؟' },
+    { id: 'branches', label: 'عندكم فروع؟', prompt: 'عندكم فروع؟' }
   ];
 
   var STYLE = [

@@ -40,20 +40,14 @@ function buildSystemPrompt(products, store) {
   const context = [
     'بيانات المتجر الحالية (JSON). دي المصدر الوحيد المسموح:',
     JSON.stringify({ products: list, store: storeInfo }),
+    'دليل الحقول: name=اسم المنتج، price=سعر القطعة، oldPrice=السعر قبل الخصم، moq=أقل كمية، stock=المتاح، category=القسم، sub=القسم الفرعي، description=الوصف، active=معروض.',
+    'store.disc = شرائح خصم الكمية [{min,pct}]، store.lastOrder = آخر طلب للعميل أو null.',
     list.length
       ? `عدد المنتجات في البيانات: ${list.length}.`
       : 'مفيش منتجات في البيانات دلوقتي — قول للعميل إنك مش لاقي المنتجات واعرض عليه خدمة العملاء.',
+    'الإخراج: JSON بس بالشكل {"reply":"...","products":[ids],"handoff":""} — من غير أي كلام قبله أو بعده.',
   ].join('\n');
-  const cards = [
-    'اقتراح المنتجات (مهم):',
-    'لو رشحت منتج أو أكتر في ردك، ضيف في آخر الرد سطر واحد بالظبط بالشكل ده:',
-    '@@PRODUCTS: id1, id2@@',
-    'واكتب الـid زي ما هو في البيانات بالحرف. متكتبش السطر خالص لو مش راشح منتجات. الحد الأقصى 6 منتجات.',
-    'العميل بيشوف كارت بصورة المنتج واسمه وسعره وزرار إضافة للسلة، فمتعيدش كتابة الأسعار كلها في النص.',
-    'ولو حوّلت العميل لخدمة العملاء، ضيف في آخر الرد سطر واحد بالظبط:',
-    '@@HANDOFF: ملخص قصير في سطر واحد للي العميل عايزه (من غير اسمه ولا رقمه)@@',
-  ].join('\n');
-  return `${CUSTOMER_SYSTEM_PROMPT}\n\n---\n\n${cards}\n\n---\n\n${context}`;
+  return `${CUSTOMER_SYSTEM_PROMPT}\n\n---\n\n${context}`;
 }
 
 // الموديل بيحط في آخر الرد سطر @@PRODUCTS: id1, id2@@ — بنشيله من النص
@@ -76,6 +70,29 @@ function splitHandoff(text) {
   const summary = m[1].replace(/\s+/g, ' ').trim().slice(0, 300);
   const reply = raw.replace(m[0], '').replace(/\n{3,}/g, '\n\n').trim();
   return { reply, handoff: summary };
+}
+
+// الموديل بيرجّع JSON {"reply","products","handoff"} — وبنقبل كمان الصيغة القديمة
+// (@@PRODUCTS: ids@@ / @@HANDOFF: ملخص@@) لو الموديل رجع نص عادي.
+function parseModelOutput(text, products) {
+  const raw = String(text || '').trim();
+  const known = new Set((Array.isArray(products) ? products : []).map((x) => x && x.id).filter(Boolean).map(String));
+  const a = raw.indexOf('{');
+  const b = raw.lastIndexOf('}');
+  if (a > -1 && b > a) {
+    let obj = null;
+    try { obj = JSON.parse(raw.slice(a, b + 1)); } catch { obj = null; }
+    if (obj && typeof obj === 'object' && typeof obj.reply === 'string') {
+      const ids = (Array.isArray(obj.products) ? obj.products : [])
+        .map((x) => String(x == null ? '' : x).trim().replace(/^["'`]|["'`]$/g, ''))
+        .filter((x) => known.has(x));
+      const handoff = typeof obj.handoff === 'string' ? obj.handoff.replace(/\s+/g, ' ').trim().slice(0, 300) : '';
+      return { reply: String(obj.reply).trim(), ids: ids.slice(0, 6), handoff };
+    }
+  }
+  const hand = splitHandoff(raw);
+  const parsed = splitProductIds(hand.reply, products);
+  return { reply: parsed.reply, ids: parsed.ids, handoff: hand.handoff || '' };
 }
 
 function json(res, status, payload) {
@@ -116,13 +133,12 @@ export default async function handler(req, res) {
   const messages = [...history, { role: 'user', content: message }];
 
   try {
-    const out = await askAI({ system, messages, temperature: 0.35, maxTokens: 700 });
-    const hand = splitHandoff(out.text);
-    const parsed = splitProductIds(hand.reply, body.products);
+    const out = await askAI({ system, messages, temperature: 0.35, maxTokens: 800 });
+    const parsed = parseModelOutput(out.text, body.products);
     return json(res, 200, {
       reply: parsed.reply || 'معلش، مفيش رد واضح. جرب تسأل بطريقة تانية أو كلم خدمة العملاء.',
       products: parsed.ids,
-      handoff: hand.handoff || '',
+      handoff: parsed.handoff || '',
       provider: out.provider,
       model: out.model,
       fallback: out.fallback

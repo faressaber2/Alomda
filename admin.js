@@ -323,16 +323,25 @@ const ocard=o=>{const s=o.shop||{},rv=retVal(o._id),paid=r2(o.paid||0),net=r2((o
 /* تغيير حالة الطلب مع خصم/إرجاع المخزون */
 const chgStatus=(id,v)=>{const ref=DB.doc("orders/"+id);return ref.get().then(d=>{const o=d.data()||{},dc=["processing","shipped","done"].indexOf(v)>-1,sg=(dc&&!o.stk)?-1:((v=="new"||v=="cancelled")&&o.stk)?1:0,b=DB.batch();let ch=Promise.resolve(0);
  if(!sg){b.update(ref,{status:v})}else{const m={};(o.items||[]).forEach(i=>{m[i.id]=(m[i.id]||0)+i.q*sg});ch=stockOps(b,m,(sg<0?"خصم طلب ":"إرجاع طلب ")+sid(id));b.update(ref,{status:v,stk:sg<0})}
- return ch.then(n=>b.commit().then(()=>{alog("order","طلب "+sid(id)+" ("+((o.shop||{}).n||"")+") ← "+stn(v));try{if(o.uid&&v!==o.status)pushNotify(o.uid,(PUSH_ST[v]||"تحديث على طلبك")+" — "+sid(id),(PUSH_ST[v]||"في تحديث على طلبك"),{order:id,status:v})}catch(e){}const r={n,sg};if((v=="shipped"||v=="done")&&!o.inv)return issueInv(id).then(()=>r,e=>{console.error(e);toast("الحالة اتغيّرت بس الفاتورة ما اتعملتش");return r});return r}))})};
+ return ch.then(n=>b.commit().then(()=>{alog("order","طلب "+sid(id)+" ("+((o.shop||{}).n||"")+") ← "+stn(v));try{if(o.uid&&v!==o.status){const tx=PUSH_TXT[v];if(tx)pushNotify(o.uid,tx.t,tx.b(sid(id)),{order:id,status:v});else pushNotify(o.uid,"تحديث على طلبك","في تحديث على طلب رقم "+sid(id),{order:id,status:v})}}catch(e){}const r={n,sg};if((v=="shipped"||v=="done")&&!o.inv)return issueInv(id).then(()=>r,e=>{console.error(e);toast("الحالة اتغيّرت بس الفاتورة ما اتعملتش");return r});return r}))})};
 
 /* إشعار ويب للعميل لما حالة طلبه تتغير — بيمر على /api/push (OneSignal) بالتوكن بتاع الأدمن */
 const pushNotify=(uid,title,body,data)=>{try{
   if(!uid||!window.fetch)return;
   const tk=(window.omdaIdToken?window.omdaIdToken():(window.AU&&AU.currentUser?AU.currentUser.getIdToken():Promise.resolve("")));
   Promise.resolve(tk).then(t=>fetch("/api/push",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},
-    body:JSON.stringify({uid:uid,headings:{ar:"العمدة",en:"Alomda"},contents:{ar:title,en:body},data:data||{},url:"/"})})).catch(()=>{});
+    body:JSON.stringify({uid:uid,headings:{ar:String(title||"العمدة"),en:"Alomda"},contents:{ar:String(body||title||"في تحديث على طلبك"),en:String(body||"Order update")},data:data||{},url:"/"})})).catch(()=>{});
 }catch(e){}};
 const PUSH_ST={new:"تم استلام طلبك",processing:"طلبك بيتجهز",shipped:"طلبك في الطريق",done:"طلبك وصل",cancelled:"طلبك اتلغى"};
+/* نصوص الإشعارات الرسمية — العنوان لحد 30 حرف والنص لحد 90، {رقم_الطلب} = رقم الطلب الحقيقي */
+const PUSH_TXT={
+ new:{t:"استلمنا طلبك ✅",b:n=>"استلمنا طلبك رقم "+n+" وهنكلمك نأكده معاك قبل الشحن. شكرًا لثقتك في العمدة."},
+ processing:{t:"طلبك بيتجهز 📦",b:n=>"بنحضر طلبك رقم "+n+" دلوقتي، وهنبلغك أول ما يطلع مع المندوب."},
+ shipped:{t:"طلبك في الطريق 🛵",b:n=>"المندوب في السكة ليك بطلب رقم "+n+". خليك مستعد واستلمه."},
+ done:{t:"طلبك وصل ✅",b:n=>"طلبك رقم "+n+" اتسلم. لو فيه أي حاجة مش عاجبانك كلمنا وإحنا معاك."},
+ cancelled:{t:"الطلب اتلغى",b:n=>"طلبك رقم "+n+" اتلغى. لو مش انت اللي لغيت الطلب كلمنا فورًا."},
+ returned:{t:"المرتجع اتسجل",b:n=>"سجلنا مرتجع الطلب رقم "+n+". الفلوس هترجعلك خلال ٣ أيام عمل."}
+};
 
 /* ===== الإشعارات: إرسال لكل المستخدمين + تشغيلها على الجهاز ده ===== */
 const notifBox = () => sec("dx-12","الإشعارات",`<span class="dx-lb">OneSignal</span>`,
