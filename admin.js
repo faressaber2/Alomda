@@ -1128,6 +1128,7 @@ const asstQuick = k => {
 V.assistant = () => {
   vw(["products", "orders", "msgs"], () => {
     $("v").innerHTML = '<div class="dx-top"><h1>الذكاء الاصطناعي</h1><p class="mut">مساعد لوحة الإدارة: يسأل في بيانات المتجر، يجهّز التعديلات، ويقرا صور المنتجات — ومفيش حاجة بتتحفظ غير لما توافق.</p></div>' +
+      '<div class="c" style="padding:12px 14px;margin-bottom:10px"><b style="display:block;font-size:15px;margin-bottom:4px">مولّد 200 منتج</b><div class="mut" style="font-size:12px;margin-bottom:8px">بيولّد 200 منتج موزّعين على كل أقسام المتجر بصور حقيقية، معلّمين بـ seed200 عشان تمسحهم بضغطة.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b" type="button" onclick="ADM.seedAsk()">توليد 200 منتج</button><button class="b2" type="button" onclick="ADM.seedDel()">حذف دفعة الـ200</button></div><div id="seed-box"></div></div>' +
       '<div class="c" style="padding:0;overflow:hidden">' +
         '<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--ac);color:var(--acink,#fff)">' +
           '<span style="width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);font-size:17px">🤖</span>' +
@@ -1153,7 +1154,145 @@ V.assistant = () => {
   });
 };
 
+/* ===================== مولّد 200 منتج ===================== */
+const SEED_N = 200;
+const SEED_BATCH = "seed200";
+/* صور حقيقية متأكد إنها بتحمّل (Unsplash مباشر بمقاس 400) */
+const SEED_IMG = {
+  cable: "1579675397338-7a83f91a51e7", charge: "1638803782506-d975a6809f43",
+  spk: "1608043152269-423dbba4e7e1", buds: "1590658268037-6bf12165a8df",
+  audio: "1505740420928-5e560c06d30e", cases: "1541872703-74c5e44368f9",
+  screens: "1512499617640-c74ae3a79d37", headph: "1583394838336-acd977736f90",
+  memory: "1591409952959-a0130aeb4d36", stands: "1586953208448-b95a79798f07",
+  neck: "1606220945770-b5b6c2c55bf1", wireless: "1593642632823-8f785ba67e45",
+  smart: "1523275335684-37898b6baf30", power: "1609091839311-d5365f9ff1c5",
+  mobiles: "1511707171634-5f897ff02aa9", misc: "1526170375885-4d8ecf77b99f"
+};
+const SEED_NAMES = {
+  cable: ["كابل لايتنينج 1 متر", "كابل Type-C 60 وات", "كابل مايكرو 2 متر", "كابل شحن سريع 3 متر", "وصلة أوكس 1.5 متر", "كابل تايب سي مجدول"],
+  charge: ["شاحن 20 وات", "شاحن 25 وات", "شاحن GaN 65 وات", "شاحن سيارة 30 وات", "رأس شاحن 33 وات", "شاحن متعدد المنافذ 40 وات"],
+  spk: ["سبيكر بلوتوث صغير", "سبيكر محمول 10 وات", "ميكروفون لاسلكي", "سبيكر مقاوم للماء 5 وات"],
+  buds: ["سماعة بلوتوث TWS", "سماعة رياضية مقاومة للماء", "سماعة بلوتوث للمكالمات"],
+  audio: ["سماعة سلكية بصوت نقي", "سماعة أذن عازلة للضوضاء", "هيدست للمكالمات"],
+  cases: ["جراب سيليكون شفاف", "جراب مقاوم للصدمات", "جراب جلد طبيعي", "كفر ماج سيف"],
+  screens: ["سكرين حماية زجاج 9H", "سكرين برايفسي", "واقي شاشة مطفي"],
+  headph: ["هيدفون بلوتوث", "هيدفون جيمنج", "هيدفون عازل للضوضاء"],
+  memory: ["ميموري كارد 32 جيجا", "فلاشة 64 جيجا", "فلاشة 128 جيجا"],
+  stands: ["حامل موبايل للسيارة", "ترايبود موبايل", "رينج لايت للتصوير", "حامل مكتبي"],
+  neck: ["حبل موبايل معدني", "حبل موبايل جلد"],
+  wireless: ["شاحن لاسلكي 15 وات", "ستاند شحن لاسلكي"],
+  smart: ["ساعة سمارت", "سوار رياضي", "ساعة ذكية للأطفال"],
+  power: ["باور بانك 10000", "باور بانك 20000", "باور بانك 30000 سريع"],
+  mobiles: ["موبايل اقتصادي", "تابلت صغير"],
+  misc: ["منظم كابلات", "حافظة سماعات", "عدسة موبايل"]
+};
+const SEED_PRICE = { cable: 85, charge: 210, spk: 350, buds: 480, audio: 160, cases: 90, screens: 60, headph: 520, memory: 240, stands: 130, neck: 45, wireless: 320, smart: 750, power: 420, mobiles: 3200, misc: 70 };
+const SEED_EMOJI = { cable: "🔗", charge: "⚡", spk: "🔊", buds: "🎧", audio: "🎵", cases: "📱", screens: "🛡️", headph: "🎧", memory: "💾", stands: "🗜️", neck: "🧵", wireless: "🔌", smart: "⌚", power: "🔋", mobiles: "📲", misc: "📦" };
+
+const seedCats = () => {
+  const seen = {}, out = [];
+  (C.products || []).forEach(p => { if (p.c && !seen[p.c]) { seen[p.c] = 1; out.push(p.c); } });
+  if (!out.length) Object.keys(SEED_NAMES).forEach(k => { if (!seen[k]) { seen[k] = 1; out.push(k); } });
+  return out;
+};
+const seedMaxId = () => {
+  let m = 0;
+  (C.products || []).forEach(p => { const v = +p.id; if (v > m) m = v; });
+  return m;
+};
+const seedPlan = () => {
+  const cats = seedCats();
+  const per = Math.floor(SEED_N / cats.length);
+  let rem = SEED_N - per * cats.length;
+  return cats.map(c => { const n = per + (rem-- > 0 ? 1 : 0); return [c, n]; });
+};
+const seedBuild = () => {
+  const plan = seedPlan(), docs = [];
+  let id = seedMaxId() + 1;
+  plan.forEach(pair => {
+    const c = pair[0], n = pair[1];
+    const names = SEED_NAMES[c] || [((window.CN || {})[c] || c) + " — موديل"];
+    const base = SEED_PRICE[c] || 120;
+    for (let i = 0; i < n; i++) {
+      const nm = names[i % names.length];
+      const tag = i < names.length ? "" : " " + (i < names.length * 2 ? "برو" : i < names.length * 3 ? "بلس" : "إصدار " + (Math.floor(i / names.length) + 1));
+      const price = Math.round((base + (i % 7) * Math.round(base * 0.12)) / 5) * 5;
+      docs.push({
+        id: id++, n: nm + tag, p: price, o: i % 3 === 0 ? Math.round(price * 1.35 / 5) * 5 : null,
+        c: c, e: SEED_EMOJI[c] || "📦", h: (i * 37) % 360,
+        d: "منتج تجريبي من دفعة الـ200 — يتعدل أو يتمسح من تاب المنتجات.",
+        s: 6 + (i * 5) % 60, m: 1 + (i % 4) * 2, active: true,
+        img: "https://images.unsplash.com/photo-" + (SEED_IMG[c] || SEED_IMG.misc) + "?auto=format&fit=crop&w=400&h=400&q=70",
+        batch: SEED_BATCH
+      });
+    }
+  });
+  return docs;
+};
+const seedBox = () => $("seed-box");
+
+window.ADM.seedAsk = () => {
+  const plan = seedPlan(), box = seedBox();
+  if (!box) return;
+  const total = plan.reduce((a, b) => a + b[1], 0);
+  box.innerHTML = '<div style="border:1px solid var(--ln);border-radius:14px;padding:12px;margin-top:10px">' +
+    '<b style="display:block;margin-bottom:6px">تأكيد التوليد</b>' +
+    '<div style="font-size:13px;margin-bottom:8px">هيتضاف <b>' + total + '</b> منتج جديد على ' + plan.length + ' قسم، وأول id جديد هيبدأ من <b>' + (seedMaxId() + 1) + '</b>.</div>' +
+    '<div style="max-height:170px;overflow:auto;font-size:12px;margin-bottom:10px">' +
+    plan.map(function (pair) { return '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--ln)"><span>' + E(((window.CN || {})[pair[0]] || pair[0])) + '</span><b>' + pair[1] + '</b></div>'; }).join("") +
+    '</div><div style="display:flex;gap:8px;flex-wrap:wrap">' +
+    '<button class="b" type="button" onclick="ADM.seedGo()">أيوه، ولّد ' + total + ' منتج</button>' +
+    '<button class="b2" type="button" onclick="ADM.seedCancel()">إلغاء</button></div></div>';
+};
+window.ADM.seedCancel = () => { const b = seedBox(); if (b) b.innerHTML = ""; };
+window.ADM.seedGo = () => {
+  const box = seedBox(); if (!box) return;
+  const docs = seedBuild();
+  box.innerHTML = '<div style="padding:10px;font-size:13px">جاري إضافة ' + docs.length + ' منتج…</div>';
+  const b = DB.batch();
+  docs.forEach(d => { b.set(DB.doc("products/" + d.id), d); });
+  b.commit().then(() => {
+    try { inv("products"); } catch (e) {}
+    try { alog("product", "توليد دفعة " + SEED_BATCH + ": " + docs.length + " منتج"); flush(); } catch (e) {}
+    box.innerHTML = '<div style="padding:10px;font-size:13px;color:#0C6B3D"><b>تم:</b> اتضاف ' + docs.length + ' منتج بعلامة ' + SEED_BATCH + '.</div>';
+    asstToast("اتضاف " + docs.length + " منتج");
+    try { refresh(); } catch (e) {}
+  }).catch(e => {
+    box.innerHTML = '<div style="padding:10px;font-size:13px;color:#B3261E">التوليد ماحصلش: ' + E((e && (e.code || e.message)) || "") + '</div>';
+  });
+};
+window.ADM.seedDel = () => {
+  const box = seedBox(); if (!box) return;
+  box.innerHTML = '<div style="padding:10px;font-size:13px">بدور على دفعة ' + SEED_BATCH + '…</div>';
+  DB.collection("products").where("batch", "==", SEED_BATCH).get().then(q => {
+    if (q.empty) { box.innerHTML = '<div style="padding:10px;font-size:13px">مفيش دفعة ' + SEED_BATCH + ' موجودة.</div>'; return; }
+    const refs = []; q.forEach(d => refs.push(d.ref));
+    box.innerHTML = '<div style="padding:10px;font-size:13px">جاري حذف ' + refs.length + ' منتج…</div>';
+    const chunks = [];
+    for (let i = 0; i < refs.length; i += 400) chunks.push(refs.slice(i, i + 400));
+    let done = 0;
+    const step = k => {
+      if (k >= chunks.length) {
+        try { inv("products"); } catch (e) {}
+        try { alog("product", "حذف دفعة " + SEED_BATCH + ": " + done + " منتج"); flush(); } catch (e) {}
+        box.innerHTML = '<div style="padding:10px;font-size:13px;color:#0C6B3D"><b>تم:</b> اتحذف ' + done + ' منتج من دفعة ' + SEED_BATCH + '.</div>';
+        asstToast("اتحذفت الدفعة");
+        try { refresh(); } catch (e) {}
+        return;
+      }
+      const b = DB.batch();
+      chunks[k].forEach(ref => b.delete(ref));
+      b.commit().then(() => { done += chunks[k].length; step(k + 1); })
+        .catch(e => { box.innerHTML = '<div style="padding:10px;font-size:13px;color:#B3261E">الحذف ماحصلش: ' + E((e && e.code) || "") + '</div>'; });
+    };
+    step(0);
+  }).catch(e => { box.innerHTML = '<div style="padding:10px;font-size:13px;color:#B3261E">مقدرتش أقرا الدفعة: ' + E((e && e.code) || "") + '</div>'; });
+};
+
+Object.assign(window.ADM, { seedAsk: window.ADM.seedAsk, seedGo: window.ADM.seedGo, seedDel: window.ADM.seedDel, seedCancel: window.ADM.seedCancel });
+
 Object.assign(window.ADM, { asstSend: asstSend, asstQuick: asstQuick, asstApply: asstApply, asstSkip: asstSkip, asstCtx: asstCtx, asstPickImg: asstPickImg, asstImgClear: asstImgClear, asstOnFile: asstOnFile });
 })();
 
 })();
+
