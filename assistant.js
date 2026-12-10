@@ -78,6 +78,18 @@
     '.chip{flex:0 0 auto;font-family:inherit;border:1px solid var(--omda-line,#dfe3e8);background:var(--omda-surf,#fff);color:var(--omda-ink2,#14181f);',
     '  border-radius:14px;padding:9px 13px;font-size:13px;font-weight:600;line-height:1.2;cursor:pointer;white-space:nowrap;transition:transform .12s,background .15s,box-shadow .15s;box-shadow:0 1px 2px rgba(15,23,42,.05)}',
     '.chip:active{transform:scale(.96);background:var(--omda-bg,#f7f8fa)}',
+    /* ===== كروت المنتجات اللي المساعد بيرشحها ===== */
+    '.pcwrap{display:flex;gap:9px;overflow-x:auto;padding:2px 2px 10px;max-width:100%;scrollbar-width:thin;-webkit-overflow-scrolling:touch}',
+    '.pcwrap::-webkit-scrollbar{height:5px}.pcwrap::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}',
+    '.pcard{flex:0 0 auto;width:140px;background:var(--omda-surf,#fff);border:1px solid var(--omda-line,#e6e8ec);border-radius:14px;',
+    '  padding:8px;display:flex;flex-direction:column;gap:5px;box-shadow:0 1px 3px rgba(15,23,42,.07);text-align:start}',
+    '.pcard img{width:124px;height:124px;object-fit:cover;border-radius:10px;background:#0b0f14;display:block}',
+    '.pcard b{font-size:13px;font-weight:700;line-height:1.35;display:block;max-height:2.7em;overflow:hidden}',
+    '.pcard .pp{font-size:13px;font-weight:800;color:var(--omda-accent,#0f2740)}',
+    '.pcard .padd{margin-top:auto;border:0;border-radius:10px;padding:8px 6px;font-family:inherit;font-size:12px;font-weight:700;',
+    '  cursor:pointer;color:#fff;background-color:var(--omda-accent,#0f2740);background-image:linear-gradient(160deg,rgba(255,255,255,.16),rgba(0,0,0,.2))}',
+    '.pcard .padd:active{transform:scale(.97)}',
+    '.pcard .padd.done{background-image:none;background-color:#15803d}',
     '.composer{flex:0 0 auto;display:flex;gap:8px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));',
     '  background:var(--omda-surf,#fff);border-top:1px solid var(--omda-line,#eef0f3)}',
     '.composer input{flex:1;min-width:0;border:1px solid var(--omda-line,#dfe3e8);background:var(--omda-bg,#f7f8fa);',
@@ -227,6 +239,48 @@
       scroll();
     }
 
+    // كروت المنتجات: بتترسم من بيانات التطبيق نفسها (صورة واسم وسعر حقيقي) — مفيش اختراع
+    function addProductCards(ids) {
+      var list = [];
+      try { list = getProducts() || []; } catch (e) { list = []; }
+      var wrap = el('div', 'pcwrap');
+      ids.forEach(function (id) {
+        var p = null;
+        for (var i = 0; i < list.length; i++) { if (list[i] && list[i].id === id) { p = list[i]; break; } }
+        if (!p) return;
+        var c = el('div', 'pcard');
+        var url = window.omdaImgUrl ? window.omdaImgUrl(id, 300) : '';
+        if (url) {
+          var img = document.createElement('img');
+          img.src = url;
+          img.alt = p.name || '';
+          img.width = 124; img.height = 124;
+          img.decoding = 'async';
+          c.appendChild(img);
+        }
+        c.appendChild(el('b', 'pn', p.name || ''));
+        var price = window.omdaFmt ? window.omdaFmt(p.price) : String(p.price == null ? '' : p.price);
+        c.appendChild(el('span', 'pp', price));
+        var btn = el('button', 'padd', 'أضف للسلة');
+        btn.type = 'button';
+        btn.setAttribute('data-pid', id);
+        btn.addEventListener('click', function () {
+          var ok = window.omdaAddToCart ? window.omdaAddToCart(id) : false;
+          if (ok) {
+            btn.textContent = 'تمت الإضافة ✓';
+            btn.classList.add('done');
+            setTimeout(function () { btn.textContent = 'أضف للسلة'; btn.classList.remove('done'); }, 1800);
+          } else {
+            btn.textContent = 'مش متاح دلوقتي';
+            setTimeout(function () { btn.textContent = 'أضف للسلة'; }, 1800);
+          }
+        });
+        c.appendChild(btn);
+        wrap.appendChild(c);
+      });
+      if (wrap.children.length) { body.appendChild(wrap); scroll(); }
+    }
+
     function setBusy(v) {
       busy = v;
       sendBtn.disabled = v;
@@ -272,8 +326,11 @@
           typing.remove();
           var reply = res.json && typeof res.json.reply === 'string' ? res.json.reply.trim() : '';
           if (res.ok && reply) {
-            addMsg('bot', reply);
-            history.push({ role: 'assistant', content: reply });
+            var shown = reply.replace(/@@\s*PRODUCTS?\s*:[^@]*@@/gi, '').trim();
+            addMsg('bot', shown || reply);
+            history.push({ role: 'assistant', content: shown || reply });
+            var ids = res.json && Array.isArray(res.json.products) ? res.json.products : [];
+            if (ids.length) addProductCards(ids);
           } else {
             addError();
           }

@@ -867,6 +867,9 @@ var S={cart:{},favs:[],shop:{},last:null,hist:[],cat:"all",sub:"",q:"",tab:"home
 /* ===== هوك للمساعد: بيانات المتجر اللي المساعد بيقرا منها ===== */
 window.omdaProducts=function(){return P};
 window.omdaCatName=function(id){return CN[id]||id};
+window.omdaImgUrl=function(id,w){try{var p=(window.omdaProducts?window.omdaProducts():[]).filter(function(x){return x.id===id})[0];if(!p)return "";w=w||300;var u=p.img||"";if(u&&/^https:\/\/res\.cloudinary\.com\/[^\/]+\/image\/upload\/(?![a-z]{1,3}_[^\/]*\/)/.test(u))u=u.replace("/image/upload/","/image/upload/f_auto,q_auto:good,c_fill,ar_1:1,w_"+w+"/");return u}catch(e){return ""}};
+window.omdaAddToCart=function(id){try{return add(id)}catch(e){return false}};
+window.omdaFmt=function(n){try{return fmt(n)}catch(e){return String(n)}};
 window.omdaStoreInfo=function(){return {whatsapp:WA,minOrder:MIN_ORDER,ship:SHIP,freeShip:FREE_SHIP}};
 /* حالة المستخدم بتتخزن لكل حساب لوحده (omda-u:<uid>) — محدش يشوف بيانات حساب تاني */
 var UKEY="omda-u:",LASTUID=null;
@@ -1645,6 +1648,6 @@ check();
 });
 })();
 </script>
-<script src="assistant.js?v=1" defer></script>
+<script src="assistant.js?v=2" defer></script>
 </body>
  </html>

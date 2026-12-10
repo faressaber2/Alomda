@@ -44,7 +44,26 @@ function buildSystemPrompt(products, store) {
       ? `عدد المنتجات في البيانات: ${list.length}.`
       : 'مفيش منتجات في البيانات دلوقتي — قول للعميل إنك مش لاقي المنتجات واعرض عليه خدمة العملاء.',
   ].join('\n');
-  return `${CUSTOMER_SYSTEM_PROMPT}\n\n---\n\n${context}`;
+  const cards = [
+    'اقتراح المنتجات (مهم):',
+    'لو رشحت منتج أو أكتر في ردك، ضيف في آخر الرد سطر واحد بالظبط بالشكل ده:',
+    '@@PRODUCTS: id1, id2@@',
+    'واكتب الـid زي ما هو في البيانات بالحرف. متكتبش السطر خالص لو مش راشح منتجات. الحد الأقصى 6 منتجات.',
+    'العميل بيشوف كارت بصورة المنتج واسمه وسعره وزرار إضافة للسلة، فمتعيدش كتابة الأسعار كلها في النص.',
+  ].join('\n');
+  return `${CUSTOMER_SYSTEM_PROMPT}\n\n---\n\n${cards}\n\n---\n\n${context}`;
+}
+
+// الموديل بيحط في آخر الرد سطر @@PRODUCTS: id1, id2@@ — بنشيله من النص
+// وبنسيب الـids بس لو موجودة فعلاً في منتجات المتجر (مفيش اختراع منتجات).
+function splitProductIds(text, products) {
+  const raw = String(text || '');
+  const m = raw.match(/@@\s*PRODUCTS?\s*:\s*([^@]*)@@/i);
+  if (!m) return { reply: raw.trim(), ids: [] };
+  const known = new Set((Array.isArray(products) ? products : []).map((x) => x && x.id).filter(Boolean));
+  const ids = m[1].split(/[,\n]/).map((x) => x.trim().replace(/^["'`]|["'`]$/g, '')).filter((x) => known.has(x));
+  const reply = raw.replace(m[0], '').replace(/\n{3,}/g, '\n\n').trim();
+  return { reply, ids: ids.slice(0, 6) };
 }
 
 function json(res, status, payload) {
@@ -86,7 +105,14 @@ export default async function handler(req, res) {
 
   try {
     const out = await askAI({ system, messages, temperature: 0.35, maxTokens: 700 });
-    return json(res, 200, { reply: out.text, provider: out.provider, model: out.model, fallback: out.fallback });
+    const parsed = splitProductIds(out.text, body.products);
+    return json(res, 200, {
+      reply: parsed.reply || 'معلش، مفيش رد واضح. جرب تسأل بطريقة تانية أو كلم خدمة العملاء.',
+      products: parsed.ids,
+      provider: out.provider,
+      model: out.model,
+      fallback: out.fallback
+    });
   } catch (err) {
     console.error('[assistant] provider failure:', String(err?.message || err).slice(0, 500));
     return json(res, 502, { error: 'AI_UNAVAILABLE', reply: 'معلش، فيه مشكلة تقنية دلوقتي. جرب تاني بعد شوية أو كلم خدمة العملاء.' });
