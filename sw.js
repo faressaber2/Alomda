@@ -1,8 +1,8 @@
 /* العمدة — Service Worker (تحديث تلقائي) */
-const VER = 'omda-v32';           // غيّر الرقم لو عدّلت ملفات الأيقونات أو الـ manifest 
+const VER = 'omda-v33';           // غيّر الرقم لو عدّلت ملفات الأيقونات أو الـ manifest 
 const SHELL = 'shell-' + VER;
 const RUNTIME = 'rt-' + VER;
-const PRECACHE = ['./manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const PRECACHE = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './catalog.json'];
 const INDEX = './index.html';
 const HASH_KEY = './__index-hash';
 

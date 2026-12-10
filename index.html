@@ -902,15 +902,20 @@ function loadBest(){var c=null,at=0;try{c=JSON.parse(localStorage.getItem("omda-
  DB.doc("stats/bestsellers").get().then(function(d){if(!d||!d.exists)return;var x=d.data()||{};BSIDS=Array.isArray(x.ids)?x.ids:[];BSC=x.counts||{};try{localStorage.setItem("omda-bs",JSON.stringify({ids:BSIDS,counts:BSC}));localStorage.setItem("omda-bs-at",String(Date.now()))}catch(e){}if(S.tab=="home")render()}).catch(function(){})}
 try{var _bc=localStorage.getItem("omda-bs");if(_bc){var _bo=JSON.parse(_bc)||{};BSIDS=_bo.ids||[];BSC=_bo.counts||{}}}catch(e){}
 function loadProducts(pv){if(!DB)return;if(PFAIL){PFAIL=false;PLOAD=true;render()}
-DB.collection("products").where("active","==",true).get().then(function(q){var a=[];q.forEach(function(d){var p=d.data();p.m=p.m||1;catFix(p);a.push(p)});PFAIL=false;PLOAD=false;if(!a.length){P=[];try{localStorage.removeItem("omda-pc");localStorage.removeItem("omda-pc2")}catch(x){}render();return}
-a.sort(function(x,y){return x.id-y.id});P=a;CACHED=true;writeCatCache(a,pv);try{localStorage.setItem("omda-pc",JSON.stringify(a))}catch(x){}fixCart();render();loadBest()}).catch(function(){PLOAD=false;PFAIL=!CACHED;render()});}
+DB.collection("products").where("active","==",true).get().then(function(q){var a=[];q.forEach(function(d){var p=d.data();p.m=p.m||1;catFix(p);a.push(p)});PFAIL=false;PLOAD=false;if(!a.length){snapFallback(pv);return}
+a.sort(function(x,y){return x.id-y.id});P=a;CACHED=true;writeCatCache(a,pv);try{localStorage.setItem("omda-pc",JSON.stringify(a))}catch(x){}fixCart();render();loadBest()}).catch(function(){snapFallback(pv)});}
 /* ===== كاش الكتالوج: بنقرا المنتجات مرة واحدة بس، وبنعرف إنها اتغيرت من نسخة صغيرة في settings/main ===== */
 var CAT_TTL=12*3600*1000,BS_TTL=10*60*1000,SH_TTL=10*60*1000;
 function readCatCache(){try{var o=JSON.parse(localStorage.getItem("omda-pc2")||"null");if(o&&o.list&&o.list.length&&(Date.now()-(o.at||0))<CAT_TTL)return o}catch(e){}return null}
 function writeCatCache(list,pv){try{localStorage.setItem("omda-pc2",JSON.stringify({at:Date.now(),pv:pv||0,list:list}))}catch(e){}}
 function useCatalog(list,src){if(!list||!list.length)return false;list.forEach(function(p){p.m=p.m||1;catFix(p)});list.sort(function(x,y){return x.id-y.id});P=list;CACHED=true;PLOAD=false;PFAIL=false;try{window.__omdaCat=src||"cache"}catch(e){}fixCart();render();loadBest();return true}
+var CATV=1;
+function snapFallback(pv){if(CACHED){PLOAD=false;render();return}
+ fetch("./catalog.json?v="+CATV,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(o){var l=(o&&o.products)||[];if(!l.length)throw 0;if(!useCatalog(l,"snapshot"))throw 0;writeCatCache(l,pv||0);try{window.__omdaSnap=(o&&o.at)||1}catch(e){};try{localStorage.setItem("omda-pc",JSON.stringify(l))}catch(e){}})
+ .catch(function(){PLOAD=false;PFAIL=!CACHED;render()})}
 function applySettings(x){if(!x)return;MIN_ORDER=x.minOrder||MIN_ORDER;FREE_SHIP=x.freeShip||FREE_SHIP;if(x.ship!=null)SHIP=x.ship;if(x.disc&&x.disc.length)DISC=x.disc.map(function(t){return[t.min,t.pct]});if(x.wa)WA=x.wa;if(x.gediaBuy)GB=x.gediaBuy;if(x.gediaDep)GD=x.gediaDep;if(x.fawryPrice)FP=x.fawryPrice;if(x.cats&&x.cats.length){useCats(x.cats);P.forEach(catFix)}PAUSED=!!x.paused;PAUSEMSG=x.pauseMsg||"";ann(x.announce)}
 function bootCatalog(){var cc=readCatCache();
+ if(!DB){if(cc&&useCatalog(cc.list,"cache"))return;snapFallback(0);return}
  DB.doc("settings/main").get().then(function(d){var x=d&&d.exists?d.data():null;applySettings(x);var pv=x?(+x.pv||0):0;
   if(cc&&(+cc.pv||0)===pv){if(useCatalog(cc.list,"cache"))return}
   loadProducts(pv);
@@ -1658,7 +1663,7 @@ DB.doc("shops/"+id).set(rec).then(function(){try{localStorage.removeItem("omda-s
 function leaveNew(){var u=AU.currentUser,fresh=NEW&&NEW.fresh;NEW=null;FRESH=null;if(!u){render(1);return}if(fresh)u.delete().catch(function(){return AU.signOut()});else AU.signOut()}
 function gate(){if(!AU){openCk();return}if(!ME){AUTHV=true;GUEST=false;render(1);scrollTo(0,0);return}if(AD){toast("حساب المدير مش بيبعت طلبات");return}if(PAUSED){toast(PAUSEMSG||"الطلبات متوقفة مؤقتًا");return}if(ME.s.status=="blocked"){toast("الحساب موقوف، كلّمنا");return}if(ME.s.name)S.shop={n:ME.s.name,p:ME.s.phone,c:ME.s.city};openCk()}
 var ADMP=null;
-function loadAdmin(){if(window.ADM)return Promise.resolve();if(ADMP)return ADMP;ADMP=new Promise(function(ok,no){var e=document.createElement("script");e.src="admin.js?v=12";e.onload=function(){if(window.ADM)ok();else{ADMP=null;no(new Error("adm"))}};e.onerror=function(){ADMP=null;no(new Error("adm"))};document.head.appendChild(e)});return ADMP}
+function loadAdmin(){if(window.ADM)return Promise.resolve();if(ADMP)return ADMP;ADMP=new Promise(function(ok,no){var e=document.createElement("script");e.src="admin.js?v=13";e.onload=function(){if(window.ADM)ok();else{ADMP=null;no(new Error("adm"))}};e.onerror=function(){ADMP=null;no(new Error("adm"))};document.head.appendChild(e)});return ADMP}
 function openAdmin(){if(!AD){toast("غير مصرح: الحساب ده مش حساب إدارة");return}toast("بيحمّل لوحة الإدارة…");loadAdmin().then(function(){ADM.open(AD)}).catch(function(){toast("مقدرناش نحمّل لوحة الإدارة، جرّب تاني")})}
 function GC(){return '<button class="gc go" data-tab="gedia"><div><small>وكيل معتمد بمحافظة مطروح</small><h2>مكن جيديا للدفع الإلكتروني</h2><p>تمليك بـ '+fmt(GB)+' أو تأمين بـ '+fmt(GD)+'</p></div><span class="gt2">قدّم دلوقتي</span></button>'}
 function mHero(k,t,d){return '<header class="mp-hd"><img class="mp-logo" src="'+(k=="fw"?LGF:LGG)+'" alt="'+(k=="fw"?"فوري":"جيديا")+'" width="76" height="76"><div><h1>'+t+'</h1><span class="mp-ag">وكيل معتمد بمحافظة مطروح</span></div></header><p class="mp-d">'+d+'</p>'}
@@ -1887,6 +1892,6 @@ check();
 });
 })();
 </script>
-<script src="assistant.js?v=9" defer></script>
+<script src="assistant.js?v=10" defer></script>
 </body>
  </html>

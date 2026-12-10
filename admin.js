@@ -85,15 +85,24 @@ const PCSS="*{box-sizing:border-box}body{font:14px/1.7 Tahoma,Arial,sans-serif;c
 
 /* ---------- تحميل البيانات ---------- */
 const ORDERED={orders:1,returns:1,expenses:1,logs:1,stockLog:1,gedia:1,fawry:1,msgs:1};
-const LIM={orders:1000,returns:500,expenses:600,logs:250,stockLog:400,gedia:300,fawry:300,msgs:400};
+const LIM={orders:1000,returns:500,expenses:600,logs:100,stockLog:400,gedia:300,fawry:300,msgs:400};
+const PCK="adm-pc3",PCTTL=10*60*1000;
+const pcSave=()=>{try{localStorage.setItem(PCK,JSON.stringify({at:Date.now(),l:C.products||[]}))}catch(e){}};
+const pcLoad=()=>{try{const o=JSON.parse(localStorage.getItem(PCK)||"null");if(o&&o.l&&o.l.length&&Date.now()-(o.at||0)<PCTTL){const l=o.l;l.forEach(catFix);l.sort((a,b)=>a.id-b.id);C.products=l;PMAP={};l.forEach(p=>PMAP[p.id]=p);LT.products=Date.now();return true}}catch(e){}return false};
+const useSnap=()=>fetch("./catalog.json?v=1",{cache:"no-store"}).then(r=>r.json()).then(o=>{const l=(o&&o.products)||[];if(!l.length)throw 0;l.forEach(catFix);l.sort((a,b)=>a.id-b.id);C.products=l;PMAP={};l.forEach(p=>PMAP[p.id]=p);delete ERR.products;try{SNAPB=(o&&o.at)||1}catch(e){}});
+const DS={};let SNAPB=null;
+const more=n=>{if(!DB)return;let q=DB.collection(n);if(ORDERED[n])q=q.orderBy("createdAt","desc");if(DS[n])q=q.startAfter(DS[n]);q=q.limit(LIM[n]||100);
+ q.get().then(s=>{if(!s.size){toast("مفيش المزيد");return}const l=[];s.forEach(d=>{const x=d.data();x._id=d.id;l.push(x)});DS[n]=s.docs[s.docs.length-1]||null;C[n]=(C[n]||[]).concat(l);
+  if(n=="products"){l.forEach(catFix);C[n].sort((a,b)=>a.id-b.id);l.forEach(p=>PMAP[p.id]=p);pcSave()}
+  LT[n]=Date.now();refresh()}).catch(()=>toast("تعذّر تحميل المزيد"))};
 const ld=n=>{
  if(n=="settings")return DB.doc("settings/main").get().then(d=>{C.settings=d.exists?d.data():{};if(C.settings.cats){useCats(C.settings.cats);(C.products||[]).forEach(catFix)}delete ERR[n]}).catch(e=>{C.settings=C.settings||{};ERR[n]=e.code||"err"}).then(()=>{LT[n]=Date.now()});
  let q=DB.collection(n);if(ORDERED[n])q=q.orderBy("createdAt","desc");if(LIM[n])q=q.limit(LIM[n]);
- return q.get().then(s=>{const l=[];s.forEach(d=>{const x=d.data();x._id=d.id;l.push(x)});C[n]=l;delete ERR[n];
-  if(n=="products"){l.forEach(catFix);l.sort((a,b)=>a.id-b.id);PMAP={};l.forEach(p=>PMAP[p.id]=p)}
+ return q.get().then(s=>{DS[n]=s.docs[s.docs.length-1]||null;const l=[];s.forEach(d=>{const x=d.data();x._id=d.id;l.push(x)});C[n]=l;delete ERR[n];
+  if(n=="products"){l.forEach(catFix);l.sort((a,b)=>a.id-b.id);PMAP={};l.forEach(p=>PMAP[p.id]=p);pcSave()}
   if(n=="costs"){CM={};l.forEach(x=>{if(typeof x.c=="number")CM[x._id]=x.c})}
- }).catch(e=>{C[n]=C[n]||[];ERR[n]=e.code||e.message||"err"}).then(()=>{LT[n]=Date.now()})};
-const need=(names,cb,force)=>{if(names.indexOf("products")>-1&&!LT.settings){ld("settings").then(()=>need(names,cb,force));return}const t=Date.now(),todo=names.filter(n=>force||!LT[n]||t-LT[n]>6e5);if(!todo.length){cb();return}Promise.all(todo.map(ld)).then(cb)};
+ }).catch(e=>{if(n=="products"){return useSnap().catch(()=>{C[n]=C[n]||[];ERR[n]=e.code||e.message||"err"})}C[n]=C[n]||[];ERR[n]=e.code||e.message||"err"}).then(()=>{LT[n]=Date.now()})};
+const need=(names,cb,force)=>{if(names.indexOf("products")>-1&&!LT.products)pcLoad();if(names.indexOf("products")>-1&&!LT.settings){ld("settings").then(()=>need(names,cb,force));return}const t=Date.now(),todo=names.filter(n=>force||!LT[n]||t-LT[n]>6e5);if(!todo.length){cb();return}Promise.all(todo.map(ld)).then(cb)};
 const inv=(...n)=>n.forEach(x=>{delete LT[x]});
 const vw=(names,fn,force)=>{const tab=TAB,v=$("v");if(!v)return;const t=Date.now();if(force||names.some(n=>!LT[n]||t-LT[n]>6e5))v.innerHTML=skAdm();need(names,()=>{if(tab!=TAB||!$("v"))return;try{fn()}catch(e){console.error(e);$("v").innerHTML='<p class="e">حصل خطأ في العرض: '+E(e.message)+'</p>'}},force)};
 const pb=names=>{const bad=names.filter(n=>ERR[n]);return bad.length?`<div class="bn">تعذّر تحميل: <b dir="ltr">${bad.map(n=>E(n+" ("+ERR[n]+")")).join(", ")}</b>. لو الرسالة permission-denied افتح الإعدادات ← قواعد الأمان وضيف القواعد الجديدة في Firebase.</div>`:""};
@@ -108,7 +117,7 @@ const alog=(k,t)=>plog("logs",{k,t});
 const flush=()=>{const q=PQ;PQ=[];q.forEach(x=>DB.collection(x[0]).add(x[1]).catch(()=>{}));if(q.length){inv("logs","stockLog");bumpPV()}};
 const fail=e=>{PQ=[];console.error(e);toast((e&&(e.code||e.message))||"حصل خطأ")};
 /* map: {productId: delta} — بيضيف تعديلات المخزون للباتش، ويتجاهل الأصناف غير المتتبعة */
-const stockOps=(b,map,why)=>{const ids=Object.keys(map);return Promise.all(ids.map(k=>DB.doc("products/"+k).get())).then(ps=>{let n=0;ps.forEach((pd,i)=>{if(!pd.exists)return;const p=pd.data();if(typeof p.s!="number")return;const to=Math.max(0,p.s+map[ids[i]]);n++;b.update(pd.ref,{s:to});plog("stockLog",{pid:p.id,n:p.n,from:p.s,to,why})});return n})};
+const stockOps=(b,map,why)=>{const ids=Object.keys(map);if(!ids.length)return Promise.resolve(0);const CH=[];for(let i=0;i<ids.length;i+=10)CH.push(ids.slice(i,i+10));const FP=(window.firebase&&firebase.firestore&&firebase.firestore.FieldPath)?firebase.firestore.FieldPath.documentId():"__name__";return CH.reduce((pr,ch)=>pr.then(n=>DB.collection("products").where(FP,"in",ch).get().then(q=>{let m=0;q.forEach(pd=>{const p=pd.data();if(typeof p.s!="number")return;if(!(pd.id in map))return;const to=Math.max(0,p.s+map[pd.id]);m++;b.update(pd.ref,{s:to});plog("stockLog",{pid:p.id,n:p.n,from:p.s,to,why})});return n+m}).catch(()=>n)),Promise.resolve(0))};
 
 /* ---------- نوافذ ونماذج ---------- */
 const ED={lines:[],ctx:{},pe:0,rm:0,onSum:null};
@@ -205,7 +214,7 @@ const gProd=id=>{gClose();prodM(pById(id))};
 
 /* ---------- إشعارات ---------- */
 let PMN=null;
-const loadBadges=()=>{if(!DB||!ME)return;const q=(c,x)=>DB.collection(c).where("status","==",x).limit(99).get().then(r=>r.size).catch(()=>0);
+const loadBadges=()=>{if(!DB||!ME)return;const q=(c,x)=>{const col=DB.collection(c).where("status","==",x);return(typeof col.count=="function"?col.count().get().then(r=>r.data().count):col.limit(99).get().then(r=>r.size)).catch(()=>0)};
  Promise.all([q("orders","new"),q("gedia","new"),q("fawry","new"),q("returns","pending"),q("msgs","new")]).then(r=>{
   if(PN!=null&&r[0]>PN){toast("🎉 طلب جديد وصل");beep();try{navigator.vibrate&&navigator.vibrate([80,40,80])}catch(e){}inv("orders");if(TAB=="dash"||TAB=="orders")refresh()}
   if(PMN!=null&&r[4]>PMN){toast("رسالة جديدة وصلت");beep()}
@@ -879,7 +888,7 @@ V.logs=()=>vw(["logs"],()=>{const A=C.logs||[],us=[];A.forEach(x=>{if(x.by&&us.i
  $("v").innerHTML=pb(["logs"])+`<div class="dx-top"><div><h1>سجل النشاط</h1><small class="mut">كل عملية بتتعمل من لوحة التحكم (آخر ${N(A.length)} عملية)</small></div><button class="b2" onclick="ADM.logCsv()">📤 تصدير</button></div><div class="tbar"><input type="search" placeholder="دوّر في السجل…" value="${E(LG.q)}" oninput="ADM.lgf('q',this.value)"><select onchange="ADM.lgf('u',this.value)" aria-label="المستخدم"><option value="all">كل المستخدمين</option>${us.map(u=>`<option value="${E(u)}"${LG.u==u?" selected":""}>${E(u)}</option>`).join("")}</select></div>${chipsH([["all","الكل"]].concat(Object.keys(LK).map(k=>[k,LK[k][0]+" "+LK[k][1]])),LG.k,"lgK")}<div id="lst"></div>`;lglst()});
 const lgf=(k,v)=>{LG[k]=v;LG.lim=60;lglst()};
 const lgK=k=>{LG.k=k;LG.lim=60;V.logs()};
-const lgmore=()=>{LG.lim+=60;lglst()};
+const lgmore=()=>{if(LG.lim>=(C.logs||[]).length&&(C.logs||[]).length>=(LIM.logs||100)){more("logs");return}LG.lim+=60;lglst()};
 const lglst=()=>{const q=LG.q.trim().toLowerCase(),L=(C.logs||[]).filter(x=>(LG.k=="all"||x.k==LG.k)&&(LG.u=="all"||x.by==LG.u)&&(!q||(x.t||"").toLowerCase().indexOf(q)>-1));
  $("lst").innerHTML=L.length?L.slice(0,LG.lim).map(x=>`<div class="c dx-r" style="padding:10px 14px"><span style="font-size:22px">${(LK[x.k]||["•"])[0]}</span><div class="dx-i"><h3 style="white-space:normal">${E(x.t)}</h3><small>${E(x.by||"")} · ${fdt(+tsd(x))}</small></div></div>`).join("")+(L.length>LG.lim?`<button class="b2" style="width:100%" onclick="ADM.lgmore()">عرض المزيد (${N(L.length-LG.lim)})</button>`:""):'<p class="e">مفيش نشاط متسجّل لسه. بيتسجّل تلقائيًا من دلوقتي.</p>'};
 const logCsv=()=>{const R=[["الوقت","النوع","العملية","بواسطة"]];(C.logs||[]).forEach(x=>R.push([new Date(tsd(x)).toLocaleString("ar-EG"),(LK[x.k]||["",x.k])[1],x.t,x.by]));csv("activity-log",R)};
@@ -976,7 +985,7 @@ const chPh=()=>{const np=$("f_np").value;if(!/^01[0125]\d{8}$/.test(nz(np))){toa
 
 /* =====================  الربط مع المتجر  ===================== */
 const dashRef=()=>{V.dash(true)};
-window.ADM={tab:()=>TAB,open:m=>{ME=m;const f=TABS.filter(t=>can(t[0]))[0];TAB=f?f[0]:"me";PQ=[];$("adm").hidden=false;draw()},close:()=>{$("adm").hidden=true;closeM()},seedIfEmpty,cm:closeM,
+window.ADM={tab:()=>TAB,more,open:m=>{ME=m;const f=TABS.filter(t=>can(t[0]))[0];TAB=f?f[0]:"me";PQ=[];$("adm").hidden=false;draw()},close:()=>{$("adm").hidden=true;closeM()},seedIfEmpty,cm:closeM,
  go,theme,gs,gOrd,gCust,gProd,dashRef,dPer,newOrder,newRet,expOrders,
  oq,of:of_,ost,omore,setO,payM,savePay,delPay,invoice,onote,edAdd,edQ,edP,edDel,saveOrder,cuCh,
  rq,rf,rst,rmore,setR,printRet,expRet,retOrd,retAll,rsnCh,saveRet,
