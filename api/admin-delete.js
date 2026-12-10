@@ -1,14 +1,16 @@
 /**
  * /api/admin-delete — حذف نهائي (محل واحد أو تصفير التطبيق) من سيرفر Vercel.
  *
- * POST { password, mode: "shop" | "all", uid?, dryRun? }
+ * POST { mode: "shop" | "all", uid?, confirm?, dryRun? }
+ * Auth: Authorization: Bearer <Firebase ID token> — التوكن بتاع المستخدم المسجل في اللوحة.
+ *       السيرفر بيتحقق من التوكن ويشوف الـuid: لازم يكون أدمن (admins/<uid> أو meta/owner.uid).
  *   mode="shop": يحذف بيانات المحل (shops/<uid>) وكل مستنداته في
  *                orders / gedia / fawry / msgs / returns اللي uid بتاعها = uid،
  *                ويحذف حسابات Firebase Auth بتاعته.
  *   mode="all" : يحذف كل المحلات والبيانات (نفس قايمة التصفير في اللوحة)
  *                ويحذف كل حسابات Auth ما عدا الأدمنية (admins/* و meta/owner).
  *
- * الحماية: كلمة سر أدمن في متغير البيئة ADMIN_DELETE_PASS (مش في الكود).
+ * الحماية: Firebase ID token بتاع الأدمن — مفيش كلمات سر خالص.
  * المفتاح: متغير البيئة FIREBASE_SERVICE_ACCOUNT فيه JSON الـservice account كامل.
  * مفيش أي مفتاح في الريبو ولا بيوصل للمتصفح.
  */
@@ -190,21 +192,47 @@ async function deleteAuthUsers(project, token, uids) {
   return { deleted: n, failed };
 }
 
+
+async function verifyIdToken(project, token, idToken) {
+  const r = await fetch(`${IDENTITY}/projects/${project}/accounts:lookup`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ idToken }),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) return null;
+  const u = (d.users || [])[0];
+  if (!u || !u.localId) return null;
+  return { uid: u.localId, email: u.email || '' };
+}
+
+async function isAdminUid(project, token, uid) {
+  try {
+    const own = await fsGetDoc(project, token, `admins/${uid}`);
+    if (own) return true;
+  } catch { /* ignore */ }
+  try {
+    const owner = await fsGetDoc(project, token, 'meta/owner');
+    if (owner && owner.uid && owner.uid.stringValue === uid) return true;
+  } catch { /* ignore */ }
+  return false;
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'method' });
 
-  const pass = process.env.ADMIN_DELETE_PASS;
   const sa = serviceAccount();
-  if (!pass) return json(res, 501, { error: 'not_configured', detail: 'ADMIN_DELETE_PASS مش متظبط' });
   if (!sa) return json(res, 501, { error: 'not_configured', detail: 'FIREBASE_SERVICE_ACCOUNT مش متظبط' });
+
+  const authz = String(req.headers.authorization || '');
+  const idToken = authz.startsWith('Bearer ') ? authz.slice(7).trim() : '';
+  if (!idToken) return json(res, 401, { error: 'no_token' });
 
   let body = req.body;
   if (typeof body === 'string') {
     try { body = JSON.parse(body); } catch { body = {}; }
   }
   body = body || {};
-
-  if (!safeEqual(body.password, pass)) return json(res, 401, { error: 'bad_password' });
 
   const mode = body.mode === 'all' ? 'all' : body.mode === 'shop' ? 'shop' : '';
   const uid = typeof body.uid === 'string' ? body.uid.trim() : '';
@@ -221,6 +249,13 @@ export default async function handler(req, res) {
 
   try {
     const token = await accessToken(sa);
+
+    // مين اللي بينادي؟ لازم توكن صالح + يكون أدمن
+    const who = await verifyIdToken(project, token, idToken);
+    if (!who) return json(res, 401, { error: 'bad_token' });
+    const adminOk = await isAdminUid(project, token, who.uid);
+    if (!adminOk) return json(res, 403, { error: 'not_admin', uid: who.uid });
+
     if (body.dryRun) {
       const probe = await fsList(project, token, mode === 'shop' ? 'orders' : 'shops');
       return json(res, 200, { ok: true, dryRun: true, project, sample: probe.paths.slice(0, 3) });
