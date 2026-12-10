@@ -839,11 +839,13 @@ function cnum(n){return n.toLocaleString("ar-EG")+(n>=3&&n<=10?" أصناف":" �
 function bigCats(){var b=CATS.filter(function(c){return c[4]});return b.length?'<div class="sec"><h2>🔥 الأكثر طلبًا</h2></div><div class="cbig">'+b.map(function(c){return '<button data-cat="'+c[0]+'">'+cimg(c)+'<b>'+c[1]+'</b><small>'+(PLOAD?'<i class="sk sk-t"></i>':PFAIL?'':cnum(inCat(c[0]).length))+'</small></button>'}).join("")+'</div>':""}
 function smallCats(){return CATS.filter(function(c){return !c[4]})}
 /* ===== سكيلتون التحميل ===== */
-var PLOAD=false;
+var PLOAD=false;var BSIDS=[],BSC={};
 var PFAIL=false;
 function retryBox(){return '<div class="empty"><b>مقدرناش نحمّل المنتجات</b>اتأكد إن النت شغال وجرّب تاني.<button class="more" data-retry="1">إعادة المحاولة</button></div>'}
+function loadBest(){try{if(DB){DB.doc("stats/bestsellers").get().then(function(d){if(!d||!d.exists)return;var x=d.data()||{};BSIDS=Array.isArray(x.ids)?x.ids:[];BSC=x.counts||{};try{localStorage.setItem("omda-bs",JSON.stringify({ids:BSIDS,counts:BSC}))}catch(e){}if(S.tab=="home")render()}).catch(function(){})}else{var c=localStorage.getItem("omda-bs");if(c){var o=JSON.parse(c)||{};BSIDS=o.ids||[];BSC=o.counts||{}}}}catch(e){}}
+try{var _bc=localStorage.getItem("omda-bs");if(_bc){var _bo=JSON.parse(_bc)||{};BSIDS=_bo.ids||[];BSC=_bo.counts||{}}}catch(e){}
 function loadProducts(){if(!DB)return;if(PFAIL){PFAIL=false;PLOAD=true;render()}
-DB.collection("products").where("active","==",true).get().then(function(q){var a=[];q.forEach(function(d){var p=d.data();p.m=p.m||1;catFix(p);a.push(p)});PFAIL=false;PLOAD=false;if(!a.length){P=[];try{localStorage.removeItem("omda-pc")}catch(x){}render()}if(a.length){a.sort(function(x,y){return x.id-y.id});P=a;try{localStorage.setItem("omda-pc",JSON.stringify(a))}catch(x){}fixCart();render()}}).catch(function(){PLOAD=false;PFAIL=!CACHED;render()});}
+DB.collection("products").where("active","==",true).get().then(function(q){var a=[];q.forEach(function(d){var p=d.data();p.m=p.m||1;catFix(p);a.push(p)});PFAIL=false;PLOAD=false;if(!a.length){P=[];try{localStorage.removeItem("omda-pc")}catch(x){}render()}if(a.length){a.sort(function(x,y){return x.id-y.id});P=a;try{localStorage.setItem("omda-pc",JSON.stringify(a))}catch(x){}fixCart();render();loadBest()}}).catch(function(){PLOAD=false;PFAIL=!CACHED;render()});}
 function skCards(n){var h="";while(n--)h+='<div class="skc"><i class="sk sk-a"></i><i class="sk sk-t"></i><i class="sk sk-t s"></i><i class="sk sk-b"></i></div>';return h}
 function skGrid(){return '<div class="grid" aria-busy="true" aria-label="بيحمّل المنتجات">'+skCards(4)+'</div>'}
 function skPage(){var c="";for(var i=0;i<6;i++)c+='<i class="sk sk-a"></i>';return '<div class="skp" role="status" aria-label="بيحمّل"><i class="sk sk-h"></i><i class="sk sk-s"></i><div class="skb"><i class="sk sk-a"></i><i class="sk sk-a"></i></div><div class="skg">'+c+'</div><div class="grid">'+skCards(2)+'</div></div>'}
@@ -1238,7 +1240,7 @@ function snote(r,q){var m=r.meta||{},n=r.length.toLocaleString("ar-EG");if(!r.le
  return '<p class="mqn">✅ '+n+' نتيجة</p>'}
 function noRes(q){return '<div class="empty"><b>مفيش نتايج لـ «'+esc(q)+'»</b>جرّب كلمة أبسط أو اسم القسم، أو كلّمنا وهنوفرهالك.<br><button data-msg="1">ابعتلنا رسالة</button></div><div class="sec"><h2>أو تصفّح الأقسام</h2></div><div class="cstrip">'+CATS.map(function(c){return '<button data-cat="'+c[0]+'">'+cimg(c)+'<b>'+c[1]+'</b></button>'}).join("")+'</div>'}
 var HL=8;
-function bsList(){var a=P.filter(function(p){return p.bs&&!sold(p)});return a.length?a:P.filter(function(p){return !sold(p)}).slice(0,8)}
+function bsList(){if(BSIDS&&BSIDS.length){var m={},o=[];P.forEach(function(p){m[p.id]=p});BSIDS.forEach(function(id){var p=m[id];if(p&&!sold(p))o.push(p)});if(o.length)return o}var a=P.filter(function(p){return p.bs&&!sold(p)});return a.length?a:P.filter(function(p){return !sold(p)}).slice(0,8)}
 function homeGrid(){var q=S.q.trim();if(!q)return "";if(PLOAD)return skGrid();if(PFAIL)return retryBox();var r=search();if(!r.length)return noRes(q);var lim=HL+16;return snote(r,q)+grid(r.slice(0,lim))+(r.length>lim?'<button class="more" data-more="1">عرض المزيد ('+(r.length-lim).toLocaleString("ar-EG")+' نتيجة)</button>':"")}
 function home(){var d=byId(1)||P[0],off=d&&d.o?Math.round((d.o-d.p)/d.o*100):0,f=function(n){return n.toLocaleString("ar-EG")},hid=S.q.trim()?"none":"";
 return '<header class="top"><div><small>اكسسوارات موبايل بالجملة</small><h1>العمدة</h1></div><div style="display:flex;gap:8px;align-items:center"><span class="pill">توصيل سريع</span>'+TB()+MB()+'</div></header>'+BN()+'<label class="search"><input id="q" type="search" placeholder="دوّر على شاحن، جراب، أو اكتب موديل جهازك…" value="'+esc(S.q)+'"></label>'

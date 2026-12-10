@@ -263,7 +263,7 @@ const paintDash=()=>{
  const sc={};A.O.forEach(o=>{sc[o.status]=(sc[o.status]||0)+1});const mxs=Math.max(...Object.keys(sc).map(k=>sc[k]),1);
  H+=sec("dx-7","حالة الطلبات",`<span class="dx-lb">${N(A.O.length)} طلب</span>`,ST.map(x=>brow(x[1],N(sc[x[0]]||0),(sc[x[0]]||0)/mxs*100,SC[x[0]])).join(""));
  H+=sec("dx-5","المبيعات حسب القسم","",g.length?`<div class="dx-dn2"><div class="dx-ring" style="background:conic-gradient(${g.join(",")})"><span>مبيعات<br>الأقسام</span></div><div class="dx-lg">${lg}</div></div>`:'<p class="e">لسه مفيش مبيعات تتحلل.</p>');
- H+=sec("dx-7","الأكثر مبيعًا","",tp.length?tp.map(x=>`<div class="dx-r"><div class="dx-th" style="--h:${x.h}">${E(x.e)}</div><div class="dx-i"><h3>${E(x.n)}</h3><div class="dx-bar"><i style="width:${Math.round(x.v/tp[0].v*100)}%"></i></div></div><b>${F(x.v)}</b></div>`).join(""):'<p class="e">أول طلب هيظهر هنا.</p>');
+ H+=sec("dx-7","الأكثر مبيعًا",`<button class="b2" onclick="ADM.recalcBest()">تحديث صف «الأكثر مبيعًا» في التطبيق</button>`,tp.length?tp.map(x=>`<div class="dx-r"><div class="dx-th" style="--h:${x.h}">${E(x.e)}</div><div class="dx-i"><h3>${E(x.n)}</h3><div class="dx-bar"><i style="width:${Math.round(x.v/tp[0].v*100)}%"></i></div></div><b>${F(x.v)}</b></div>`).join(""):'<p class="e">أول طلب هيظهر هنا.</p>');
  H+=sec("dx-6","أفضل العملاء","",cs.length?cs.map((u,k)=>`<div class="dx-r"><span style="font-size:22px;width:30px;text-align:center">${["🥇","🥈","🥉","٤","٥"][k]}</span><div class="dx-i"><h3>${E(u.n)}</h3><small>${E(u.c||"—")} · ${N(u.k)} طلب</small></div><b>${F(u.v)}</b></div>`).join(""):'<p class="e">مفيش عملاء في الفترة دي.</p>');
  H+=sec("dx-6","المبيعات حسب المدينة","",cy.length?cy.map(x=>brow(E(x[0]),F(x[1]),x[1]/cy[0][1]*100)).join(""):'<p class="e">مفيش بيانات.</p>');
  H+=sec("dx-6","أعمار الديون",`<button class="b2" onclick="ADM.go('collect')">التحصيل ‹</button>`,(()=>{const b=CL.reduce((s,u)=>[s[0]+u.b[0],s[1]+u.b[1],s[2]+u.b[2]],[0,0,0]),m=Math.max(...b,1);return totDue>0||b[0]+b[1]+b[2]>0?brow("حتى ٧ أيام",F(b[0]),b[0]/m*100,"#3DDC9A")+brow("٨ – ٣٠ يوم",F(b[1]),b[1]/m*100,"#FFB547")+brow("أكتر من ٣٠ يوم",F(b[2]),b[2]/m*100,"#FF6B81"):'<p class="e">مفيش مديونيات ✅</p>'})());
@@ -1344,3 +1344,27 @@ Object.assign(window.ADM, { asstSend: asstSend, asstQuick: asstQuick, asstApply:
 
 })();
 
+
+/* يحسب «الأكثر مبيعًا» من الطلبات الحقيقية (مش رقم ثابت) ويكتبه في stats/bestsellers
+   عشان صف الأكثر مبيعًا في التطبيق يترتب بالمبيعات الفعلية. */
+window.ADM.recalcBest = () => {
+  if (!DB || !ME) return;
+  toast("بحسب الأكثر مبيعًا من الطلبات…");
+  DB.collection("orders").get().then(s => {
+    const c = {}; let n = 0;
+    s.forEach(d => {
+      const o = d.data() || {};
+      if (o.status === "canceled" || o.status === "cancelled") return;
+      n++;
+      (o.items || []).forEach(it => {
+        if (!it || it.id == null) return;
+        const k = String(it.id);
+        c[k] = (c[k] || 0) + (Number(it.q) || 0);
+      });
+    });
+    const ids = Object.keys(c).sort((x, y) => c[y] - c[x]).slice(0, 20);
+    if (!ids.length) { toast("مفيش طلبات لسه، مفيش حاجة تتحدث"); return; }
+    return DB.doc("stats/bestsellers").set({ ids, counts: c, orders: n, at: TS(), by: ME.name || "" })
+      .then(() => toast("اتحدث صف الأكثر مبيعًا من " + N(n) + " طلب"));
+  }).catch(e => toast("مقدرتش أحدّث: " + String((e && e.message) || e).slice(0, 60)));
+};
