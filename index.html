@@ -902,8 +902,9 @@ function loadBest(){var c=null,at=0;try{c=JSON.parse(localStorage.getItem("omda-
  DB.doc("stats/bestsellers").get().then(function(d){if(!d||!d.exists)return;var x=d.data()||{};BSIDS=Array.isArray(x.ids)?x.ids:[];BSC=x.counts||{};try{localStorage.setItem("omda-bs",JSON.stringify({ids:BSIDS,counts:BSC}));localStorage.setItem("omda-bs-at",String(Date.now()))}catch(e){}if(S.tab=="home")render()}).catch(function(){})}
 try{var _bc=localStorage.getItem("omda-bs");if(_bc){var _bo=JSON.parse(_bc)||{};BSIDS=_bo.ids||[];BSC=_bo.counts||{}}}catch(e){}
 function loadProducts(pv){if(!DB)return;if(PFAIL){PFAIL=false;PLOAD=true;render()}
-DB.collection("products").where("active","==",true).get().then(function(q){var a=[];q.forEach(function(d){var p=d.data();p.m=p.m||1;catFix(p);a.push(p)});PFAIL=false;PLOAD=false;if(!a.length){snapFallback(pv);return}
-a.sort(function(x,y){return x.id-y.id});P=a;CACHED=true;writeCatCache(a,pv);try{localStorage.setItem("omda-pc",JSON.stringify(a))}catch(x){}fixCart();render();loadBest()}).catch(function(){snapFallback(pv)});}
+var _sd=false,_wd=setTimeout(function(){if(!_sd&&!CACHED)snapFallback(pv)},4000);
+DB.collection("products").where("active","==",true).get().then(function(q){_sd=true;clearTimeout(_wd);var a=[];q.forEach(function(d){var p=d.data();p.m=p.m||1;catFix(p);a.push(p)});PFAIL=false;PLOAD=false;if(!a.length){snapFallback(pv);return}
+a.sort(function(x,y){return x.id-y.id});P=a;CACHED=true;writeCatCache(a,pv);try{localStorage.setItem("omda-pc",JSON.stringify(a))}catch(x){}fixCart();render();loadBest()}).catch(function(){_sd=true;clearTimeout(_wd);snapFallback(pv)});}
 /* ===== كاش الكتالوج: بنقرا المنتجات مرة واحدة بس، وبنعرف إنها اتغيرت من نسخة صغيرة في settings/main ===== */
 var CAT_TTL=12*3600*1000,BS_TTL=10*60*1000,SH_TTL=10*60*1000;
 function readCatCache(){try{var o=JSON.parse(localStorage.getItem("omda-pc2")||"null");if(o&&o.list&&o.list.length&&(Date.now()-(o.at||0))<CAT_TTL)return o}catch(e){}return null}
@@ -914,12 +915,12 @@ function snapFallback(pv){if(CACHED){PLOAD=false;render();return}
  fetch("./catalog.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(o){var l=(o&&o.products)||[];if(!l.length)throw 0;if(!useCatalog(l,"snapshot"))throw 0;writeCatCache(l,pv||0);try{window.__omdaSnap=(o&&o.at)||1}catch(e){};try{localStorage.setItem("omda-pc",JSON.stringify(l))}catch(e){}})
  .catch(function(){PLOAD=false;PFAIL=!CACHED;render()})}
 function applySettings(x){if(!x)return;MIN_ORDER=x.minOrder||MIN_ORDER;FREE_SHIP=x.freeShip||FREE_SHIP;if(x.ship!=null)SHIP=x.ship;if(x.disc&&x.disc.length)DISC=x.disc.map(function(t){return[t.min,t.pct]});if(x.wa)WA=x.wa;if(x.gediaBuy)GB=x.gediaBuy;if(x.gediaDep)GD=x.gediaDep;if(x.fawryPrice)FP=x.fawryPrice;if(x.cats&&x.cats.length){useCats(x.cats);P.forEach(catFix)}PAUSED=!!x.paused;PAUSEMSG=x.pauseMsg||"";ann(x.announce)}
-function bootCatalog(){var cc=readCatCache();
- if(!DB){if(cc&&useCatalog(cc.list,"cache"))return;snapFallback(0);return}
- DB.doc("settings/main").get().then(function(d){var x=d&&d.exists?d.data():null;applySettings(x);var pv=x?(+x.pv||0):0;
+function bootCatalog(){var cc=readCatCache();var _bd=false,_bw=setTimeout(function(){if(!_bd&&!CACHED)snapFallback(0)},4500);
+ if(!DB){_bd=true;clearTimeout(_bw);if(cc&&useCatalog(cc.list,"cache"))return;snapFallback(0);return}
+ DB.doc("settings/main").get().then(function(d){_bd=true;clearTimeout(_bw);var x=d&&d.exists?d.data():null;applySettings(x);var pv=x?(+x.pv||0):0;
   if(cc&&(+cc.pv||0)===pv){if(useCatalog(cc.list,"cache"))return}
   loadProducts(pv);
- }).catch(function(){if(cc){useCatalog(cc.list,"cache-fallback")}else{loadProducts(0)}})}
+ }).catch(function(){_bd=true;clearTimeout(_bw);if(cc){useCatalog(cc.list,"cache-fallback")}else{loadProducts(0)}})}
 function skCards(n){var h="";while(n--)h+='<div class="skc"><i class="sk sk-a"></i><i class="sk sk-t"></i><i class="sk sk-t s"></i><i class="sk sk-b"></i></div>';return h}
 function skGrid(){return '<div class="grid" aria-busy="true" aria-label="بيحمّل المنتجات">'+skCards(4)+'</div>'}
 function skPage(){var c="";for(var i=0;i<6;i++)c+='<i class="sk sk-a"></i>';return '<div class="skp" role="status" aria-label="بيحمّل"><i class="sk sk-h"></i><i class="sk sk-s"></i><div class="skb"><i class="sk sk-a"></i><i class="sk sk-a"></i></div><div class="skg">'+c+'</div><div class="grid">'+skCards(2)+'</div></div>'}
