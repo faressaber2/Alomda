@@ -1333,7 +1333,8 @@ function sugItems(q){
  var nq=SE.nrm(q),tks=nq.split(" ").filter(Boolean),out=[],seen={};
  if(!tks.length)return out;
  for(var i=0;i<P.length&&out.length<6;i++){
-  var p=P[i],nm=SE.nrm((p.n||"")+" "+(p.d||"").slice(0,60)+" "+(p.cm||"")+" "+(catLabel(p.c)||""));
+  var p=P[i],cn="";try{for(var ci=0;ci<CATS.length;ci++)if(CATS[ci][0]==p.c){cn=CATS[ci][1];break}}catch(e){}
+  var nm=SE.nrm((p.n||"")+" "+(p.d||"").slice(0,60)+" "+(p.cm||"")+" "+cn);
   var ok=true;for(var j=0;j<tks.length;j++)if(nm.indexOf(tks[j])<0){ok=false;break}
   if(!ok)continue;
   var nk=SE.nrm(p.n||"");if(seen[nk])continue;seen[nk]=1;out.push(p)}
