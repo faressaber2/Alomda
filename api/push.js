@@ -2,7 +2,7 @@
  * /api/push — وسيط إشعارات الويب للعمدة (نفس مزوّد ڤايب وير: OneSignal).
  *
  * GET  -> { appId }  (الـApp ID العام بس، عشان التطبيق يعرف يسجّل نفسه)
- * POST -> يبعت إشعار لمستخدم واحد بـ external_id = uid بتاعه.
+ * POST -> يبعت إشعار لمستخدم واحد (uid) أو لكل المشتركين (all: true).
  *
  * المفاتيح في متغيرات بيئة على فيرسيل بس:
  *   ONESIGNAL_APP_ID     — معرّف التطبيق (عام، بيظهر للمتصفح)
@@ -128,12 +128,12 @@ export default async function handler(req, res) {
   if (!body || typeof body !== 'object') return json(res, 400, { error: 'BAD_BODY' });
 
   const uid = body.uid ? String(body.uid) : '';
-  if (!uid) return json(res, 400, { error: 'missing_uid' });
+  const all = body.all === true;
+  if (!uid && !all) return json(res, 400, { error: 'missing_uid' });
 
   const payload = {
     app_id: appId,
-    include_aliases: { external_id: [uid] },
-    target_channel: 'push',
+    ...(all ? { included_segments: ['Subscribed Users'] } : { include_aliases: { external_id: [uid] }, target_channel: 'push' }),
     headings: body.headings || { ar: 'العمدة', en: 'Alomda' },
     contents: body.contents || { ar: 'في تحديث على طلبك', en: 'Order update' },
     data: body.data && typeof body.data === 'object' ? body.data : {},

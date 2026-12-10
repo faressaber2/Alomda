@@ -268,7 +268,8 @@ const paintDash=()=>{
  H+=sec("dx-6","المبيعات حسب المدينة","",cy.length?cy.map(x=>brow(E(x[0]),F(x[1]),x[1]/cy[0][1]*100)).join(""):'<p class="e">مفيش بيانات.</p>');
  H+=sec("dx-6","أعمار الديون",`<button class="b2" onclick="ADM.go('collect')">التحصيل ‹</button>`,(()=>{const b=CL.reduce((s,u)=>[s[0]+u.b[0],s[1]+u.b[1],s[2]+u.b[2]],[0,0,0]),m=Math.max(...b,1);return totDue>0||b[0]+b[1]+b[2]>0?brow("حتى ٧ أيام",F(b[0]),b[0]/m*100,"#3DDC9A")+brow("٨ – ٣٠ يوم",F(b[1]),b[1]/m*100,"#FFB547")+brow("أكتر من ٣٠ يوم",F(b[2]),b[2]/m*100,"#FF6B81"):'<p class="e">مفيش مديونيات ✅</p>'})());
  H+=sec("dx-6","أوقات الذروة",hb?`<span class="dx-lb">الأنشط: ${WD[hb[0]]} ${BL[hb[1]]}</span>`:"",`<div class="dx-hm"><span></span>${BL.map(b=>`<small>${b}</small>`).join("")}${[6,0,1,2,3,4,5].map(d=>`<small>${WD[d]}</small>`+hm[d].map(v=>`<i style="background:rgba(124,147,255,${v?(.15+.85*v/(hx||1)).toFixed(2):.07})">${v?N(v):""}</i>`).join("")).join("")}</div>`);
- H+=sec("dx-6","المرتجعات",`<button class="b2" onclick="ADM.go('returns')">عرض الكل ‹</button>`,(()=>{const k=Object.keys(A.rsn).map(x=>[x,A.rsn[x]]).sort((x,y)=>y[1]-x[1]);return A.retN?`<div class="dx-pr" style="margin-bottom:8px"><div><small>عدد</small>${N(A.retN)}</div><div><small>القيمة</small>${F(A.retV)}</div><div><small>نسبة من الإيراد</small>${N(Math.round(A.rr*10)/10)}٪</div></div>`+k.map(x=>brow(E(x[0]),F(x[1]),x[1]/k[0][1]*100,"#FF7BB5")).join(""):'<p class="e">مفيش مرتجعات في الفترة دي ✅</p>'})());
+ H+=notifBox();
+H+=sec("dx-6","المرتجعات",`<button class="b2" onclick="ADM.go('returns')">عرض الكل ‹</button>`,(()=>{const k=Object.keys(A.rsn).map(x=>[x,A.rsn[x]]).sort((x,y)=>y[1]-x[1]);return A.retN?`<div class="dx-pr" style="margin-bottom:8px"><div><small>عدد</small>${N(A.retN)}</div><div><small>القيمة</small>${F(A.retV)}</div><div><small>نسبة من الإيراد</small>${N(Math.round(A.rr*10)/10)}٪</div></div>`+k.map(x=>brow(E(x[0]),F(x[1]),x[1]/k[0][1]*100,"#FF7BB5")).join(""):'<p class="e">مفيش مرتجعات في الفترة دي ✅</p>'})());
  H+=sec("dx-6","آخر النشاطات","",evs.length?evs.map(e=>`<div class="dx-r"><span style="font-size:20px">${e[1]}</span><div class="dx-i"><h3>${E(e[2])}</h3></div><small>${ago(e[0])}</small></div>`).join(""):'<p class="e">مفيش نشاط لسه.</p>');
  H+=sec("dx-12","المخزون",`<button class="b2" onclick="ADM.go('inventory')">جرد المخزون ‹</button>`,tr.length?`<div class="dx-pr" style="margin-bottom:8px"><div><small>قيمة المخزون</small>${F(invS)}</div><div><small>أصناف متتبعة</small>${N(tr.length)}</div><div><small>قليلة</small>${N(al.length-no)}</div><div><small>نفدت</small>${N(no)}</div></div>`+(al.length?al.slice(0,6).map(x=>{const k=sst(x),lw=x.lw||x.m*2;return`<div class="dx-r"><div class="dx-th" style="--h:${x.h||200}">${E(x.e||"📦")}</div><div class="dx-i"><h3>${E(x.n)}</h3><div class="dx-bar"><i style="width:${Math.min(100,Math.round(x.s/lw*100))}%"></i></div></div><small>${N(x.s)} قطعة</small><span class="dx-t stk-${k}">${k=="out"?"نفد":"قليل"}</span></div>`}).join(""):'<p class="e">كل الأصناف المتتبعة مخزونها كويس ✅</p>'):'<p class="e">لسه مفيش صنف متتبع. اكتب المخزون من تاب المخزون.</p>');
  H+=`<section class="dx-g dx-fw dx-6"><div class="dx-ag"><div><span class="dx-lb">وكيل معتمد بمحافظة مطروح</span><h2>ماكينة فوري</h2><div class="dx-pr"><div><small>السعر</small>${F(fp)}</div><div><small>طلبات</small>${N(FW.length)}</div><div><small>إيراد محقق</small>${F(fd_.length*fp)}</div><div><small>إيراد متوقع</small>${F(fo.length*fp)}</div></div></div><div class="dx-pos" aria-hidden="true"></div></div>${pipe(FW)}</section>`;
@@ -332,6 +333,15 @@ const pushNotify=(uid,title,body,data)=>{try{
     body:JSON.stringify({uid:uid,headings:{ar:"العمدة",en:"Alomda"},contents:{ar:title,en:body},data:data||{},url:"/"})})).catch(()=>{});
 }catch(e){}};
 const PUSH_ST={new:"تم استلام طلبك",processing:"طلبك بيتجهز",shipped:"طلبك في الطريق",done:"طلبك وصل",cancelled:"طلبك اتلغى"};
+
+/* ===== الإشعارات: إرسال لكل المستخدمين + تشغيلها على الجهاز ده ===== */
+const notifBox = () => sec("dx-12","الإشعارات",`<span class="dx-lb">OneSignal</span>`,
+  `<p class="mut">اكتب عنوان ونص الإشعار وابعته لكل اللي مفعّلين الإشعارات في التطبيق.</p>
+   <div class="g">${fi("nt_t","العنوان","تحديث من العمدة")}${fi("nt_b","النص","")}</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+     <button class="b" onclick="ADM.sendPushAll()">📢 ابعت للكل</button>
+     <button class="b2" onclick="ADM.enablePush()">🔔 فعّل الإشعارات على الجهاز ده</button>
+   </div>`);
 const setO=(id,v)=>chgStatus(id,v).then(r=>{flush();inv("orders","products");toast(r.n?(r.sg<0?"تم التحديث وخصم المخزون":"تم التحديث وإرجاع المخزون"):"تم التحديث");refresh()}).catch(e=>{fail(e);refresh()});
 const onote=id=>{const o=oById(id);if(!o)return;const t=prompt("ملاحظة داخلية على الطلب (العميل مبيشوفهاش):",o.anote||"");if(t===null)return;DB.doc("orders/"+id).update({anote:t.trim()}).then(()=>{o.anote=t.trim();toast("اتحفظت");olst()}).catch(fail)};
 
@@ -1376,4 +1386,35 @@ window.ADM.recalcBest = () => {
     return DB.doc("stats/bestsellers").set({ ids, counts: c, orders: n, at: TS(), by: ME.name || "" })
       .then(() => toast("اتحدث صف الأكثر مبيعًا من " + N(n) + " طلب"));
   }).catch(e => toast("مقدرتش أحدّث: " + String((e && e.message) || e).slice(0, 60)));
+};
+
+window.ADM.sendPushAll = () => {
+  const title = (gv("nt_t") || "").trim();
+  const bodyTxt = (gv("nt_b") || "").trim();
+  if (!title || !bodyTxt) { toast("اكتب العنوان والنص"); return; }
+  if (!confirm("هيبعت إشعار لكل المستخدمين:\n" + title + "\n" + bodyTxt)) return;
+  const tk = (window.omdaIdToken ? window.omdaIdToken() : (window.AU && AU.currentUser ? AU.currentUser.getIdToken() : Promise.resolve("")));
+  Promise.resolve(tk).then(t => fetch("/api/push", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + t },
+    body: JSON.stringify({ all: true, headings: { ar: title, en: title }, contents: { ar: bodyTxt, en: bodyTxt }, data: { kind: "broadcast" }, url: "/" })
+  })).then(r => r.json().then(j => ({ ok: r.ok, status: r.status, j })))
+    .then(x => {
+      if (x.ok) toast("اتبعت — وصلت لـ " + N(x.j.recipients || 0) + " جهاز");
+      else if (x.status === 501) toast("الإشعارات مش متظبطة على السيرفر لسه");
+      else toast("مقدرتش أبعت (" + x.status + ")");
+    }).catch(() => toast("مشكلة في الاتصال"));
+};
+
+window.ADM.enablePush = () => {
+  try {
+    if (!window.OneSignalDeferred) { toast("الإشعارات لسه بتتحمل، جرب تاني بعد شوية"); return; }
+    OneSignalDeferred.push(async (OneSignal) => {
+      try {
+        await OneSignal.Notifications.requestPermission();
+        if (window.ME && ME.uid) await OneSignal.login(String(ME.uid));
+        toast("تمام — الإشعارات اتفعّلت على الجهاز ده");
+      } catch (e) { toast("مقدرتش أفعّل الإشعارات"); }
+    });
+  } catch (e) { toast("مش متاح"); }
 };
