@@ -868,11 +868,28 @@ var CACHED=false;try{var pc0=JSON.parse(localStorage.getItem("omda-pc")||"null")
 var S={cart:{},favs:[],shop:{},last:null,hist:[],cat:"all",sub:"",q:"",tab:"home"};
 /* ===== هوك للمساعد: بيانات المتجر اللي المساعد بيقرا منها ===== */
 window.omdaProducts=function(){return P};
+/* إشعارات الويب (OneSignal) — بتشتغل بس لو ONESIGNAL_APP_ID متظبط على السيرفر */
+(function(){try{
+ if(!window.fetch)return;
+ fetch("/api/push?config=1",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+  if(!j||!j.appId)return;
+  window.OneSignalDeferred=window.OneSignalDeferred||[];
+  OneSignalDeferred.push(function(OneSignal){
+    try{
+      OneSignal.init({appId:j.appId,serviceWorkerPath:"/OneSignalSDKWorker.js",allowLocalhostAsSecureOrigin:false}).then(function(){
+        try{if(window.__osLogin)OneSignal.login(String(window.__osLogin))}catch(e){}
+      }).catch(function(){});
+    }catch(e){}
+  });
+  var sc=document.createElement("script");sc.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";sc.defer=true;document.head.appendChild(sc);
+ }).catch(function(){});
+}catch(e){}})();
 window.omdaCatName=function(id){return CN[id]||id};
 window.omdaImgUrl=function(id,w){try{var p=(window.omdaProducts?window.omdaProducts():[]).filter(function(x){return x.id===id})[0];if(!p)return "";w=w||300;var u=p.img||"";if(u&&/^https:\/\/res\.cloudinary\.com\/[^\/]+\/image\/upload\/(?![a-z]{1,3}_[^\/]*\/)/.test(u))u=u.replace("/image/upload/","/image/upload/f_auto,q_auto:good,c_fill,ar_1:1,w_"+w+"/");return u}catch(e){return ""}};
 window.omdaAddToCart=function(id){try{return add(id)}catch(e){return false}};
 window.omdaFmt=function(n){try{return fmt(n)}catch(e){return String(n)}};
 window.omdaStoreInfo=function(){return {whatsapp:WA,minOrder:MIN_ORDER,ship:SHIP,freeShip:FREE_SHIP}};
+window.omdaPushLogin=function(uid){try{window.__osLogin=uid;if(window.OneSignal&&OneSignal.login)OneSignal.login(String(uid)).catch(function(){})}catch(e){}};
 /* حالة المستخدم بتتخزن لكل حساب لوحده (omda-u:<uid>) — محدش يشوف بيانات حساب تاني */
 var UKEY="omda-u:",LASTUID=null;
 function ukey(u){return UKEY+(u||"guest")}
@@ -1358,6 +1375,7 @@ function okSheet(id){$("#sheet").innerHTML='<div class="empty" style="padding:24
 /* Firebase: املا بيانات مشروعك */
 var FB={apiKey:"AIzaSyB6xv1xMhMwwiiJiR0AxLGXrbvOxOlHqX4",authDomain:"yossef-7676e.firebaseapp.com",projectId:"yossef-7676e",appId:"1:57581586087:web:22c0d22a42ae31bf40bd82"};
 var DB=null,AU=null,ME=null;
+window.omdaIdToken=function(){try{return AU&&AU.currentUser?AU.currentUser.getIdToken():""}catch(e){return ""}};
 var OWNER="01040986955"; /* رقم المالك. كلمة السر مش بتتكتب هنا */
 function claimOwner(uid){var d={name:"المالك",phone:OWNER,role:"owner"},b=DB.batch();b.set(DB.doc("meta/owner"),{uid:uid});b.set(DB.doc("admins/"+uid),d);return b.commit().then(function(){return loadAdmin().then(function(){return ADM.seedIfEmpty()}).catch(function(){toast("استورد المنتجات من تاب المنتجات")}).then(function(){return d})}).catch(function(){toast("حساب المالك ما اتفعّلش، راجع الرولس");return null})}
 function nz(p){var d=String(p).replace(/[٠-٩۰-۹]/g,function(c){return c.charCodeAt(0)&15}).replace(/\D/g,"");if(d.length==12&&d.indexOf("20")==0)d="0"+d.slice(2);return d}
@@ -1365,6 +1383,7 @@ function em(p){return nz(p)+"@wasla.app"}
 function fixCart(){Object.keys(S.cart).forEach(function(id){var p=byId(id);if(!p){delete S.cart[id];return}var q=Math.min(avl(p),Math.max(p.m,+S.cart[id]||p.m));if(q<p.m)delete S.cart[id];else S.cart[id]=q})}
 function loadShop(uid){return Promise.all([DB.doc("shops/"+uid).get().catch(function(){return null}),DB.doc("admins/"+uid).get().catch(function(){return null})]).then(function(r){var d=r[0],a=r[1],u=AU.currentUser;if(!u||u.uid!=uid)return;var first=a&&!a.exists&&u.email==em(OWNER);return (first?claimOwner(uid):Promise.resolve(a&&a.exists?a.data():null)).then(function(x){if(!AU.currentUser||AU.currentUser.uid!=uid)return;AD=x;AR=1;AUTHV=false;
 /* حساب من غير بيانات محل: لازم يكمّلها الأول */
+try{if(window.omdaPushLogin)omdaPushLogin(uid)}catch(e){}
 if(!AD&&d&&!d.exists&&a&&!a.exists){ME=null;NEW={uid:uid,ph:u.email.split("@")[0],fresh:FRESH==u.email};render(1);scrollTo(0,0);return}
 NEW=null;ME={uid:uid,s:d&&d.exists?d.data():{}};
 /* حساب مختلف عن اللي كان مفتوح: نمسح كل حاجة قبل أي رسم */

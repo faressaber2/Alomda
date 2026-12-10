@@ -322,7 +322,16 @@ const ocard=o=>{const s=o.shop||{},rv=retVal(o._id),paid=r2(o.paid||0),net=r2((o
 /* تغيير حالة الطلب مع خصم/إرجاع المخزون */
 const chgStatus=(id,v)=>{const ref=DB.doc("orders/"+id);return ref.get().then(d=>{const o=d.data()||{},dc=["processing","shipped","done"].indexOf(v)>-1,sg=(dc&&!o.stk)?-1:((v=="new"||v=="cancelled")&&o.stk)?1:0,b=DB.batch();let ch=Promise.resolve(0);
  if(!sg){b.update(ref,{status:v})}else{const m={};(o.items||[]).forEach(i=>{m[i.id]=(m[i.id]||0)+i.q*sg});ch=stockOps(b,m,(sg<0?"خصم طلب ":"إرجاع طلب ")+sid(id));b.update(ref,{status:v,stk:sg<0})}
- return ch.then(n=>b.commit().then(()=>{alog("order","طلب "+sid(id)+" ("+((o.shop||{}).n||"")+") ← "+stn(v));const r={n,sg};if((v=="shipped"||v=="done")&&!o.inv)return issueInv(id).then(()=>r,e=>{console.error(e);toast("الحالة اتغيّرت بس الفاتورة ما اتعملتش");return r});return r}))})};
+ return ch.then(n=>b.commit().then(()=>{alog("order","طلب "+sid(id)+" ("+((o.shop||{}).n||"")+") ← "+stn(v));try{if(o.uid&&v!==o.status)pushNotify(o.uid,(PUSH_ST[v]||"تحديث على طلبك")+" — "+sid(id),(PUSH_ST[v]||"في تحديث على طلبك"),{order:id,status:v})}catch(e){}const r={n,sg};if((v=="shipped"||v=="done")&&!o.inv)return issueInv(id).then(()=>r,e=>{console.error(e);toast("الحالة اتغيّرت بس الفاتورة ما اتعملتش");return r});return r}))})};
+
+/* إشعار ويب للعميل لما حالة طلبه تتغير — بيمر على /api/push (OneSignal) بالتوكن بتاع الأدمن */
+const pushNotify=(uid,title,body,data)=>{try{
+  if(!uid||!window.fetch)return;
+  const tk=(window.omdaIdToken?window.omdaIdToken():(window.AU&&AU.currentUser?AU.currentUser.getIdToken():Promise.resolve("")));
+  Promise.resolve(tk).then(t=>fetch("/api/push",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},
+    body:JSON.stringify({uid:uid,headings:{ar:"العمدة",en:"Alomda"},contents:{ar:title,en:body},data:data||{},url:"/"})})).catch(()=>{});
+}catch(e){}};
+const PUSH_ST={new:"تم استلام طلبك",processing:"طلبك بيتجهز",shipped:"طلبك في الطريق",done:"طلبك وصل",cancelled:"طلبك اتلغى"};
 const setO=(id,v)=>chgStatus(id,v).then(r=>{flush();inv("orders","products");toast(r.n?(r.sg<0?"تم التحديث وخصم المخزون":"تم التحديث وإرجاع المخزون"):"تم التحديث");refresh()}).catch(e=>{fail(e);refresh()});
 const onote=id=>{const o=oById(id);if(!o)return;const t=prompt("ملاحظة داخلية على الطلب (العميل مبيشوفهاش):",o.anote||"");if(t===null)return;DB.doc("orders/"+id).update({anote:t.trim()}).then(()=>{o.anote=t.trim();toast("اتحفظت");olst()}).catch(fail)};
 
