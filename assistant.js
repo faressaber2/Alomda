@@ -310,6 +310,11 @@
     }
     setInterval(syncFab, 1000);
 
+    /* بنبلّغ راوتر التطبيق إن الشات اتفتح/اتقفل، فيسجّل خطوة في التاريخ
+       فزرار الرجوع يقفل الشات ويرجع لنفس الصفحة من غير ما يطلع بره التطبيق */
+    function notifyRouter() {
+      if (typeof window.__omdaRouterSync === 'function') { try { window.__omdaRouterSync(); } catch (e) {} }
+    }
     function open() {
       applyTheme();
       panel.classList.add('open');
@@ -320,12 +325,14 @@
         addMsg('bot', 'أهلاً بيك في العمدة.\nاسألني عن أي وصلة أو شاحن أو أي حاجة في المتجر، وأنا أقولك المتاح والأسعار.');
       }
       try { input.focus(); } catch (e) {}
+      notifyRouter();
     }
     function close(fromPop) {
       if (!panel.classList.contains('open')) return;
       panel.classList.remove('open');
       scrim.classList.remove('on');
       syncFab();
+      if (!fromPop) notifyRouter();
     }
     scrim.addEventListener('click', function () { close(false); });
 
@@ -336,6 +343,11 @@
       e.preventDefault();
       send(input.value);
     });
+
+    /* هوكس الراوتر: بيسأل هل الشات مفتوح، ويفتحه/يقفله من التاريخ */
+    window.__omdaAsstOpen = function () { return panel.classList.contains('open'); };
+    window.__omdaAsstClose = function () { close(true); };
+    window.__omdaAsstOpenSheet = function () { open(); };
 
     return {
       open: open,
