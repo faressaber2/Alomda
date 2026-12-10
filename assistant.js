@@ -316,7 +316,15 @@
       scrim.classList.add('on');
       fab.style.display = 'none';
       // زرار الرجوع في الموبايل يقفل الشات بدل ما يخرج من الصفحة
-      try { if (!(history.state && history.state.omdaChat)) history.pushState({ omdaChat: true }, ''); } catch (e) {}
+      try {
+        if (!(history.state && history.state.omdaChat)) {
+          // بنحافظ على حالة التطبيق نفسه (الراوتر بتاعه) وبنضيف علامتنا فوقها
+          var st = {};
+          try { st = JSON.parse(JSON.stringify(history.state || {})); } catch (e) { st = {}; }
+          st.omdaChat = true;
+          history.pushState(st, '');
+        }
+      } catch (e) {}
       if (!started) {
         started = true;
         addMsg('bot', 'أهلاً بيك في العمدة.\nاسألني عن أي وصلة أو شاحن أو أي حاجة في المتجر، وأنا أقولك المتاح والأسعار.');
