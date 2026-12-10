@@ -1004,10 +1004,13 @@ function galHTML(p){var L=galList(p),inner=L.length>1?'<div class="gal" id="gal"
  return '<div class="gwrap">'+inner+'<button class="gshare" data-share="'+p.id+'" aria-label="شارك المنتج" title="شارك المنتج">'+SHAREICON+'</button></div>'}
 function wireGal(){var g=$("#gal"),d=$("#gald");if(!g||!d)return;g.addEventListener("scroll",function(){var i=Math.round(g.scrollLeft/Math.max(1,g.clientWidth));[].forEach.call(d.children,function(c,k){c.classList.toggle("on",k===i)})},{passive:true})}
 function shareURL(id){return location.origin+location.pathname+"#p-"+id}
-function copyTxt(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);return new Promise(function(res,rej){var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy")?res():rej(new Error("copy"))}catch(e){rej(e)}document.body.removeChild(a)})}
+function copyTxt(t){var fb=function(){return new Promise(function(res,rej){var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(a);try{a.select()}catch(e){}try{var ok=document.execCommand("copy");document.body.removeChild(a);ok?res():rej(new Error("copy"))}catch(e){try{document.body.removeChild(a)}catch(x){}rej(e)}})};
+ if(!(navigator.clipboard&&navigator.clipboard.writeText))return fb();
+ return Promise.race([navigator.clipboard.writeText(t).catch(fb),new Promise(function(_,rej){setTimeout(function(){rej(new Error("slow"))},1500)})]).catch(fb)}
+function shareFallback(url){var s=$("#sheet");if(!s)return;s.innerHTML='<h2>لينك المنتج</h2><p>انسخ اللينك ده وابعته لأي حد.</p><input class="fld" id="slk" value="'+esc(url)+'" readonly dir="ltr" onclick="this.select()"><button data-close="1" style="display:block;width:100%;box-sizing:border-box;height:52px;margin-top:12px;border:0;border-radius:16px;background:var(--ac);color:var(--acink);font:800 16px Alexandria,Tahoma,sans-serif;cursor:pointer">تمام</button>';$("#ov").classList.add("show");s.classList.add("show");var i=$("#slk");if(i){try{i.focus();i.select()}catch(e){}}}
 function shareProduct(id){var p=byId(id);if(!p)return;var url=shareURL(p.id),txt=p.n+" — "+fmt(p.p)+" من العمدة";
  if(navigator.share){try{navigator.share({title:p.n,text:txt,url:url}).catch(function(){})}catch(e){}return}
- copyTxt(url).then(function(){toast("اتنسخ لينك المنتج")}).catch(function(){toast("مقدرناش ننسخ اللينك، جرّب من شريط العنوان")})}
+ copyTxt(url).then(function(){toast("اتنسخ لينك المنتج")}).catch(function(){shareFallback(url)})}
 function openFromHash(){var m=/^p-(\d+)$/.exec(location.hash.slice(1));if(!m)return false;var id=+m[1];if(!byId(id))return false;openSheet(id);return true}
 function trkHtml(o){if(o.status=="cancelled")return '<div class="otrk cx">الطلب ملغي</div>';
  var st=["new","processing","shipped","done"],L=["اتعمل","قيد التجهيز","اتشحن","اتسلم"],i=st.indexOf(o.status||"new");if(i<0)i=0;
