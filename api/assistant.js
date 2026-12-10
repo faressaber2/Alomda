@@ -50,6 +50,8 @@ function buildSystemPrompt(products, store) {
     '@@PRODUCTS: id1, id2@@',
     'واكتب الـid زي ما هو في البيانات بالحرف. متكتبش السطر خالص لو مش راشح منتجات. الحد الأقصى 6 منتجات.',
     'العميل بيشوف كارت بصورة المنتج واسمه وسعره وزرار إضافة للسلة، فمتعيدش كتابة الأسعار كلها في النص.',
+    'ولو حوّلت العميل لخدمة العملاء، ضيف في آخر الرد سطر واحد بالظبط:',
+    '@@HANDOFF: ملخص قصير في سطر واحد للي العميل عايزه (من غير اسمه ولا رقمه)@@',
   ].join('\n');
   return `${CUSTOMER_SYSTEM_PROMPT}\n\n---\n\n${cards}\n\n---\n\n${context}`;
 }
@@ -64,6 +66,16 @@ function splitProductIds(text, products) {
   const ids = m[1].split(/[,\n]/).map((x) => x.trim().replace(/^["'`]|["'`]$/g, '')).filter((x) => known.has(x));
   const reply = raw.replace(m[0], '').replace(/\n{3,}/g, '\n\n').trim();
   return { reply, ids: ids.slice(0, 6) };
+}
+
+// سطر @@HANDOFF: ملخص@@ بيتشال من الرد، والملخص بيروح للتطبيق يبني عليه رسالة واتساب جاهزة
+function splitHandoff(text) {
+  const raw = String(text || '');
+  const m = raw.match(/@@\s*HANDOFF\s*:\s*([^@]*)@@/i);
+  if (!m) return { reply: raw.trim(), handoff: '' };
+  const summary = m[1].replace(/\s+/g, ' ').trim().slice(0, 300);
+  const reply = raw.replace(m[0], '').replace(/\n{3,}/g, '\n\n').trim();
+  return { reply, handoff: summary };
 }
 
 function json(res, status, payload) {
@@ -105,10 +117,12 @@ export default async function handler(req, res) {
 
   try {
     const out = await askAI({ system, messages, temperature: 0.35, maxTokens: 700 });
-    const parsed = splitProductIds(out.text, body.products);
+    const hand = splitHandoff(out.text);
+    const parsed = splitProductIds(hand.reply, body.products);
     return json(res, 200, {
       reply: parsed.reply || 'معلش، مفيش رد واضح. جرب تسأل بطريقة تانية أو كلم خدمة العملاء.',
       products: parsed.ids,
+      handoff: hand.handoff || '',
       provider: out.provider,
       model: out.model,
       fallback: out.fallback

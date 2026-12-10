@@ -90,6 +90,13 @@
     '  cursor:pointer;color:#fff;background-color:var(--omda-accent,#0f2740);background-image:linear-gradient(160deg,rgba(255,255,255,.16),rgba(0,0,0,.2))}',
     '.pcard .padd:active{transform:scale(.97)}',
     '.pcard .padd.done{background-image:none;background-color:#15803d}',
+    /* ===== كارت خدمة العملاء ===== */
+    '.hocard{align-self:flex-end;max-width:86%;background:var(--omda-surf,#fff);border:1px solid var(--omda-line,#e6e8ec);border-radius:16px;',
+    '  padding:12px 14px;margin-bottom:9px;box-shadow:0 1px 3px rgba(15,23,42,.07);text-align:start}',
+    '.hocard b{display:block;font-size:14px;font-weight:800;margin-bottom:4px}',
+    '.hocard small{display:block;font-size:12px;opacity:.75;margin-bottom:9px;line-height:1.5}',
+    '.hocard a{display:inline-flex;align-items:center;gap:6px;border-radius:11px;padding:9px 14px;font-size:13px;font-weight:700;',
+    '  text-decoration:none;color:#fff;background-color:#25d366}',
     '.composer{flex:0 0 auto;display:flex;gap:8px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));',
     '  background:var(--omda-surf,#fff);border-top:1px solid var(--omda-line,#eef0f3)}',
     '.composer input{flex:1;min-width:0;border:1px solid var(--omda-line,#dfe3e8);background:var(--omda-bg,#f7f8fa);',
@@ -281,6 +288,28 @@
       if (wrap.children.length) { body.appendChild(wrap); scroll(); }
     }
 
+    // كارت خدمة العملاء: الرقم من بيانات المتجر نفسها، والرسالة جاهزة فيها ملخص سؤال العميل
+    function addHandoffCard(summary, question) {
+      var num = '';
+      try {
+        var st = getStore() || {};
+        num = String(st.whatsapp || st.phone || whatsapp || '');
+      } catch (e) { num = String(whatsapp || ''); }
+      num = num.replace(/\D/g, '');
+      if (!num) return;
+      var text = 'السلام عليكم، أنا من تطبيق العمدة.' + (summary ? '\n' + summary : (question ? '\n' + question : ''));
+      var card = el('div', 'hocard');
+      card.appendChild(el('b', null, 'خدمة العملاء'));
+      card.appendChild(el('small', null, summary || question || 'أفضل حد من الفريق يرد عليك'));
+      var a = el('a', null, 'افتح واتساب');
+      a.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(text);
+      a.target = '_blank';
+      a.rel = 'noopener';
+      card.appendChild(a);
+      body.appendChild(card);
+      scroll();
+    }
+
     function setBusy(v) {
       busy = v;
       sendBtn.disabled = v;
@@ -331,6 +360,8 @@
             history.push({ role: 'assistant', content: shown || reply });
             var ids = res.json && Array.isArray(res.json.products) ? res.json.products : [];
             if (ids.length) addProductCards(ids);
+            var hand = res.json && typeof res.json.handoff === 'string' ? res.json.handoff.trim() : '';
+            if (hand) addHandoffCard(hand, text);
           } else {
             addError();
           }
