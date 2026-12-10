@@ -739,6 +739,52 @@ html:root[data-t="custom"]:not([data-m="dark"]) #adm{--bg:#F3F5FA;--surf:#fff;--
 /* لوحة الإدارة: كروت ولوحات وبوبابات بخلفية صلبة، من غير بلور ولا شفافية */
 #adm{--glass:var(--surf);--glassb:var(--ln);background:var(--bg)}
 #adm *,#adm *::before,#adm *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* ===== هوية لوحة الإدارة (نمط فايب وير): رمادي فاتح + كروت بيضاء مدورة + حبات سودة ===== */
+#adm{--bg:#F2F2F2;--surf:#fff;--ln:#ECECEC;--ac:#111;--acink:#fff;--ink:#111;--mut:#8A8A8A;background:#F2F2F2;color:#111}
+:root[data-m="dark"] #adm{--bg:#F2F2F2;--surf:#fff;--ln:#ECECEC;--ac:#111;--acink:#fff;--ink:#111;--mut:#8A8A8A;background:#F2F2F2;color:#111}
+#adm,#adm *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#adm .ax-main{padding:0 12px 90px}
+#adm .ax-head{background:#fff;border-bottom:1px solid #EFEFEF;padding:12px 12px;margin:0 -12px 6px;gap:8px;box-shadow:none}
+#adm .ax-head>b{flex:1;text-align:center;font-size:17px;font-weight:800}
+#adm .ax-head .ax-me{display:none}
+#adm .ax-head input[type=search]{background:#F4F4F4;border:0;border-radius:99px;height:40px;margin:0;padding:0 16px;font-size:13.5px}
+#adm .ax-head .b2{width:38px;height:38px;padding:0;border-radius:50%;background:#F4F4F4;border:0;font-size:15px;display:grid;place-items:center}
+#adm .ax-chips{padding:12px 2px;gap:8px}
+#adm .ax-chips button{background:#fff;border:0;border-radius:99px;padding:9px 16px;font-size:13px;font-weight:700;color:#111;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+#adm .ax-chips .on{background:#111;color:#fff}
+#adm .c,#adm .dx-g{background:#fff!important;border:0!important;border-radius:18px!important;box-shadow:0 1px 2px rgba(0,0,0,.05)!important;padding:16px!important}
+#adm .dx-top{padding:8px 2px 14px;gap:10px}
+#adm .dx-top h1{font-size:20px;font-weight:800}
+#adm .dx-h b{font-size:16px;font-weight:800}
+#adm input,#adm select,#adm textarea{background:#F4F4F4;border:0;border-radius:14px;padding:13px 15px;font-size:14px;color:#111;margin:6px 0 10px;box-shadow:inset 0 0 0 1px transparent}
+#adm input:focus,#adm select:focus,#adm textarea:focus{background:#fff;box-shadow:inset 0 0 0 1.5px #111;outline:0}
+#adm .b{background:#111;color:#fff;border:0;border-radius:99px;padding:12px 22px;font-weight:800;font-size:14px}
+#adm .b2{background:#fff;border:1px solid #E9E9E9;border-radius:99px;padding:10px 16px;font-weight:700;font-size:13px;color:#111;margin:2px}
+#adm .b2.d,#adm .d{color:#E5354B}
+#adm .b2.d{border-color:#F6D9DD;background:#FDEEF0}
+#adm .dx-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+#adm .dx-chips::-webkit-scrollbar{display:none}
+#adm .dx-chips .b2{flex:none;border:1px solid #E9E9E9;margin:0}
+#adm .dx-chips .b2.on{background:#111;color:#fff;border-color:#111}
+#adm .e{background:#fff;border:0;border-radius:18px;padding:38px 18px;color:#9A9A9A;font-size:14px}
+#adm .dx-k8 .dx-kp:first-child{background:#111!important;color:#fff!important}
+#adm .dx-k8 .dx-kp:first-child .dx-lb,#adm .dx-k8 .dx-kp:first-child small{color:rgba(255,255,255,.72)!important}
+#adm .tw{background:#fff;border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.05);overflow:auto;padding:4px}
+#adm .tb th{background:#F7F7F7;color:#8A8A8A;font-weight:700}
+#adm .tb td{border-top:1px solid #F1F1F1}
+#adm .sk{background:#ECECEC!important}
+#adm .am{background:rgba(0,0,0,.35)}
+#adm .am .bx{background:#fff;border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+#adm .dx-bar{background:#F0F0F0}
+#adm .dx-bar i{background:#111}
+#adm .dx-th{background:#F4F4F4!important}
+#adm .bdg{background:#111;color:#fff}
+#adm .ck{display:flex;align-items:center;gap:10px;font-size:13.5px;color:#111;margin:10px 0}
+#adm .ck input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:48px;height:28px;border-radius:99px;background:#E3E3E3;margin:0;position:relative;transition:background .15s;cursor:pointer}
+#adm .ck input[type=checkbox]::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:inset-inline-start .15s}
+#adm .ck input[type=checkbox]:checked{background:#111}
+#adm .ck input[type=checkbox]:checked::after{inset-inline-start:23px}
 </style>
 <style id="fx">
 /* ===== حركة وتأثيرات ===== */
@@ -1676,7 +1722,7 @@ DB.doc("shops/"+id).set(rec).then(function(){try{localStorage.removeItem("omda-s
 function leaveNew(){var u=AU.currentUser,fresh=NEW&&NEW.fresh;NEW=null;FRESH=null;if(!u){render(1);return}if(fresh)u.delete().catch(function(){return AU.signOut()});else AU.signOut()}
 function gate(){if(!AU){openCk();return}if(!ME){AUTHV=true;GUEST=false;render(1);scrollTo(0,0);return}if(AD){toast("حساب المدير مش بيبعت طلبات");return}if(PAUSED){toast(PAUSEMSG||"الطلبات متوقفة مؤقتًا");return}if(ME.s.status=="blocked"){toast("الحساب موقوف، كلّمنا");return}if(ME.s.name)S.shop={n:ME.s.name,p:ME.s.phone,c:ME.s.city};openCk()}
 var ADMP=null;
-function loadAdmin(){if(window.ADM)return Promise.resolve();if(ADMP)return ADMP;ADMP=new Promise(function(ok,no){var e=document.createElement("script");e.src="admin.js?v=15";e.onload=function(){if(window.ADM)ok();else{ADMP=null;no(new Error("adm"))}};e.onerror=function(){ADMP=null;no(new Error("adm"))};document.head.appendChild(e)});return ADMP}
+function loadAdmin(){if(window.ADM)return Promise.resolve();if(ADMP)return ADMP;ADMP=new Promise(function(ok,no){var e=document.createElement("script");e.src="admin.js?v=16";e.onload=function(){if(window.ADM)ok();else{ADMP=null;no(new Error("adm"))}};e.onerror=function(){ADMP=null;no(new Error("adm"))};document.head.appendChild(e)});return ADMP}
 function openAdmin(){if(!AD){toast("غير مصرح: الحساب ده مش حساب إدارة");return}toast("بيحمّل لوحة الإدارة…");loadAdmin().then(function(){ADM.open(AD)}).catch(function(){toast("مقدرناش نحمّل لوحة الإدارة، جرّب تاني")})}
 function GC(){return '<button class="gc go" data-tab="gedia"><div><small>وكيل معتمد بمحافظة مطروح</small><h2>مكن جيديا للدفع الإلكتروني</h2><p>تمليك بـ '+fmt(GB)+' أو تأمين بـ '+fmt(GD)+'</p></div><span class="gt2">قدّم دلوقتي</span></button>'}
 function mHero(k,t,d){return '<header class="mp-hd"><img class="mp-logo" src="'+(k=="fw"?LGF:LGG)+'" alt="'+(k=="fw"?"فوري":"جيديا")+'" width="76" height="76"><div><h1>'+t+'</h1><span class="mp-ag">وكيل معتمد بمحافظة مطروح</span></div></header><p class="mp-d">'+d+'</p>'}

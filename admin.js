@@ -1276,7 +1276,7 @@ V.assistant = () => {
           '</div>' +
         '</div>' +
       '</div>' +
-      '<a href="https://wa.me/201040986955" target="_blank" rel="noopener" aria-label="واتساب" style="position:fixed;inset-inline-start:16px;bottom:92px;width:52px;height:52px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 8px 22px rgba(0,0,0,.22);z-index:2147480000;text-decoration:none;font-size:24px">💬</a>' +
+      
       '</div>';
     $("asst-go").onclick = asstSend;
     $("asst-in").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); asstSend(); } };
