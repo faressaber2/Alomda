@@ -38,7 +38,7 @@ const V={};
 const DC={spk:"#7C93FF",buds:"#4CC9F0",mobiles:"#12A36B",screens:"#FFB547",headph:"#9B5CFF",memory:"#FF6B81",stands:"#4CC9F0",neck:"#FF7BB5",misc:"#7C93FF",cases:"#7C93FF",charge:"#FFB547",audio:"#FF7BB5",power:"#3DDC9A",cable:"#9B5CFF",car:"#4CC9F0",smart:"#FF6B81"};
 const ST=[["new","جديد"],["processing","قيد التجهيز"],["shipped","اتشحن"],["done","تم التسليم"],["cancelled","ملغي"]];
 const SC={new:"#7C93FF",processing:"#FFB547",shipped:"#9B5CFF",done:"#3DDC9A",cancelled:"#FF6B81"};
-const SS={pending:"قيد المراجعة",approved:"مفعّل",blocked:"موقوف",walkin:"غير مسجّل"};
+const SS={approved:"مفعّل",blocked:"موقوف",walkin:"غير مسجّل"};
 const GS=[["new","جديد"],["contacted","تم التواصل"],["done","تم التسليم"],["cancelled","ملغي"]];
 const RS=[["pending","معلّق"],["done","تم الاستلام"],["rejected","مرفوض"]];
 const RSN=["عيب في المنتج","منتج غلط","تالف في الشحن","زيادة عن الحاجة","أخرى"];
@@ -46,7 +46,7 @@ const PMS=["كاش","فودافون كاش","تحويل بنكي","إنستا ب
 const EXC=["إيجار","مرتبات","شحن وتوصيل","مشتريات بضاعة","تسويق وإعلانات","كهرباء ومياه وإنترنت","صيانة","أخرى"];
 const WD=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],BL=["صباحًا","ظهرًا","مساءً","ليلًا"];
 const LK={order:["🧾","طلبات"],payment:["💵","دفعات"],return:["↩️","مرتجعات"],stock:["📦","مخزون"],product:["🛍️","منتجات"],expense:["💸","مصروفات"],customer:["👥","عملاء"],settings:["⚙️","إعدادات"],admin:["🛡️","مديرين"]};
-const TABS=[["dash","لوحة التحكم","📊","الرئيسية"],["orders","الطلبات","🧾","المبيعات"],["invoices","الفواتير","📄","المبيعات"],["returns","المرتجعات","↩️","المبيعات"],["collect","التحصيل","💳","المبيعات"],["cust","العملاء","👥","المبيعات"],["top","كبار العملاء","🏆","المبيعات"],["inventory","المخزون","📦","المنتجات"],["products","المنتجات","🛍️","المنتجات"],["cats","الأقسام","🗂️","المنتجات"],["expenses","المصروفات","💸","المالية"],["reports","التقارير","📈","المالية"],["shops","المحلات","🏪","الخدمات"],["gedia","طلبات جيديا","🤝","الخدمات"],["fawry","طلبات فوري","🏧","الخدمات"],["logs","سجل النشاط","🕘","النظام"],["settings","الإعدادات","⚙️","النظام"],["admins","المديرين","🛡️","النظام"],["me","حسابي","👤","النظام"]];
+const TABS=[["dash","لوحة التحكم","📊","الرئيسية"],["orders","الطلبات","🧾","المبيعات"],["invoices","الفواتير","📄","المبيعات"],["returns","المرتجعات","↩️","المبيعات"],["collect","التحصيل","💳","المبيعات"],["cust","العملاء","👥","المبيعات"],["top","كبار العملاء","🏆","المبيعات"],["inventory","المخزون","📦","المنتجات"],["products","المنتجات","🛍️","المنتجات"],["cats","الأقسام","🗂️","المنتجات"],["expenses","المصروفات","💸","المالية"],["reports","التقارير","📈","المالية"],["shops","المحلات","🏪","الخدمات"],["gedia","طلبات جيديا","🤝","الخدمات"],["fawry","طلبات فوري","🏧","الخدمات"],["msgs","الرسائل","✉️","الخدمات"],["logs","سجل النشاط","🕘","النظام"],["settings","الإعدادات","⚙️","النظام"],["admins","المديرين","🛡️","النظام"],["me","حسابي","👤","النظام"]];
 const PERMS=TABS.filter(t=>t[0]!="admins"&&t[0]!="me");
 const ALIAS={invoices:"orders",top:"cust",cats:"products",inventory:"products",returns:"orders",collect:"orders"};
 const can=k=>!!ME&&(k=="me"||ME.role=="owner"||(k!="admins"&&!!(ME.perms&&(ME.perms[k]||(ALIAS[k]&&ME.perms[ALIAS[k]])))));
@@ -84,8 +84,8 @@ const printDoc=(title,body)=>{const w=window.open("","_blank");if(!w){toast("ا�
 const PCSS="*{box-sizing:border-box}body{font:14px/1.7 Tahoma,Arial,sans-serif;color:#14182B;margin:0;padding:24px;max-width:780px;margin:0 auto}h1{margin:0;font-size:26px}h2{font-size:18px;margin:16px 0 6px}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid #cfd4e6;padding:7px 10px;text-align:right}th{background:#eef1fa}.top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #1B2A5C;padding-bottom:12px;margin-bottom:12px}.mut{color:#666D88}.tot td{font-weight:700;background:#f6f8fd}.sg{display:flex;justify-content:space-between;margin-top:50px}.sg div{border-top:1px solid #999;padding-top:6px;width:40%;text-align:center}@media print{body{padding:0}}";
 
 /* ---------- تحميل البيانات ---------- */
-const ORDERED={orders:1,returns:1,expenses:1,logs:1,stockLog:1,gedia:1,fawry:1};
-const LIM={orders:1000,returns:500,expenses:600,logs:250,stockLog:400,gedia:300,fawry:300};
+const ORDERED={orders:1,returns:1,expenses:1,logs:1,stockLog:1,gedia:1,fawry:1,msgs:1};
+const LIM={orders:1000,returns:500,expenses:600,logs:250,stockLog:400,gedia:300,fawry:300,msgs:400};
 const ld=n=>{
  if(n=="settings")return DB.doc("settings/main").get().then(d=>{C.settings=d.exists?d.data():{};if(C.settings.cats){useCats(C.settings.cats);(C.products||[]).forEach(catFix)}delete ERR[n]}).catch(e=>{C.settings=C.settings||{};ERR[n]=e.code||"err"}).then(()=>{LT[n]=Date.now()});
  let q=DB.collection(n);if(ORDERED[n])q=q.orderBy("createdAt","desc");if(LIM[n])q=q.limit(LIM[n]);
@@ -202,10 +202,12 @@ const gCust=k=>{gClose();custM(k)};
 const gProd=id=>{gClose();prodM(pById(id))};
 
 /* ---------- إشعارات ---------- */
+let PMN=null;
 const loadBadges=()=>{if(!DB||!ME)return;const q=(c,x)=>DB.collection(c).where("status","==",x).limit(99).get().then(r=>r.size).catch(()=>0);
- Promise.all([q("orders","new"),q("shops","pending"),q("gedia","new"),q("fawry","new"),q("returns","pending")]).then(r=>{
+ Promise.all([q("orders","new"),q("gedia","new"),q("fawry","new"),q("returns","pending"),q("msgs","new")]).then(r=>{
   if(PN!=null&&r[0]>PN){toast("🎉 طلب جديد وصل");beep();try{navigator.vibrate&&navigator.vibrate([80,40,80])}catch(e){}inv("orders");if(TAB=="dash"||TAB=="orders")refresh()}
-  PN=r[0];BDG={orders:r[0],shops:r[1],gedia:r[2],fawry:r[3],returns:r[4]};navUpd()})};
+  if(PMN!=null&&r[4]>PMN){toast("رسالة جديدة وصلت");beep()}
+  PN=r[0];PMN=r[4];BDG={orders:r[0],gedia:r[1],fawry:r[2],returns:r[3],msgs:r[4]};navUpd()})};
 setInterval(()=>{const a=$("adm");if(a&&!a.hidden&&!document.hidden&&ME)loadBadges()},60000);
 document.addEventListener("click",e=>{if(!e.target.closest||e.target.closest(".gsw"))return;const r=$("gsr");if(r)r.classList.remove("show")});
 document.addEventListener("keydown",e=>{if(e.key=="Escape"){const m=$("mdl");if(m&&m.classList.contains("show"))closeM()}});
@@ -232,7 +234,7 @@ const paintDash=()=>{
  const tr=PR.filter(x=>typeof x.s=="number"),al=tr.filter(x=>sst(x)!="ok").sort((a,b)=>a.s/(a.lw||a.m*2)-b.s/(b.lw||b.m*2)),no=al.filter(x=>sst(x)=="out").length;
  const invS=tr.reduce((x,y)=>x+y.s*y.p,0),invC=tr.reduce((x,y)=>x+(costOf(y.id)!=null?y.s*costOf(y.id):0),0);
  const CL=custList(),totDue=CL.reduce((s,u)=>s+Math.max(0,u.due),0),late=CL.filter(u=>u.b[2]>0),lateV=CL.reduce((s,u)=>s+u.b[2],0);
- const nw=O.filter(o=>o.status=="new"),pr0=O.filter(o=>o.status=="processing"&&Date.now()-tsd(o)>3*D1).length,pd=SH.filter(x=>x.status=="pending").length,prt=(C.returns||[]).filter(r=>r.status=="pending").length;
+ const nw=O.filter(o=>o.status=="new"),pr0=O.filter(o=>o.status=="processing"&&Date.now()-tsd(o)>3*D1).length,prt=(C.returns||[]).filter(r=>r.status=="pending").length;
  const rq=(C.gedia||[]).concat(C.fawry||[]).filter(x=>!x.status||x.status=="new");
  const tp=Object.keys(A.prod).map(k=>A.prod[k]).sort((x,y)=>y.v-x.v).slice(0,5),cs=cl.map(k=>A.cust[k]).sort((x,y)=>y.v-x.v).slice(0,5),cy=Object.keys(A.city).map(k=>[k,A.city[k]]).sort((x,y)=>y[1]-x[1]).slice(0,6);
  const tc=Object.keys(A.cat).reduce((s,k)=>s+A.cat[k],0);let g=[],lg="",a=0;
@@ -248,7 +250,6 @@ const paintDash=()=>{
   pr0?tk("⏱️",N(pr0)+" طلب قيد التجهيز من أكتر من ٣ أيام","راجع هل اتشحنوا","orders",1):"",
   prt?tk("↩️",N(prt)+" مرتجع معلّق","محتاج مراجعة واستلام","returns"):"",
   late.length?tk("💳",N(late.length)+" عميل متأخر في السداد +٣٠ يوم","إجمالي "+F(lateV),"collect",1):"",
-  pd?tk("🏪",N(pd)+" محل مستني الموافقة","فعّلهم أو أوقفهم","shops"):"",
   al.length?tk("📦",N(al.length)+" صنف محتاج مخزون"+(no?" ("+N(no)+" نفد)":""),"قليل أو نفد","inventory",no>0):"",
   rq.length?tk("🤝",N(rq.length)+" طلب ماكينة جديد","فوري وجيديا","fawry",rq.some(x=>Date.now()-tsd(x)>2*D1)):""].filter(Boolean);
  const pf=(v)=>hasCost()?F(v):"—";
@@ -278,12 +279,11 @@ const paintDash=()=>{
  const COLS='<div class="dx-cols">',ix=H.indexOf(COLS),qi=H.indexOf('<div class="dx-qa">'),head=H.slice(0,qi<0?ix:qi),parts=H.slice(ix+COLS.length).split(/(?=<section class="dx-g|<div class="dx-k8)/);
  const hd=t=>'<div class="dx-h"><b>'+t+'</b>',pick=t=>parts.find(x=>x.indexOf(hd(t))>-1&&x.indexOf(hd(t))<40)||"";
  const tS=[nw.length?tk("🧾",N(nw.length)+" طلب جديد مستني","أقدمهم "+ago(Math.min(...nw.map(o=>+tsd(o)))),"orders",nw.some(o=>Date.now()-tsd(o)>D1)):"",
-  pd?tk("🏪",N(pd)+" محل مستني الموافقة","فعّلهم أو أوقفهم","shops"):"",
   al.length?tk("📦",N(al.length)+" صنف محتاج مخزون"+(no?" ("+N(no)+" نفد)":""),"قليل أو نفد","inventory",no>0):"",
   rq.length?tk("🤝",N(rq.length)+" طلب ماكينة جديد","فوري وجيديا","fawry",rq.some(x=>Date.now()-tsd(x)>2*D1)):""].filter(Boolean);
  const T4=["الإيراد وعدد الطلبات","الأكثر مبيعًا","أحدث الطلبات"],keep=T4.map(pick),used=keep.filter(Boolean).concat(pick("مركز المهام"));
  const more=parts.filter(x=>x&&used.indexOf(x)<0);
- const qs='<div class="dx-qa big">'+qa("orders","🧾","الطلبات"+(nw.length?" ("+N(nw.length)+" جديد)":""),"ADM.go('orders')")+qa("products","➕","إضافة منتج","ADM.prodM()")+qa("shops","🏪","المحلات"+(pd?" ("+N(pd)+")":""),"ADM.go('shops')")+'</div>';
+ const qs='<div class="dx-qa big">'+qa("orders","🧾","الطلبات"+(nw.length?" ("+N(nw.length)+" جديد)":""),"ADM.go('orders')")+qa("products","➕","إضافة منتج","ADM.prodM()")+qa("shops","🏪","المحلات","ADM.go('shops')")+'</div>';
  const k4='<div class="dx-k8 dx-12">'+kp("💰","المبيعات",F(A.net),dl(A.net,B.net))+kp("🧾","عدد الطلبات",N(A.cnt),dl(A.cnt,B.cnt))+kp("⏳","طلبات محتاجة تصرف",N(nw.length),"جديدة ومستنية")+kp("📦","منتجات قربت تخلص",N(al.length),no?N(no)+" نفد":"قليلة أو نفدت")+'</div>';
  const tsec=sec("dx-5","مركز المهام",`<span class="dx-t">${N(tS.length)}</span>`,tS.join("")||'<p class="e">كل حاجة تمام ✅</p>');
  $("v").innerHTML=head+qs+COLS+k4+tsec+keep.join("")+'</div><details class="dx-det"><summary>📊 تفاصيل أكتر (رسوم وتحليلات)</summary>'+COLS+more.join("")+'</div></details>'};
@@ -660,17 +660,17 @@ const cuf=(k,v)=>{CuF[k]=v;CuF.lim=40;culst()};
 const cust_st=k=>{CuF.st=k;CuF.lim=40;culst()};
 const cumore=()=>{CuF.lim+=40;culst()};
 const culst=()=>{const now=Date.now(),L=custList(),q=CuF.q.trim().toLowerCase();
- const SG=[["all","الكل",()=>1],["act","نشط ٣٠ يوم",r=>r.l&&now-r.l<30*864e5],["idle","خامل ٦٠+ يوم",r=>r.l&&now-r.l>=60*864e5],["none","لم يطلب بعد",r=>!r.n],["vip","⭐ VIP",r=>r.v>=15000],["debt","عليه مديونية",r=>r.due>0.5],["pend","بانتظار الموافقة",r=>r.x.status=="pending"]];
+ const SG=[["all","الكل",()=>1],["act","نشط ٣٠ يوم",r=>r.l&&now-r.l<30*864e5],["idle","خامل ٦٠+ يوم",r=>r.l&&now-r.l>=60*864e5],["none","لم يطلب بعد",r=>!r.n],["vip","⭐ VIP",r=>r.v>=15000],["debt","عليه مديونية",r=>r.due>0.5]];
  $("chp").innerHTML=chipsH(SG.map(g=>[g[0],g[1],L.filter(g[2]).length]),CuF.st,"cuSt");
  const f=SG.find(g=>g[0]==CuF.st)[2],R=L.filter(f).filter(r=>!q||[r.x.name,r.x.owner,r.x.phone,r.x.city].join(" ").toLowerCase().indexOf(q)>-1).sort((a,b)=>CuF.so=="spend"?b.v-a.v:CuF.so=="recent"?b.l-a.l:CuF.so=="orders"?b.n-a.n:CuF.so=="due"?b.due-a.due:b.c-a.c);
- $("lst").innerHTML=`<p class="mut" style="margin:0 2px 8px">${N(R.length)} عميل</p>`+(R.length?R.slice(0,CuF.lim).map(r=>{const x=r.x;return`<div class="c"><div class="r"><div><b>${E(x.name)}</b>${r.v>=15000?" ⭐":""} <small>${E(x.phone||"")}${x.city?" · "+E(x.city):""}</small></div>${bdc(SS[x.status]||"",x.status=="approved"?"ok":x.status=="blocked"?"err":"warn")}</div><p>${x.owner?E(x.owner)+" · ":""}${N(r.n)} طلب · ${F(r.v)}${r.n?" · متوسط "+F(Math.round(r.v/r.n)):""} · ${r.l?"آخر طلب "+ago(r.l):"لم يطلب بعد"}${r.due>0.5?` · <b class="dx-dn">عليه ${F(r.due)}</b>`:""}</p>${x.anote?`<p class="an">📝 ${E(x.anote)}</p>`:""}<div class="oa"><button class="b2" onclick="ADM.custM('${E(r.id)}')">👤 فتح الحساب</button>${r.reg&&x.status!="approved"?`<button class="b" onclick="ADM.setS('${E(r.id)}','approved')">تفعيل</button>`:""}${r.reg&&x.status!="blocked"?`<button class="b2 d" onclick="ADM.setS('${E(r.id)}','blocked')">إيقاف</button>`:""}<a class="b2" href="${wa(x.phone)}" target="_blank" rel="noopener">واتساب</a></div></div>`}).join("")+(R.length>CuF.lim?`<button class="b2" style="width:100%" onclick="ADM.cumore()">عرض المزيد (${N(R.length-CuF.lim)})</button>`:""):'<p class="e">مفيش نتايج.</p>')};
+ $("lst").innerHTML=`<p class="mut" style="margin:0 2px 8px">${N(R.length)} عميل</p>`+(R.length?R.slice(0,CuF.lim).map(r=>{const x=r.x;return`<div class="c"><div class="r"><div><b>${E(x.name)}</b>${r.v>=15000?" ⭐":""} <small>${E(x.phone||"")}${x.city?" · "+E(x.city):""}</small></div>${bdc(SS[x.status]||"",x.status=="approved"?"ok":x.status=="blocked"?"err":"warn")}</div><p>${x.owner?E(x.owner)+" · ":""}${N(r.n)} طلب · ${F(r.v)}${r.n?" · متوسط "+F(Math.round(r.v/r.n)):""} · ${r.l?"آخر طلب "+ago(r.l):"لم يطلب بعد"}${r.due>0.5?` · <b class="dx-dn">عليه ${F(r.due)}</b>`:""}</p>${x.anote?`<p class="an">📝 ${E(x.anote)}</p>`:""}<div class="oa"><button class="b2" onclick="ADM.custM('${E(r.id)}')">👤 فتح الحساب</button>${r.reg&&x.status=="blocked"?`<button class="b" onclick="ADM.setS('${E(r.id)}','approved')">تفعيل</button>`:""}${r.reg&&x.status!="blocked"?`<button class="b2 d" onclick="ADM.setS('${E(r.id)}','blocked')">إيقاف</button>`:""}<a class="b2" href="${wa(x.phone)}" target="_blank" rel="noopener">واتساب</a></div></div>`}).join("")+(R.length>CuF.lim?`<button class="b2" style="width:100%" onclick="ADM.cumore()">عرض المزيد (${N(R.length-CuF.lim)})</button>`:""):'<p class="e">مفيش نتايج.</p>')};
 const expCust=()=>{const R=[["الاسم","صاحب المحل","الموبايل","المدينة","الحالة","عدد الطلبات","إجمالي المشتريات","المرتجعات","المتبقي","آخر طلب"]];custList().forEach(u=>R.push([u.x.name,u.x.owner||"",u.x.phone,u.x.city,SS[u.x.status]||"",u.n,r2(u.v),r2(u.rt),r2(u.due),u.l?new Date(u.l).toLocaleDateString("ar-EG"):""]));csv("customers",R)};
 const setS=(id,v)=>{const s=shopDoc(id);DB.doc("shops/"+id).update({status:v}).then(()=>{if(s)s.status=v;alog("customer",(SS[v]||v)+": "+(s?s.name:id));flush();inv("shops");toast("تم");loadBadges();refresh()}).catch(fail)};
 const custM=k=>need(["orders","shops","returns"],()=>{const u=custList().find(x=>x.id==k);if(!u){toast("العميل مش موجود");return}const x=u.x,os=(C.orders||[]).filter(o=>ckey(o)==k),rs=(C.returns||[]).filter(r=>(r.uid||nz((r.shop||{}).p)||(r.shop||{}).n)==k),eid=E(k);
  const pays=[];os.forEach(o=>(o.pays||[]).forEach(p=>pays.push({o,p})));pays.sort((a,b)=>(b.p.d||0)-(a.p.d||0));
  mdl(E(x.name),`<div class="dx-pr" style="margin-bottom:10px"><div><small>الموبايل</small>${E(x.phone||"—")}</div><div><small>المدينة</small>${E(x.city||"—")}</div>${x.owner?`<div><small>صاحب المحل</small>${E(x.owner)}</div>`:""}<div><small>الحالة</small>${E(SS[x.status]||"—")}</div></div>
  <div class="dx-k8" style="grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">${kp("🧾","الطلبات",N(u.n),"")}${kp("💰","إجمالي الشراء",F(u.v),u.n?"متوسط "+F(Math.round(u.v/u.n)):"")}${kp("💳","المتبقي",F(Math.max(0,u.due)),u.due<-0.5?"له رصيد "+F(-u.due):"")}${kp("↩️","المرتجعات",F(u.rt),"")}${kp("📅","آخر طلب",u.l?ago(u.l):"—","")}${kp("🔴","متأخر +٣٠",F(u.b[2]),"")}</div>
- <div class="oa" style="margin-bottom:10px"><button class="b" onclick="ADM.newOrder('${eid}')">+ طلب</button><button class="b2" onclick="ADM.newRet('','${eid}')">↩️ مرتجع</button>${u.due>0.5?`<button class="b2" onclick="ADM.collectM('${eid}')">💵 تحصيل</button>`:""}<button class="b2" onclick="ADM.stmt('${eid}')">🧾 كشف حساب</button><a class="b2" href="${wa(x.phone)}" target="_blank" rel="noopener">واتساب</a><a class="b2" href="${tel(x.phone)}">📞</a>${u.reg&&x.status!="approved"?`<button class="b2" onclick="ADM.setS('${eid}','approved');ADM.cm()">تفعيل</button>`:""}${u.reg&&x.status!="blocked"?`<button class="b2 d" onclick="ADM.setS('${eid}','blocked');ADM.cm()">إيقاف</button>`:""}</div>
+ <div class="oa" style="margin-bottom:10px"><button class="b" onclick="ADM.newOrder('${eid}')">+ طلب</button><button class="b2" onclick="ADM.newRet('','${eid}')">↩️ مرتجع</button>${u.due>0.5?`<button class="b2" onclick="ADM.collectM('${eid}')">💵 تحصيل</button>`:""}<button class="b2" onclick="ADM.stmt('${eid}')">🧾 كشف حساب</button><a class="b2" href="${wa(x.phone)}" target="_blank" rel="noopener">واتساب</a><a class="b2" href="${tel(x.phone)}">📞</a>${u.reg&&x.status=="blocked"?`<button class="b2" onclick="ADM.setS('${eid}','approved');ADM.cm()">تفعيل</button>`:""}${u.reg&&x.status!="blocked"?`<button class="b2 d" onclick="ADM.setS('${eid}','blocked');ADM.cm()">إيقاف</button>`:""}</div>
  ${u.reg?`<label for="f_cn">ملاحظة داخلية على العميل</label><textarea id="f_cn" rows="2">${E(x.anote||"")}</textarea><button class="b2" onclick="ADM.saveCN('${eid}')">حفظ الملاحظة</button>`:""}
  <h3 class="sh2">آخر الطلبات</h3>${os.length?os.slice(0,8).map(o=>`<div class="dx-r"><div class="dx-i"><h3>${sid(o._id)} · ${fd(+tsd(o))}</h3><small>${stn(o.status)} · ${(PAYN[opay(o)]||[""])[0]}</small></div><b>${F(o.total)}</b><button class="b2" onclick="ADM.gOrd('${o._id}');ADM.cm()">فتح</button></div>`).join(""):'<p class="e">مفيش طلبات.</p>'}
  ${rs.length?`<h3 class="sh2">المرتجعات</h3>`+rs.slice(0,5).map(r=>`<div class="dx-r"><div class="dx-i"><h3>${sid(r._id)} · ${fd(+tsd(r))}</h3><small>${E(r.reason||"")} · ${(RS.find(y=>y[0]==r.status)||[0,r.status])[1]}</small></div><b>${F(r.total)}</b></div>`).join(""):""}
@@ -787,9 +787,9 @@ const SF2={q:"",st:"all"};
 V.shops=()=>vw(["shops","orders"],()=>{$("v").innerHTML=pb(["shops"])+`<div class="dx-top"><h1>المحلات</h1></div><div class="tbar"><input type="search" placeholder="دوّر باسم المحل أو الموبايل…" value="${E(SF2.q)}" oninput="ADM.sf2('q',this.value)"></div><div id="chp"></div><div id="lst"></div>`;shlst()});
 const sf2=(k,v)=>{SF2[k]=v;shlst()};
 const shlst=()=>{const A=C.shops||[],q=SF2.q.trim().toLowerCase(),cnt={all:A.length};A.forEach(x=>{cnt[x.status]=(cnt[x.status]||0)+1});
- $("chp").innerHTML=chipsH([["pending","بانتظار الموافقة",cnt.pending||0],["approved","مفعّل",cnt.approved||0],["blocked","موقوف",cnt.blocked||0],["all","الكل",cnt.all]],SF2.st,"shSt");
+ $("chp").innerHTML=chipsH([["approved","مفعّل",cnt.approved||0],["blocked","موقوف",cnt.blocked||0],["all","الكل",cnt.all]],SF2.st,"shSt");
  const L=A.filter(x=>(SF2.st=="all"||x.status==SF2.st)&&(!q||[x.name,x.owner,x.phone,x.city].join(" ").toLowerCase().indexOf(q)>-1)).sort((a,b)=>+tsd(b)-+tsd(a));
- $("lst").innerHTML=L.length?L.map(x=>`<div class="c"><div class="r"><b>${E(x.name)}</b>${bdc(SS[x.status]||"",x.status=="approved"?"ok":x.status=="blocked"?"err":"warn")}</div><p>${x.owner?"صاحب المحل: "+E(x.owner)+" · ":""}${E(x.phone||"")} · ${E(x.city||"")}${x.address&&x.address!=x.city?" · "+E(x.address):""}</p><p>سجّل ${ago(+tsd(x))}</p><div class="oa">${x.status!="approved"?`<button class="b" onclick="ADM.setS('${x._id}','approved')">تفعيل</button>`:""}${x.status!="blocked"?`<button class="b2 d" onclick="ADM.setS('${x._id}','blocked')">إيقاف</button>`:""}<button class="b2" onclick="ADM.custM('${x._id}')">👤 الحساب</button><a class="b2" href="${wa(x.phone,"أهلاً "+(x.owner||x.name)+"، تم تفعيل حسابك في العمدة ✅ تقدر تبدأ تطلب دلوقتي.")}" target="_blank" rel="noopener">واتساب</a></div></div>`).join(""):'<p class="e">مفيش طلبات بالشكل ده ✅</p>'};
+ $("lst").innerHTML=L.length?L.map(x=>`<div class="c"><div class="r"><b>${E(x.name)}</b>${bdc(SS[x.status]||"",x.status=="approved"?"ok":x.status=="blocked"?"err":"warn")}</div><p>${x.owner?"صاحب المحل: "+E(x.owner)+" · ":""}${E(x.phone||"")} · ${E(x.city||"")}${x.address&&x.address!=x.city?" · "+E(x.address):""}</p><p>سجّل ${ago(+tsd(x))}</p><div class="oa">${x.status=="blocked"?`<button class="b" onclick="ADM.setS('${x._id}','approved')">تفعيل</button>`:""}${x.status!="blocked"?`<button class="b2 d" onclick="ADM.setS('${x._id}','blocked')">إيقاف</button>`:""}<button class="b2" onclick="ADM.custM('${x._id}')">👤 الحساب</button><a class="b2" href="${wa(x.phone,"أهلاً "+(x.owner||x.name)+"، تم تفعيل حسابك في العمدة ✅ تقدر تبدأ تطلب دلوقتي.")}" target="_blank" rel="noopener">واتساب</a></div></div>`).join(""):'<p class="e">مفيش طلبات بالشكل ده ✅</p>'};
 const shSt=k=>{SF2.st=k;shlst()};
 
 /* =====================  جيديا وفوري  ===================== */
@@ -804,6 +804,19 @@ const reqLst=c=>{const A=C[c]||[],f=RQF[c],q=f.q.trim().toLowerCase(),cnt={all:A
 V.gedia=()=>reqView("gedia");V.fawry=()=>reqView("fawry");
 const rqf=(c,k,v)=>{RQF[c][k]=v;reqLst(c)};
 const gdSt=k=>{RQF.gedia.st=k;reqLst("gedia")};const fwSt=k=>{RQF.fawry.st=k;reqLst("fawry")};
+/* =====================  رسائل العملاء (بتحول من التطبيق على مجموعة msgs)  ===================== */
+const MSG={q:"",st:"all"};
+const msgView=()=>vw(["msgs"],()=>{const A=C.msgs||[];$("v").innerHTML=pb(["msgs"])+`<div class="dx-top"><h1>الرسائل</h1><button class="b2" onclick="ADM.msgCsv()">📤 تصدير</button></div><div class="dx-k8" style="margin-bottom:14px">${kp("✉️","إجمالي الرسائل",N(A.length),"")}${kp("🆕","جديد",N(A.filter(x=>!x.status||x.status=="new").length),"")}${kp("💬","تم الرد",N(A.filter(x=>x.status=="contacted").length),"")}${kp("✅","اتقفلت",N(A.filter(x=>x.status=="done").length),"")}</div><div class="tbar"><input type="search" placeholder="دوّر بالاسم أو الموبايل أو نص الرسالة…" value="${E(MSG.q)}" oninput="ADM.msf('q',this.value)"></div><div id="chp"></div><div id="lst"></div>`;msgLst()});
+const msgLst=()=>{const A=C.msgs||[],f=MSG,q=f.q.trim().toLowerCase(),cnt={all:A.length};A.forEach(x=>{const s=x.status||"new";cnt[s]=(cnt[s]||0)+1});
+ $("chp").innerHTML=chipsH([["all","الكل",cnt.all]].concat(GS.map(x=>[x[0],x[1],cnt[x[0]]||0])),f.st,"msSt");
+ const L=A.filter(x=>(f.st=="all"||(x.status||"new")==f.st)&&(!q||[x.name,x.phone,x.msg].join(" ").toLowerCase().indexOf(q)>-1));
+ $("lst").innerHTML=L.length?L.map(o=>`<div class="c"><div class="r"><b>${E(o.name)}</b><small>${fdt(+tsd(o))}</small></div><p>${E(o.phone)}</p><p>${E(o.msg)}</p>${o.anote?`<p class="an">📝 ${E(o.anote)}</p>`:""}<div class="oa"><select onchange="ADM.msgSet('${o._id}',this.value)" aria-label="الحالة">${GS.map(x=>`<option value="${x[0]}"${x[0]==(o.status||"new")?" selected":""}>${x[1]}</option>`).join("")}</select><button class="b2" onclick="ADM.msgNote('${o._id}')">📝 ملاحظة</button><a class="b2" href="${tel(o.phone)}">📞</a></div></div>`).join(""):'<p class="e">مفيش رسائل بالشكل ده</p>'};
+V.msgs=()=>msgView();
+const msf=(k,v)=>{MSG[k]=v;msgLst()};
+const msSt=k=>{MSG.st=k;msgLst()};
+const msgSet=(id,v)=>{DB.doc("msgs/"+id).update({status:v}).then(()=>{const o=(C.msgs||[]).find(x=>x._id==id);if(o)o.status=v;alog("customer","الرسائل: "+(o?o.name:"")+" ← "+(GS.find(x=>x[0]==v)||[0,v])[1]);flush();toast("تم التحديث");loadBadges();msgView()}).catch(e=>{fail(e);msgView()})};
+const msgNote=(id)=>{const o=(C.msgs||[]).find(x=>x._id==id);if(!o)return;const t=prompt("ملاحظة داخلية:",o.anote||"");if(t===null)return;DB.doc("msgs/"+id).update({anote:t.trim()}).then(()=>{o.anote=t.trim();toast("اتحفظت");msgLst()}).catch(fail)};
+const msgCsv=()=>{const R=[["التاريخ","الاسم","الموبايل","الرسالة","الحالة","ملاحظة داخلية"]];(C.msgs||[]).forEach(o=>R.push([new Date(tsd(o)).toLocaleString("ar-EG"),o.name,o.phone,o.msg,(GS.find(x=>x[0]==(o.status||"new"))||[0,""])[1],o.anote||""]));csv("msgs",R)};
 const setReq=(c,id,v)=>{DB.doc(c+"/"+id).update({status:v}).then(()=>{const o=(C[c]||[]).find(x=>x._id==id);if(o)o.status=v;alog("customer",RQT[c]+": "+(o?o.name:"")+" ← "+(GS.find(x=>x[0]==v)||[0,v])[1]);flush();toast("تم التحديث");loadBadges();reqView(c)}).catch(e=>{fail(e);reqView(c)})};
 const reqNote=(c,id)=>{const o=(C[c]||[]).find(x=>x._id==id);if(!o)return;const t=prompt("ملاحظة داخلية:",o.anote||"");if(t===null)return;DB.doc(c+"/"+id).update({anote:t.trim()}).then(()=>{o.anote=t.trim();toast("اتحفظت");reqLst(c)}).catch(fail)};
 const reqCsv=c=>{const R=[["التاريخ","الاسم","الموبايل","المدينة",c=="gedia"?"النوع":"","السعر","الحالة","ملاحظة","ملاحظة داخلية"]];(C[c]||[]).forEach(o=>R.push([new Date(tsd(o)).toLocaleString("ar-EG"),o.name,o.phone,o.city,c=="gedia"?(o.plan=="buy"?"تمليك":"تأمين"):"",o.price,(GS.find(x=>x[0]==(o.status||"new"))||[0,""])[1],o.note||"",o.anote||""]));csv(c,R)};
@@ -828,7 +841,7 @@ match /logs/{id}     { allow read, create: if request.auth != null && exists(/da
 match /stockLog/{id} { allow read, create: if request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }`;
 V.settings=()=>vw(["settings"],()=>{const x=C.settings||{};
  $("v").innerHTML=pb(["settings"])+`<div class="dx-top"><h1>الإعدادات</h1></div><div class="dx-cols">
- ${sec("dx-6","إعدادات الجملة","",`<div class="g">${fi("mo","الحد الأدنى للطلب (ج.م)",x.minOrder||1000,"numeric")}${fi("fs","شحن مجاني من (ج.م)",x.freeShip||5000,"numeric")}${fi("sh","سعر الشحن (ج.م)",x.ship==null?40:x.ship,"numeric")}${fi("wa","رقم واتساب (بكود الدولة 20…)",x.wa||"","tel")}${fi("gl","الهدف الشهري للمبيعات (ج.م)",x.goal||"","numeric")}</div><label for="f_ds">شرائح الخصم (قيمة الطلب:النسبة)</label><input id="f_ds" value="${E((x.disc||[{min:3000,pct:3},{min:7000,pct:5},{min:15000,pct:8}]).map(t=>t.min+":"+t.pct).join(", "))}">`)}
+ ${sec("dx-6","إعدادات الجملة","",`<div class="g">${fi("mo","الحد الأدنى للطلب (ج.م)",x.minOrder||1000,"numeric")}${fi("fs","شحن مجاني من (ج.م)",x.freeShip||5000,"numeric")}${fi("sh","سعر الشحن (ج.م)",x.ship==null?40:x.ship,"numeric")}${fi("wa","رقم التواصل (بكود الدولة 20…)",x.wa||"","tel")}${fi("gl","الهدف الشهري للمبيعات (ج.م)",x.goal||"","numeric")}</div><label for="f_ds">شرائح الخصم (قيمة الطلب:النسبة)</label><input id="f_ds" value="${E((x.disc||[{min:3000,pct:3},{min:7000,pct:5},{min:15000,pct:8}]).map(t=>t.min+":"+t.pct).join(", "))}">`)}
  ${sec("dx-6","جيديا وفوري","",`<div class="g">${fi("gb","جيديا: سعر التمليك (ج.م)",x.gediaBuy||4500,"numeric")}${fi("gd","جيديا: التأمين (ج.م)",x.gediaDep||350,"numeric")}${fi("fp","فوري: سعر الماكينة (ج.م)",x.fawryPrice||4900,"numeric")}</div>`)}
  ${sec("dx-12","إعلان المتجر وإيقاف الطلبات","",`${fi("an","نص الإعلان (يظهر أعلى المتجر، فاضي = بدون إعلان)",x.announce||"")}<label class="ck" style="margin-top:8px"><input type="checkbox" id="f_pz"${x.paused?" checked":""}> إيقاف استقبال الطلبات مؤقتًا (إجازة / جرد)</label>${fi("pm","رسالة الإيقاف للعملاء",x.pauseMsg||"الطلبات متوقفة مؤقتًا، هنرجع قريب.")}`)}
  </div><button class="b" style="margin:14px 0" onclick="ADM.saveSet()">حفظ الإعدادات</button>
@@ -872,7 +885,7 @@ const chPh=()=>{const np=$("f_np").value;if(!/^01[0125]\d{8}$/.test(nz(np))){toa
 
 /* =====================  الربط مع المتجر  ===================== */
 const dashRef=()=>{V.dash(true)};
-window.ADM={open:m=>{ME=m;const f=TABS.filter(t=>can(t[0]))[0];TAB=f?f[0]:"me";PQ=[];$("adm").hidden=false;draw()},close:()=>{$("adm").hidden=true;closeM()},seedIfEmpty,cm:closeM,
+window.ADM={tab:()=>TAB,open:m=>{ME=m;const f=TABS.filter(t=>can(t[0]))[0];TAB=f?f[0]:"me";PQ=[];$("adm").hidden=false;draw()},close:()=>{$("adm").hidden=true;closeM()},seedIfEmpty,cm:closeM,
  go,theme,gs,gOrd,gCust,gProd,dashRef,dPer,newOrder,newRet,expOrders,
  oq,of:of_,ost,omore,setO,payM,savePay,delPay,invoice,onote,edAdd,edQ,edP,edDel,saveOrder,cuCh,
  rq,rf,rst,rmore,setR,printRet,expRet,retOrd,retAll,rsnCh,saveRet,
@@ -882,8 +895,7 @@ window.ADM={open:m=>{ME=m;const f=TABS.filter(t=>can(t[0]))[0];TAB=f?f[0]:"me";P
  cuf,cuSt:cust_st,cumore,custM,saveCN,stmt,expCust,setS,
  expM,saveExp,delExp,xf,xmore,expCsv,
  rPer,rRng,repCsv,repPrint,
- sf2,shSt,rqf,gdSt,fwSt,setReq,reqNote,reqCsv,
+ sf2,shSt,rqf,gdSt,fwSt,setReq,reqNote,reqCsv,msf,msSt,msgSet,msgNote,msgCsv,
  lgf,lgK,lgmore,logCsv,
  saveSet,copyRules,backup,setP,delA,addA,chPw,chPh};
 })();
-
