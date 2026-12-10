@@ -1,0 +1,267 @@
+/**
+ * /api/admin-assistant — مساعد لوحة الإدارة.
+ *
+ * POST { message, history?, context:{ products, orders, fawry, gedia, msgs, returns, expenses, meta? }, confirmDeleteAll? }
+ *  -> { reply, actions, provider, fallback }
+ *
+ * المساعد بيرجّع "طلبات تعديل" (actions) واللوحة هي اللي بتنفذها بعد موافقة الأدمن.
+ * السيرفر بيرفض أي عملية مش في القايمة، وأي id مش موجود في البيانات اللي جت مع الطلب،
+ * وأي deleteAll من غير تأكيد كتابي (confirmDeleteAll: true).
+ */
+
+import { askAI, askGemini } from './_lib/ai.js';
+import { ADMIN_SYSTEM_PROMPT } from './_lib/prompts.generated.js';
+
+const COLLECTIONS = ['products', 'orders', 'fawry', 'gedia', 'msgs', 'returns', 'expenses'];
+const MAX_ACTIONS = 20;
+const MAX_ITEMS_PER_COLLECTION = 120;
+const MAX_BODY_CHARS = 200000;
+const MAX_IMAGE_CHARS = 7000000; // ~5MB صورة
+
+function json(res, status, payload) {
+  res.status(status);
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.end(JSON.stringify(payload));
+}
+
+function slimDoc(doc) {
+  if (!doc || typeof doc !== 'object') return null;
+  const out = {};
+  for (const [k, v] of Object.entries(doc)) {
+    if (v === null || v === undefined) continue;
+    if (typeof v === 'object') {
+      if (Array.isArray(v)) {
+        out[k] = v.slice(0, 8).map((x) => (typeof x === 'object' && x ? JSON.stringify(x).slice(0, 160) : x));
+      } else {
+        out[k] = JSON.stringify(v).slice(0, 240);
+      }
+    } else if (typeof v === 'string') {
+      out[k] = v.slice(0, 300);
+    } else {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
+function buildContextBlock(context) {
+  const ctx = context && typeof context === 'object' ? context : {};
+  const packed = {};
+  for (const c of COLLECTIONS) {
+    const arr = Array.isArray(ctx[c]) ? ctx[c] : [];
+    packed[c] = {
+      count: arr.length,
+      sample: arr.slice(0, MAX_ITEMS_PER_COLLECTION).map(slimDoc).filter(Boolean),
+    };
+  }
+  packed.meta = ctx.meta && typeof ctx.meta === 'object' ? ctx.meta : {};
+  packed.meta.now = new Date().toISOString();
+  return `بيانات المتجر الحالية (JSON). الـ id الوحيد المسموح تستخدمه هو اللي جوه sample:\n${JSON.stringify(packed)}`;
+}
+
+/** يستخرج بلوك actions من رد الموديل ويشيله من النص. */
+function extractActions(text) {
+  let reply = String(text || '');
+
+  // 1) أول بلوك مسيّج فيه كلمة actions (مهما كان اسم اللغة على السياج)
+  let raw = null;
+  const fences = [...reply.matchAll(/```[a-zA-Z]*\s*([\s\S]*?)```/g)];
+  for (const f of fences) {
+    const body = f[1] || '';
+    if (!/actions/i.test(body)) continue;
+    const obj = body.match(/\{[\s\S]*\}/);
+    if (obj) { raw = obj[0]; break; }
+  }
+
+  // 2) لو مفيش سياج، دور على كائن actions عريان
+  if (raw === null) {
+    const loose = reply.match(/\{"actions"\s*:\s*\[[\s\S]*?\]\s*\}/);
+    if (loose) raw = loose[0];
+  }
+
+  // 3) نشيل كل السياجات اللي فيها actions من النص المعروض (حتى لو مش قادرين نقراها)
+  const cleanFences = () => {
+    reply = reply.replace(/```[a-zA-Z]*\s*[\s\S]*?```/g, (m) => (/actions/i.test(m) ? '' : m));
+    // سياج مفتوح من غير قفل في آخر الرد
+    reply = reply.replace(/```[a-zA-Z]*\s*\{[\s\S]*$/g, '');
+    reply = reply.replace(/```[a-zA-Z]*\s*\]?\s*$/g, '');
+  };
+
+  if (raw === null) {
+    cleanFences();
+    return { reply: reply.trim(), actions: [], parseError: false };
+  }
+
+  let parsed = null;
+  try { parsed = JSON.parse(raw); } catch { parsed = null; }
+
+  reply = reply.replace(raw, '');
+  cleanFences();
+
+  // بلوك موجود بس JSON مكسور: منعرضهوش للأدمن، وبنقول للسيرفر إن فيه مشكلة
+  if (!parsed) return { reply: reply.trim(), actions: [], parseError: true };
+
+  const list = Array.isArray(parsed?.actions) ? parsed.actions : [];
+  if (!list.length) return { reply: reply.trim(), actions: [], parseError: false };
+  return { reply: reply.trim(), actions: list, parseError: false };
+}
+
+function validateActions(actions, context, confirmDeleteAll) {
+  const problems = [];
+  const clean = [];
+  const idsByCollection = {};
+  for (const c of COLLECTIONS) {
+    const arr = Array.isArray(context?.[c]) ? context[c] : [];
+    idsByCollection[c] = new Set(arr.map((d) => d && (d.id || d._id)).filter(Boolean));
+  }
+
+  if (actions.length > MAX_ACTIONS) {
+    problems.push(`أكتر من ${MAX_ACTIONS} عملية في رد واحد`);
+  }
+
+  for (const a of actions.slice(0, MAX_ACTIONS)) {
+    if (!a || typeof a !== 'object') {
+      problems.push('عملية غير مفهومة');
+      continue;
+    }
+    const op = String(a.op || '').trim();
+    const collection = String(a.collection || '').trim();
+    if (!COLLECTIONS.includes(collection)) {
+      problems.push(`مجموعة غير مسموحة: ${collection || '(فاضية)'}`);
+      continue;
+    }
+    if (!['add', 'update', 'delete', 'deleteMany', 'deleteAll'].includes(op)) {
+      problems.push(`عملية غير مسموحة: ${op || '(فاضية)'}`);
+      continue;
+    }
+
+    if (op === 'add') {
+      const data = a.data && typeof a.data === 'object' ? a.data : null;
+      if (!data || !Object.keys(data).length) {
+        problems.push('add من غير data');
+        continue;
+      }
+      if (collection === 'products' && (!data.name || data.price === undefined || data.price === '')) {
+        problems.push('منتج جديد لازم يكون فيه name و price');
+        continue;
+      }
+      clean.push({ op, collection, data });
+      continue;
+    }
+
+    if (op === 'deleteAll') {
+      if (!confirmDeleteAll) {
+        problems.push(`حذف كل ${collection} محتاج تأكيد كتابي من الأدمن`);
+        continue;
+      }
+      clean.push({ op, collection });
+      continue;
+    }
+
+    if (op === 'deleteMany') {
+      const ids = Array.isArray(a.ids) ? a.ids.filter((x) => typeof x === 'string') : [];
+      if (!ids.length) {
+        problems.push('deleteMany من غير ids');
+        continue;
+      }
+      const known = idsByCollection[collection];
+      const unknown = ids.filter((id) => known.size && !known.has(id));
+      if (unknown.length) {
+        problems.push(`ids مش موجودة في البيانات: ${unknown.join(', ')}`);
+        continue;
+      }
+      clean.push({ op, collection, ids: ids.slice(0, MAX_ACTIONS) });
+      continue;
+    }
+
+    const id = typeof a.id === 'string' ? a.id.trim() : '';
+    if (!id) {
+      problems.push(`${op} من غير id`);
+      continue;
+    }
+    const known = idsByCollection[collection];
+    if (known.size && !known.has(id)) {
+      problems.push(`id مش موجود في ${collection}: ${id}`);
+      continue;
+    }
+    if (op === 'update') {
+      const data = a.data && typeof a.data === 'object' ? a.data : null;
+      if (!data || !Object.keys(data).length) {
+        problems.push('update من غير data');
+        continue;
+      }
+      clean.push({ op, collection, id, data });
+    } else {
+      clean.push({ op, collection, id });
+    }
+  }
+  return { actions: clean, problems };
+}
+
+export default async function handler(req, res) {
+  if (req.method === 'OPTIONS') {
+    res.setHeader('Allow', 'POST, OPTIONS');
+    return res.status(204).end();
+  }
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST, OPTIONS');
+    return json(res, 405, { error: 'METHOD_NOT_ALLOWED' });
+  }
+
+  let body = req.body;
+  if (typeof body === 'string') {
+    try {
+      body = JSON.parse(body);
+    } catch {
+      return json(res, 400, { error: 'BAD_JSON' });
+    }
+  }
+  if (!body || typeof body !== 'object') return json(res, 400, { error: 'BAD_BODY' });
+
+  let message = typeof body.message === 'string' ? body.message.trim().slice(0, 2000) : '';
+
+  // صورة من الأدمن (base64 من غير المقدمة data:image/...)
+  const rawImg = body.image && typeof body.image === 'object' ? body.image : null;
+  let image = null;
+  if (rawImg && typeof rawImg.data === 'string' && rawImg.data) {
+    const mimeType = String(rawImg.mimeType || 'image/jpeg').toLowerCase();
+    if (!['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'].includes(mimeType)) {
+      return json(res, 400, { error: 'BAD_IMAGE_TYPE' });
+    }
+    if (rawImg.data.length > MAX_IMAGE_CHARS) return json(res, 413, { error: 'IMAGE_TOO_LARGE' });
+    image = { mimeType, data: rawImg.data };
+    if (!message) message = 'اعمل منتج من الصورة دي';
+  }
+
+  if (!message) return json(res, 400, { error: 'EMPTY_MESSAGE' });
+  if (JSON.stringify(body).length > MAX_BODY_CHARS + MAX_IMAGE_CHARS) return json(res, 413, { error: 'BODY_TOO_LARGE' });
+
+  const context = body.context && typeof body.context === 'object' ? body.context : {};
+  const confirmDeleteAll = body.confirmDeleteAll === true;
+  const history = Array.isArray(body.history) ? body.history.slice(-10) : [];
+  const system = `${ADMIN_SYSTEM_PROMPT}\n\n---\n\n${buildContextBlock(context)}`;
+
+  const userMsg = image ? { role: 'user', content: message, image } : { role: 'user', content: message };
+
+  try {
+    // مع صورة بنستخدم جيمناي بس: جروك مش بيقرا صور، والرد النصي من غيره هيخترع المنتج
+    const out = image
+      ? { ...(await askGemini({ system, messages: [...history, userMsg], temperature: 0.2, maxTokens: 1200 })), fallback: false }
+      : await askAI({ system, messages: [...history, userMsg], temperature: 0.2, maxTokens: 1200 });
+    const { reply, actions, parseError } = extractActions(out.text);
+    const checked = validateActions(actions, context, confirmDeleteAll);
+    return json(res, 200, {
+      reply,
+      actions: checked.actions,
+      rejected: checked.problems,
+      parseError,
+      provider: out.provider,
+      model: out.model,
+      fallback: out.fallback,
+    });
+  } catch (err) {
+    console.error('[admin-assistant] provider failure:', String(err?.message || err).slice(0, 500));
+    return json(res, 502, { error: 'AI_UNAVAILABLE', reply: 'معلش، المساعد واقع دلوقتي. جرب تاني بعد شوية.' });
+  }
+}

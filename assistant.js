@@ -1,0 +1,343 @@
+/*!
+ * مساعد العمدة — واجهة العميل
+ * widget مستقل بـ Shadow DOM: مفيش أي تعارض مع CSS أو JS التطبيق.
+ *
+ * الاستخدام:
+ *   OmdaAssistant.mount({
+ *     endpoint: '/api/assistant',
+ *     getProducts: () => productsArray,      // نفس المصفوفة اللي التطبيق بيعرضها
+ *     getStore: () => ({ delivery: '...' }), // اختياري
+ *     whatsapp: '201040986955',              // اختياري — رقم خدمة العملاء
+ *     accent: '#c9a227'                       // اختياري — لون المتجر
+ *   });
+ */
+(function () {
+  'use strict';
+
+  var QUICK_QUESTIONS = [
+    { id: 'fastest-iphone-cable', label: 'أسرع وصلة آيفون', prompt: 'عايز أسرع وصلة شحن لآيفون، عندكم إيه؟' },
+    { id: 'best-charger', label: 'أفضل شاحن', prompt: 'عايز أفضل شاحن عندكم، أختار إيه؟' },
+    { id: 'speaker', label: 'عندكم سبيكر؟', prompt: 'عندكم سبيكر بلوتوث؟ إيه المتاح وأسعاره؟' },
+    { id: 'earbuds', label: 'سماعات بلوتوث', prompt: 'عندكم سماعات بلوتوث؟ إيه أحسن واحد عندكم؟' },
+    { id: 'case', label: 'جرابات', prompt: 'عندكم جرابات؟ عايز أعرف المتاح.' },
+    { id: 'powerbank', label: 'باور بانك', prompt: 'عايز باور بانك، إيه المناسب ليا؟' },
+    { id: 'cheapest-cable', label: 'أرخص وصلة', prompt: 'إيه أرخص وصلة عندكم؟' },
+    { id: 'delivery', label: 'الحد الأدنى والتوصيل', prompt: 'الحد الأدنى للطلب كام والتوصيل بكام وبتوصلوا فين؟' }
+  ];
+
+  var STYLE = [
+    ':host{all:initial;direction:rtl;font-family:"IBM Plex Sans Arabic",Alexandria,Tahoma,system-ui,sans-serif;font-size:15px;line-height:1.6;color:var(--omda-ink2,#14181f)}',
+    '*{box-sizing:border-box;margin:0;padding:0}',
+    /* ===== الزرار الدائري العايم تحت على اليمين ===== */
+    '.fab{position:fixed;right:18px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:2147483000;',
+    '  width:60px;height:60px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#fff;',
+    '  background-color:var(--omda-accent,#0f2740);background-image:linear-gradient(160deg,rgba(255,255,255,.22),rgba(0,0,0,.24));',
+    '  box-shadow:0 10px 26px rgba(15,23,42,.30),0 3px 8px rgba(15,23,42,.18);transition:transform .18s ease,box-shadow .18s ease}',
+    '.fab:active{transform:scale(.93)}',
+    '.fab svg{width:28px;height:28px;position:relative;z-index:1}',
+    '.fab::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--omda-accent,#0f2740);',
+    '  opacity:0;animation:omda-pulse 2.8s ease-out infinite;pointer-events:none}',
+    '@keyframes omda-pulse{0%{opacity:.5;transform:scale(1)}70%{opacity:0;transform:scale(1.55)}100%{opacity:0;transform:scale(1.55)}}',
+    /* ===== النافذة ===== */
+    '.panel{position:fixed;right:0;bottom:0;z-index:2147483001;width:min(430px,100vw);height:min(660px,100dvh);',
+    '  display:flex;flex-direction:column;background:var(--omda-surf,#fff);border-radius:22px 22px 0 0;overflow:hidden;',
+    '  font-size:15px;line-height:1.65;color:var(--omda-ink2,#14181f);box-shadow:0 -18px 60px rgba(15,23,42,.28);',
+    '  transform:translateY(103%);opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.2,.85,.25,1),opacity .2s ease}',
+    '.panel.open{transform:translateY(0);opacity:1;pointer-events:auto}',
+    '.head{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:14px 16px;',
+    '  background-color:var(--omda-accent,#0f2740);background-image:linear-gradient(160deg,rgba(255,255,255,.14),rgba(0,0,0,.22));color:#fff}',
+    '.ava{width:40px;height:40px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;',
+    '  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3)}',
+    '.ava svg{width:22px;height:22px}',
+    '.head .t{flex:1;min-width:0;text-align:start}',
+    '.head b{display:block;font-family:Alexandria,"IBM Plex Sans Arabic",sans-serif;font-size:16px;font-weight:800;line-height:1.4}',
+    '.head small{display:flex;align-items:center;gap:6px;font-size:12px;opacity:.92;font-weight:400;line-height:1.4}',
+    '.dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.22)}',
+    '.x{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.15);border:0;color:#fff;',
+    '  font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}',
+    '.x:active{background:rgba(255,255,255,.28)}',
+    '.body{flex:1;min-height:0;overflow-y:auto;padding:16px 14px 6px;background:var(--omda-bg,#f5f7fa);text-align:start;',
+    '  display:flex;flex-direction:column;scrollbar-width:thin;-webkit-overflow-scrolling:touch}',
+    '.body>:first-child{margin-top:auto}',
+    '.msg{max-width:86%;padding:11px 14px;border-radius:18px;margin-bottom:9px;white-space:pre-wrap;word-break:break-word;text-align:start;',
+    '  box-shadow:0 1px 2px rgba(15,23,42,.06);animation:omda-in .18s ease-out}',
+    '@keyframes omda-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}',
+    '.me{align-self:flex-start;background-color:var(--omda-accent,#0f2740);',
+    '  background-image:linear-gradient(160deg,rgba(255,255,255,.14),rgba(0,0,0,.2));color:var(--omda-ink,#fff);border-end-end-radius:6px}',
+    '.bot{align-self:flex-end;background:var(--omda-surf,#fff);border:1px solid var(--omda-line,#e6e8ec);',
+    '  border-start-start-radius:6px;color:var(--omda-ink2,#14181f)}',
+    '.typing{display:inline-flex;gap:4px;align-items:center;padding:2px 0}',
+    '.typing i{width:6px;height:6px;border-radius:50%;background:#9aa3af;animation:omda-b 1s infinite}',
+    '.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}',
+    '@keyframes omda-b{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}',
+    '.chips{flex:0 0 auto;display:flex;gap:7px;overflow-x:auto;padding:10px 12px 4px;background:var(--omda-surf,#fff);',
+    '  scrollbar-width:none}',
+    '.chips::-webkit-scrollbar{display:none}',
+    '.chip{flex:0 0 auto;font-family:inherit;border:1px solid var(--omda-line,#dfe3e8);background:var(--omda-surf,#fff);color:var(--omda-ink2,#14181f);',
+    '  border-radius:14px;padding:9px 13px;font-size:13px;font-weight:600;line-height:1.2;cursor:pointer;white-space:nowrap;transition:transform .12s,background .15s,box-shadow .15s;box-shadow:0 1px 2px rgba(15,23,42,.05)}',
+    '.chip:active{transform:scale(.96);background:var(--omda-bg,#f7f8fa)}',
+    '.composer{flex:0 0 auto;display:flex;gap:8px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));',
+    '  background:var(--omda-surf,#fff);border-top:1px solid var(--omda-line,#eef0f3)}',
+    '.composer input{flex:1;min-width:0;border:1px solid var(--omda-line,#dfe3e8);background:var(--omda-bg,#f7f8fa);',
+    '  color:var(--omda-ink2,#14181f);border-radius:999px;padding:12px 16px;font:inherit;outline:none;',
+    '  transition:border-color .15s,background .15s}',
+    '.composer input:focus{border-color:var(--omda-accent,#0f2740);background:var(--omda-surf,#fff)}',
+    '.send{flex:0 0 auto;border:0;border-radius:50%;width:44px;height:44px;display:grid;place-items:center;',
+    '  background-color:var(--omda-accent,#0f2740);background-image:linear-gradient(160deg,rgba(255,255,255,.2),rgba(0,0,0,.2));',
+    '  color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(15,23,42,.18)}',
+    '.send svg{width:20px;height:20px}',
+    '.send[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}',
+    '.cta{display:inline-block;margin-top:8px;padding:9px 14px;border-radius:10px;background:#25d366;color:#fff;',
+    '  text-decoration:none;font-weight:600}',
+    '@media(max-width:480px){.panel{width:100vw;height:calc(100dvh - 8px);border-radius:22px 22px 0 0}',
+    '  .fab{right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}}'
+  ].join('');
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function mount(opts) {
+    opts = opts || {};
+    var endpoint = opts.endpoint || '/api/assistant';
+    var getProducts = typeof opts.getProducts === 'function' ? opts.getProducts : function () { return []; };
+    var getStore = typeof opts.getStore === 'function' ? opts.getStore : function () { return {}; };
+    var whatsapp = opts.whatsapp || '';
+    var title = opts.title || 'مساعد العمدة';
+    var subtitle = opts.subtitle || 'اسألني عن أي حاجة في المتجر';
+    var quick = Array.isArray(opts.quickQuestions) ? opts.quickQuestions : QUICK_QUESTIONS;
+
+    var host = document.createElement('div');
+    host.setAttribute('data-omda-assistant', '');
+    document.body.appendChild(host);
+    // بعض شاشات التطبيق بتبدّل محتوى body وهي بترسم (زي شاشة الدخول)، فالودجت بيتشال معاها.
+    // بنتأكد إنه موجود أول ثواني وبعدها بنوقّف.
+    (function keepMounted() {
+      var put = function () { try { if (!host.isConnected && document.body) document.body.appendChild(host); } catch (e) {} };
+      try {
+        if (window.MutationObserver && document.body) {
+          new MutationObserver(put).observe(document.body, { childList: true });
+        }
+      } catch (e) {}
+      var tries = 0;
+      var t = setInterval(function () { tries++; put(); if (tries >= 60) clearInterval(t); }, 800);
+      try { if (t && t.unref) t.unref(); } catch (e) {}
+    })();
+    var root = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
+
+    // ألوان الواجهة بتتقرا من متغيرات التطبيق نفسه، فالمساعد بيمشي مع الثيم
+    function applyTheme() {
+      try {
+        var cs = getComputedStyle(document.documentElement);
+        var map = { '--omda-accent': '--ac', '--omda-ink': '--acink', '--omda-surf': '--surf', '--omda-ink2': '--ink', '--omda-line': '--ln', '--omda-bg': '--bg' };
+        for (var k in map) {
+          var v = cs.getPropertyValue(map[k]).trim();
+          if (v) host.style.setProperty(k, v);
+        }
+      } catch (e) {}
+      if (opts.accent) host.style.setProperty('--omda-accent', opts.accent);
+    }
+    applyTheme();
+
+    // المساعد بيختفي وقت ما لوحة الإدارة مفتوحة
+    function syncAdmin() {
+      var adm = document.getElementById('adm');
+      var on = !!(adm && !adm.hidden);
+      host.style.display = on ? 'none' : '';
+    }
+    try {
+      var admEl = document.getElementById('adm');
+      if (admEl && window.MutationObserver) {
+        new MutationObserver(syncAdmin).observe(admEl, { attributes: true, attributeFilter: ['hidden'] });
+      }
+      syncAdmin();
+    } catch (e) {}
+
+    var style = document.createElement('style');
+    style.textContent = STYLE;
+    root.appendChild(style);
+
+    var fab = el('button', 'fab');
+    fab.setAttribute('aria-label', 'افتح مساعد المتجر');
+    var SPARK = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.6l1.9 4.9a4 4 0 0 0 2.6 2.6l4.9 1.9-4.9 1.9a4 4 0 0 0-2.6 2.6L12 21.4l-1.9-4.9a4 4 0 0 0-2.6-2.6L2.6 12l4.9-1.9a4 4 0 0 0 2.6-2.6L12 2.6Z" fill="currentColor"/><circle cx="19.2" cy="4.8" r="1.7" fill="currentColor" opacity=".85"/></svg>';
+    fab.innerHTML = SPARK;
+
+    var panel = el('section', 'panel');
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', title);
+    var SENDICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>';
+    panel.innerHTML =
+      '<div class="head"><div class="ava">' + SPARK + '</div>' +
+      '<div class="t"><b>' + title + '</b><small><i class="dot"></i>' + subtitle + '</small></div>' +
+      '<button class="x" aria-label="اقفل">×</button></div>' +
+      '<div class="body" role="log" aria-live="polite"></div>' +
+      '<div class="chips"></div>' +
+      '<form class="composer"><input type="text" placeholder="اكتب سؤالك…" aria-label="رسالتك" autocomplete="off">' +
+      '<button class="send" type="submit" aria-label="ابعت">' + SENDICON + '</button></form>';
+
+    root.appendChild(fab);
+    root.appendChild(panel);
+
+    var body = panel.querySelector('.body');
+    var chips = panel.querySelector('.chips');
+    var input = panel.querySelector('input');
+    var sendBtn = panel.querySelector('.send');
+    var history = [];
+    var busy = false;
+    var started = false;
+
+    function scroll() { body.scrollTop = body.scrollHeight; }
+
+    function addMsg(kind, text) {
+      var m = el('div', 'msg ' + kind, text);
+      body.appendChild(m);
+      scroll();
+      return m;
+    }
+
+    function addTyping() {
+      var w = el('div', 'msg bot');
+      var t = el('span', 'typing');
+      t.innerHTML = '<i></i><i></i><i></i>';
+      w.appendChild(t);
+      body.appendChild(w);
+      scroll();
+      return w;
+    }
+
+    function addError() {
+      var box = el('div', 'msg bot', 'معلش، المساعد مش رادّ دلوقتي. جرب تاني، أو كلم خدمة العملاء.');
+      if (whatsapp) {
+        var a = el('a', 'cta', 'خدمة العملاء على واتساب');
+        a.href = 'https://wa.me/' + String(whatsapp).replace(/\D/g, '');
+        a.target = '_blank';
+        a.rel = 'noopener';
+        box.appendChild(document.createElement('br'));
+        box.appendChild(a);
+      }
+      body.appendChild(box);
+      scroll();
+    }
+
+    function setBusy(v) {
+      busy = v;
+      sendBtn.disabled = v;
+      input.disabled = v;
+    }
+
+    function send(text) {
+      text = String(text || '').trim();
+      if (!text || busy) return;
+      if (!started) {
+        started = true;
+        addMsg('bot', 'أهلاً بيك في العمدة.\nاسألني عن أي وصلة أو شاحن أو أي حاجة في المتجر، وأنا أقولك المتاح والأسعار.');
+      }
+      addMsg('me', text);
+      history.push({ role: 'user', content: text });
+      input.value = '';
+      setBusy(true);
+      var typing = addTyping();
+
+      var payload;
+      try {
+        payload = {
+          message: text,
+          history: history.slice(-10),
+          products: getProducts() || [],
+          store: getStore() || {}
+        };
+      } catch (e) {
+        payload = { message: text, history: history.slice(-10), products: [], store: {} };
+      }
+
+      fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(function (r) {
+          return r.json().then(function (j) { return { ok: r.ok, status: r.status, json: j }; });
+        })
+        .then(function (res) {
+          typing.remove();
+          var reply = res.json && typeof res.json.reply === 'string' ? res.json.reply.trim() : '';
+          if (res.ok && reply) {
+            addMsg('bot', reply);
+            history.push({ role: 'assistant', content: reply });
+          } else {
+            addError();
+          }
+        })
+        .catch(function () {
+          typing.remove();
+          addError();
+        })
+        .then(function () {
+          setBusy(false);
+          try { input.focus(); } catch (e) {}
+        });
+    }
+
+    quick.forEach(function (q) {
+      var b = el('button', 'chip', q.label);
+      b.type = 'button';
+      b.setAttribute('data-qid', q.id);
+      b.addEventListener('click', function () { send(q.prompt); });
+      chips.appendChild(b);
+    });
+
+    function open() {
+      applyTheme();
+      panel.classList.add('open');
+      fab.style.display = 'none';
+      if (!started) {
+        started = true;
+        addMsg('bot', 'أهلاً بيك في العمدة.\nاسألني عن أي وصلة أو شاحن أو أي حاجة في المتجر، وأنا أقولك المتاح والأسعار.');
+      }
+      try { input.focus(); } catch (e) {}
+    }
+    function close() {
+      panel.classList.remove('open');
+      fab.style.display = '';
+    }
+
+    fab.addEventListener('click', open);
+    panel.querySelector('.x').addEventListener('click', close);
+    panel.querySelector('form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      send(input.value);
+    });
+
+    return {
+      open: open,
+      close: close,
+      send: send,
+      isOpen: function () { return panel.classList.contains('open'); },
+      history: function () { return history.slice(); }
+    };
+  }
+
+  window.OmdaAssistant = { mount: mount, QUICK_QUESTIONS: QUICK_QUESTIONS };
+})();
+
+/* ================= التشغيل ================= */
+(function(){
+function boot(){
+  if(!window.OmdaAssistant)return;
+  try{
+    window.__omdaAsst=OmdaAssistant.mount({
+      endpoint:'/api/assistant',
+      getProducts:function(){return (window.omdaProducts?window.omdaProducts():[]).map(function(p){
+        return {id:p.id,name:p.n,price:p.p,oldPrice:p.o,category:(window.omdaCatName?omdaCatName(p.c):p.c),
+                stock:p.s,moq:p.m,description:p.d,sub:p.sc,active:p.active!==false};
+      })},
+      getStore:function(){return window.omdaStoreInfo?window.omdaStoreInfo():{}},
+      whatsapp:(window.WA||'')
+    });
+  }catch(e){try{console.error('assistant mount',e)}catch(_){}}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();

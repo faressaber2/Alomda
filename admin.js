@@ -898,4 +898,262 @@ window.ADM={tab:()=>TAB,open:m=>{ME=m;const f=TABS.filter(t=>can(t[0]))[0];TAB=f
  sf2,shSt,rqf,gdSt,fwSt,setReq,reqNote,reqCsv,msf,msSt,msgSet,msgNote,msgCsv,
  lgf,lgK,lgmore,logCsv,
  saveSet,copyRules,backup,setP,delA,addA,chPw,chPh};
+/* ============================================================
+   مساعد الأدمن — بيتحقن جوه نفس الـ IIFE بتاع لوحة الإدارة
+   بيستخدم: DB, C, ME, TS, need, inv, refresh, toast, fail, tsd, stn, sid, vw, $
+   ============================================================ */
+(function(){
+const ASST_ENDPOINT = "/api/admin-assistant";
+const AS = { msgs: [], busy: false };
+
+/* التبويب بيتضاف لقايمة التبويبات (للمالك بس — can() بترجّع false للفرعي) */
+TABS.unshift(["assistant","الذكاء الاصطناعي","🤖","الرئيسية"]);
+/* في الوضع المبسّط القايمة الرئيسية بتظهر من MAINT — بنحط الذكاء الاصطناعي أولها */
+try { if (typeof MAINT !== "undefined" && MAINT.indexOf("assistant") < 0) MAINT.unshift("assistant"); } catch (e) {}
+
+const QS = [
+  ["today","طلبات النهاردة"],
+  ["money","مبيعات النهاردة"],
+  ["top","أكتر منتج مبيع"],
+  ["low","مخزون قليل"],
+  ["msgs","رسائل جديدة"],
+  ["addp","أضيف منتج"],
+  ["newp","أراجع منتج"]
+];
+
+const asstEsc = s => E(String(s == null ? "" : s));
+const asstToast = m => { try { if (typeof toast === "function") toast(m); } catch (e) {} };
+
+/* ---------- سياق البيانات اللي بيتبعت للمساعد ---------- */
+const asstCtx = () => {
+  const prods = (C.products || []).map(p => ({
+    id: p._id, name: p.n, price: p.p, oldPrice: p.o, category: ((window.CN || {})[p.c] || p.c),
+    stock: p.s, moq: p.m, active: p.active !== false, desc: p.d
+  }));
+  const ords = (C.orders || []).slice(0, 60).map(o => {
+    const t = tsd(o), s = o.shop || {};
+    return { id: o._id, total: o.total, status: stn(o.status), shop: s.n || "", city: s.c || "",
+      date: t.toISOString().slice(0, 10), items: (o.items || []).length };
+  });
+  const short = (n, f) => (C[n] || []).slice(0, 25).map(f);
+  return {
+    products: prods, orders: ords,
+    fawry: short("fawry", d => ({ id: d._id, name: d.name, phone: d.phone, city: d.city, price: d.price, status: d.status })),
+    gedia: short("gedia", d => ({ id: d._id, name: d.name, phone: d.phone, city: d.city, price: d.price, status: d.status })),
+    msgs: short("msgs", d => ({ id: d._id, name: d.name, phone: d.phone, text: d.text || d.msg || "", status: d.status })),
+    returns: short("returns", d => ({ id: d._id, total: d.total, status: d.status, reason: d.reason })),
+    expenses: short("expenses", d => ({ id: d._id, amt: d.amt, cat: d.cat, date: d.d })),
+    meta: { store: "العمدة — إكسسوارات موبايل بالجملة، مرسى مطروح", today: dstr(Date.now()) }
+  };
+};
+
+const asstHist = () => AS.msgs.filter(m => !m.typing).slice(-10).map(m => ({ role: m.role === "user" ? "user" : "assistant", content: m.text }));
+
+/* ---------- تحويل الحقول الطبيعية لحقول التطبيق ---------- */
+const PMAPF = { name: "n", price: "p", oldPrice: "o", category: "c", description: "d", desc: "d", stock: "s", moq: "m", emoji: "e" };
+const asstDoc = (coll, data) => {
+  const out = {};
+  Object.keys(data || {}).forEach(k => { out[coll === "products" ? (PMAPF[k] || k) : k] = data[k]; });
+  if (coll === "products") {
+    if (out.p != null) out.p = num(out.p);
+    if (out.o != null) out.o = num(out.o);
+    if (out.s != null) out.s = num(out.s);
+    if (out.m != null) out.m = num(out.m) || 1;
+    if (out.c && !((window.CN || {})[out.c])) out.c = "misc";
+  }
+  return out;
+};
+
+const asstNextId = () => { let n = 1; (C.products || []).forEach(p => { const v = +p.id; if (v >= n) n = v + 1; }); return n; };
+
+/* ---------- تنفيذ عملية ---------- */
+const asstRun = a => {
+  if (a.op === "add") {
+    const d = asstDoc(a.collection, a.data);
+    if (a.collection === "products") {
+      d.id = asstNextId(); d.active = true; d.e = d.e || "📦"; d.h = d.h || 200;
+      return DB.collection("products").add(d);
+    }
+    d.createdAt = TS(); d.by = ME ? ME.name : "";
+    return DB.collection(a.collection).add(d);
+  }
+  if (a.op === "update") return DB.doc(a.collection + "/" + a.id).update(asstDoc(a.collection, a.data));
+  if (a.op === "delete") return DB.doc(a.collection + "/" + a.id).delete();
+  if (a.op === "deleteMany") { const b = DB.batch(); (a.ids || []).forEach(id => b.delete(DB.doc(a.collection + "/" + id))); return b.commit(); }
+  if (a.op === "deleteAll") {
+    if (!ME || ME.role != "owner") return Promise.reject(new Error("الحذف الجماعي للمالك فقط"));
+    const w = (prompt("اكتب «حذف كل المنتجات» للتأكيد النهائي") || "").trim();
+    if (w != "حذف كل المنتجات") return Promise.reject(new Error("اتلغى"));
+    return wipeCol(a.collection);
+  }
+  return Promise.reject(new Error("عملية غير معروفة"));
+};
+
+const asstApply = (mi, ai) => {
+  const m = AS.msgs[mi]; if (!m || !m.actions || !m.actions[ai]) return;
+  const a = m.actions[ai];
+  if (a.done) return;
+  if (a.op === "delete" || a.op === "deleteMany" || a.op === "deleteAll") {
+    if (!confirm("هتنفذ حذف على " + a.collection + ". متأكد؟")) return;
+  }
+  a.busy = true; asstPaint();
+  asstRun(a).then(() => {
+    a.done = true; a.busy = false;
+    inv(a.collection, "logs"); alog("admin", "مساعد: " + a.op + " على " + a.collection); flush();
+    asstToast("اتنفذت"); asstPaint();
+  }).catch(e => {
+    a.busy = false; asstToast(e && e.message == "اتلغى" ? "اتلغى" : ((e && (e.code || e.message)) || "فشلت العملية")); asstPaint();
+  });
+};
+
+const asstSkip = (mi, ai) => { const m = AS.msgs[mi]; if (m && m.actions && m.actions[ai]) { m.actions[ai].skipped = true; asstPaint(); } };
+
+/* ---------- الرسم ---------- */
+const FLBL = { name: "الاسم", price: "السعر", oldPrice: "السعر القديم", category: "القسم", description: "الوصف", desc: "الوصف", stock: "المخزون", moq: "أقل كمية", emoji: "الأيقونة", n: "الاسم", p: "السعر", o: "السعر القديم", c: "القسم", s: "المخزون", m: "أقل كمية", d: "الوصف", e: "الأيقونة", total: "الإجمالي", status: "الحالة" };
+const asstActCard = (a, mi, ai) => {
+  const coll = { products: "منتج", orders: "طلب", msgs: "رسالة", fawry: "فوري", gedia: "جيديا", returns: "مرتجع", expenses: "مصروف" }[a.collection] || a.collection;
+  const lbl = { add: "إضافة", update: "تعديل", delete: "حذف", deleteMany: "حذف مجموعة", deleteAll: "حذف الكل" }[a.op] || a.op;
+  const rec = a.id ? (C[a.collection] || []).find(x => x._id == a.id) : null;
+  const recName = rec ? (rec.n || rec.name || (rec.shop && rec.shop.n) || (rec.total != null ? F(rec.total) : a.id)) : "";
+  const kv = o => Object.keys(o || {}).map(k => (FLBL[k] || k) + ": " + o[k]).join(" · ");
+  let body = "";
+  if (a.op === "add") body = asstEsc(kv(a.data));
+  else if (a.op === "update") body = asstEsc((recName ? recName + " — " : "") + kv(a.data));
+  else if (a.op === "deleteMany") body = asstEsc((a.ids || []).length + " عنصر");
+  else if (a.op === "deleteAll") body = "كل اللي في " + coll;
+  else body = asstEsc(recName || a.id);
+  const state = a.done ? '<b class="bd ok">اتنفذت</b>' : a.skipped ? '<b class="bd">اتلغت</b>' : a.busy ? '<b class="bd warn">بتنفذ…</b>' :
+    '<span style="display:flex;gap:6px"><button class="b" onclick="ADM.asstApply(' + mi + ',' + ai + ')">تنفيذ</button><button class="b2" onclick="ADM.asstSkip(' + mi + ',' + ai + ')">إلغاء</button></span>';
+  return '<div class="c" style="margin:8px 0;border-color:var(--ac)"><div class="r"><b>' + lbl + " " + coll + "</b>" + state + '</div><small class="mut">' + body + "</small></div>";
+};
+
+const asstPaint = () => {
+  const box = $("asst-msgs"); if (!box) return;
+  box.innerHTML = AS.msgs.map((m, mi) => {
+    if (m.typing) return '<div class="c" style="margin:8px 0"><span class="mut">بيكتب…</span></div>';
+    const who = m.role === "user" ? "إنت" : "المساعد";
+    const align = m.role === "user" ? "margin-inline-start:auto;background:var(--ac);color:var(--acink,#fff)" : "";
+    let h = '<div class="c" style="margin:8px 0;max-width:92%;' + align + '"><div class="r"><b>' + who + '</b></div>';
+    if (m.img) h += '<img src="' + asstEsc(m.img) + '" alt="" style="display:block;max-width:180px;border-radius:10px;margin:6px 0">';
+    h += '<div style="white-space:pre-wrap">' + asstEsc(m.text) + "</div>";
+    (m.rejected || []).forEach(r => { h += '<p class="dx-dn" style="margin:6px 0 0">⚠️ ' + asstEsc(r) + "</p>"; });
+    (m.actions || []).forEach((a, ai) => { h += asstActCard(a, mi, ai); });
+    return h + "</div>";
+  }).join("") || '<p class="mut">اسألني أي حاجة عن المتجر: طلبات، مبيعات، منتجات. أو قولي «ضيف منتج…».</p>';
+  box.scrollTop = box.scrollHeight;
+};
+
+/* ---------- الصور ---------- */
+const AS_IMG_MAX = 7000000; // ~5MB
+let AS_IMG = null;
+
+const asstReadImg = file => new Promise((resolve, reject) => {
+  const fr = new FileReader();
+  fr.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const max = 1024;
+      let w = im.width || max, h = im.height || max;
+      const sc = Math.min(1, max / Math.max(w, h));
+      w = Math.max(1, Math.round(w * sc)); h = Math.max(1, Math.round(h * sc));
+      try {
+        const cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        cv.getContext("2d").drawImage(im, 0, 0, w, h);
+        const url = cv.toDataURL("image/jpeg", 0.82);
+        resolve({ mimeType: "image/jpeg", data: url.split(",")[1] || "", url: url });
+      } catch (e) { reject(e); }
+    };
+    im.onerror = () => reject(new Error("bad image"));
+    im.src = String(fr.result || "");
+  };
+  fr.onerror = () => reject(new Error("read error"));
+  fr.readAsDataURL(file);
+});
+
+const asstImgBar = () => {
+  const bar = $("asst-imgbar"); if (!bar) return;
+  if (!AS_IMG) { bar.innerHTML = ""; bar.style.display = "none"; return; }
+  bar.style.display = "flex";
+  bar.innerHTML = '<img src="' + AS_IMG.url + '" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:12px;border:1px solid var(--ln)">' +
+    '<div style="flex:1;min-width:0"><b style="font-size:13px">صورة جاهزة</b><div class="mut" style="font-size:12px">المساعد هيقراها ويجهّز كارت منتج</div></div>' +
+    '<button class="b2" type="button" onclick="ADM.asstImgClear()">شيل</button>';
+};
+
+const asstImgClear = () => { AS_IMG = null; const f = $("asst-file"); if (f) f.value = ""; asstImgBar(); };
+const asstPickImg = () => { const f = $("asst-file"); if (f) f.click(); };
+const asstOnFile = e => {
+  const file = e && e.target && e.target.files && e.target.files[0]; if (!file) return;
+  if (!/^image\//.test(file.type || "")) { asstToast("الملف مش صورة"); return; }
+  asstReadImg(file).then(img => {
+    if (!img.data || img.data.length > AS_IMG_MAX) { asstToast("الصورة كبيرة، جرب صورة أصغر"); return; }
+    AS_IMG = img; asstImgBar();
+  }).catch(() => asstToast("مش قادر أقرا الصورة"));
+};
+
+/* ---------- الإرسال ---------- */
+const asstSend = () => {
+  if (AS.busy) return;
+  const inp = $("asst-in"); if (!inp) return;
+  const t = String(inp.value || "").trim();
+  if (!t && !AS_IMG) return;
+  const img = AS_IMG;
+  const text = t || "اعمل منتج من الصورة دي";
+  inp.value = "";
+  AS.msgs.push({ role: "user", text: text, img: img ? img.url : "" });
+  AS.msgs.push({ role: "bot", text: "", typing: true });
+  AS.busy = true; AS_IMG = null; asstImgBar(); asstPaint();
+  const confirmAll = /^\s*احذف كل (المنتجات|البيانات)\s*$/.test(text);
+  const payload = { message: text, history: asstHist(), context: asstCtx(), confirmDeleteAll: confirmAll };
+  if (img) payload.image = { mimeType: img.mimeType, data: img.data };
+  fetch(ASST_ENDPOINT, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }).then(r => r.json().then(j => ({ ok: r.ok, j: j }))).then(res => {
+    AS.msgs.pop();
+    if (res.ok && res.j && res.j.reply) AS.msgs.push({ role: "bot", text: res.j.reply, actions: res.j.actions || [], rejected: res.j.rejected || [] });
+    else if (res.j && res.j.error === "IMAGE_TOO_LARGE") AS.msgs.push({ role: "bot", text: "الصورة كبيرة على السيرفر. جرب صورة أصغر." });
+    else AS.msgs.push({ role: "bot", text: "معلش، المساعد مش رادّ دلوقتي. جرب تاني بعد شوية." });
+  }).catch(() => {
+    AS.msgs.pop();
+    AS.msgs.push({ role: "bot", text: "مفيش اتصال بالسيرفر. اتأكد من النت وجرب تاني." });
+  }).then(() => { AS.busy = false; asstPaint(); });
+};
+
+const asstQuick = k => {
+  const m = { today: "في طلبات النهاردة؟", money: "مبيعات النهاردة كام؟", top: "إيه أكتر منتج مبيع؟", low: "إيه المنتجات اللي مخزونها قليل؟", msgs: "في رسائل جديدة؟", addp: "عايز أضيف منتج جديد", newp: "وريني المنتجات اللي وقفت" };
+  const inp = $("asst-in"); if (inp && m[k]) { inp.value = m[k]; asstSend(); }
+};
+
+V.assistant = () => {
+  vw(["products", "orders", "msgs"], () => {
+    $("v").innerHTML = '<div class="dx-top"><h1>الذكاء الاصطناعي</h1><p class="mut">مساعد لوحة الإدارة: يسأل في بيانات المتجر، يجهّز التعديلات، ويقرا صور المنتجات — ومفيش حاجة بتتحفظ غير لما توافق.</p></div>' +
+      '<div class="c" style="padding:0;overflow:hidden">' +
+        '<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--ac);color:var(--acink,#fff)">' +
+          '<span style="width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);font-size:17px">🤖</span>' +
+          '<div style="flex:1;min-width:0"><b style="display:block;font-size:15px">مساعد العمدة</b>' +
+          '<small style="opacity:.85;font-size:12px">شغال على بيانات المتجر الحالية</small></div>' +
+        '</div>' +
+        '<div id="asst-msgs" style="padding:12px;max-height:50vh;overflow:auto;background:var(--bg)"></div>' +
+        '<div class="dx-chips" style="padding:10px 12px 2px;margin:0">' + QS.map(q => '<button class="b2" onclick="ADM.asstQuick(\'' + q[0] + '\')">' + q[1] + "</button>").join("") + "</div>" +
+        '<div id="asst-imgbar" style="display:none;align-items:center;gap:10px;padding:8px 12px"></div>' +
+        '<div style="display:flex;gap:8px;align-items:center;padding:10px 12px">' +
+          '<input type="file" id="asst-file" accept="image/*" style="display:none">' +
+          '<button class="b2" type="button" title="ارفع صورة منتج" onclick="ADM.asstPickImg()" style="flex:0 0 auto;font-size:17px;line-height:1">📷</button>' +
+          '<input id="asst-in" placeholder="اسأل: في طلبات النهاردة؟ / ضيف منتج وصلة بـ 120 / أو ارفع صورة" style="flex:1" autocomplete="off">' +
+          '<button class="b" id="asst-go" style="flex:0 0 auto">ابعت</button>' +
+        '</div>' +
+      '</div>' +
+      '<p class="mut" style="margin:8px 0 0;font-size:12px">للحذف الجماعي اكتب بالظبط: «احذف كل المنتجات».</p>';
+    $("asst-go").onclick = asstSend;
+    $("asst-in").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); asstSend(); } };
+    $("asst-file").onchange = asstOnFile;
+    asstImgBar();
+    asstPaint();
+  });
+};
+
+Object.assign(window.ADM, { asstSend: asstSend, asstQuick: asstQuick, asstApply: asstApply, asstSkip: asstSkip, asstCtx: asstCtx, asstPickImg: asstPickImg, asstImgClear: asstImgClear, asstOnFile: asstOnFile });
+})();
+
 })();
