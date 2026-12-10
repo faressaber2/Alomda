@@ -93,17 +93,19 @@ const ld=n=>{
   if(n=="products"){l.forEach(catFix);l.sort((a,b)=>a.id-b.id);PMAP={};l.forEach(p=>PMAP[p.id]=p)}
   if(n=="costs"){CM={};l.forEach(x=>{if(typeof x.c=="number")CM[x._id]=x.c})}
  }).catch(e=>{C[n]=C[n]||[];ERR[n]=e.code||e.message||"err"}).then(()=>{LT[n]=Date.now()})};
-const need=(names,cb,force)=>{if(names.indexOf("products")>-1&&!LT.settings){ld("settings").then(()=>need(names,cb,force));return}const t=Date.now(),todo=names.filter(n=>force||!LT[n]||t-LT[n]>18e4);if(!todo.length){cb();return}Promise.all(todo.map(ld)).then(cb)};
+const need=(names,cb,force)=>{if(names.indexOf("products")>-1&&!LT.settings){ld("settings").then(()=>need(names,cb,force));return}const t=Date.now(),todo=names.filter(n=>force||!LT[n]||t-LT[n]>6e5);if(!todo.length){cb();return}Promise.all(todo.map(ld)).then(cb)};
 const inv=(...n)=>n.forEach(x=>{delete LT[x]});
-const vw=(names,fn,force)=>{const tab=TAB,v=$("v");if(!v)return;const t=Date.now();if(force||names.some(n=>!LT[n]||t-LT[n]>18e4))v.innerHTML=skAdm();need(names,()=>{if(tab!=TAB||!$("v"))return;try{fn()}catch(e){console.error(e);$("v").innerHTML='<p class="e">حصل خطأ في العرض: '+E(e.message)+'</p>'}},force)};
+const vw=(names,fn,force)=>{const tab=TAB,v=$("v");if(!v)return;const t=Date.now();if(force||names.some(n=>!LT[n]||t-LT[n]>6e5))v.innerHTML=skAdm();need(names,()=>{if(tab!=TAB||!$("v"))return;try{fn()}catch(e){console.error(e);$("v").innerHTML='<p class="e">حصل خطأ في العرض: '+E(e.message)+'</p>'}},force)};
 const pb=names=>{const bad=names.filter(n=>ERR[n]);return bad.length?`<div class="bn">تعذّر تحميل: <b dir="ltr">${bad.map(n=>E(n+" ("+ERR[n]+")")).join(", ")}</b>. لو الرسالة permission-denied افتح الإعدادات ← قواعد الأمان وضيف القواعد الجديدة في Firebase.</div>`:""};
 const refresh=()=>{if(V[TAB])V[TAB]()};
 const skAdm=()=>`<div role="status" aria-label="بيحمّل"><i class="sk sk-h"></i><div class="dx-k8" style="margin-bottom:14px">${'<i class="sk sk-k"></i>'.repeat(4)}</div>${'<i class="sk sk-row"></i>'.repeat(6)}</div>`;
 
 /* ---------- سجل النشاط والمخزون (بيتكتب بعد نجاح العملية الأساسية) ---------- */
 const plog=(coll,doc)=>{doc.by=ME?ME.name:"";doc.createdAt=TS();PQ.push([coll,doc])};
+/* نسخة الكتالوج: أي تعديل من لوحة الإدارة بيزوّد الرقم ده، فالتطبيقات بتعرف تقرا المنتجات من الكاش */
+const bumpPV=()=>{try{DB.doc("settings/main").set({pv:Date.now()},{merge:true}).catch(()=>{})}catch(e){}};
 const alog=(k,t)=>plog("logs",{k,t});
-const flush=()=>{const q=PQ;PQ=[];q.forEach(x=>DB.collection(x[0]).add(x[1]).catch(()=>{}));if(q.length)inv("logs","stockLog")};
+const flush=()=>{const q=PQ;PQ=[];q.forEach(x=>DB.collection(x[0]).add(x[1]).catch(()=>{}));if(q.length){inv("logs","stockLog");bumpPV()}};
 const fail=e=>{PQ=[];console.error(e);toast((e&&(e.code||e.message))||"حصل خطأ")};
 /* map: {productId: delta} — بيضيف تعديلات المخزون للباتش، ويتجاهل الأصناف غير المتتبعة */
 const stockOps=(b,map,why)=>{const ids=Object.keys(map);return Promise.all(ids.map(k=>DB.doc("products/"+k).get())).then(ps=>{let n=0;ps.forEach((pd,i)=>{if(!pd.exists)return;const p=pd.data();if(typeof p.s!="number")return;const to=Math.max(0,p.s+map[ids[i]]);n++;b.update(pd.ref,{s:to});plog("stockLog",{pid:p.id,n:p.n,from:p.s,to,why})});return n})};
@@ -603,7 +605,7 @@ const applyDescs=()=>{
   if(!confirm("هيتحدّث وصف "+N(jobs.length)+" منتج. نكمّل؟"))return;
   let hit=0;
   Promise.all(jobs.map(j=>DB.doc("products/"+j.p.id).update({d:j.d}).then(()=>{hit++}).catch(()=>{})))
-   .then(()=>{try{flush()}catch(e){};try{inv("products")}catch(e){};toast("اتحدّث وصف "+N(hit)+" منتج"+(miss.length?" · مش موجود: "+miss.join("، "):""));try{V.products()}catch(e){}});
+   .then(()=>{try{flush()}catch(e){};bumpPV();try{inv("products")}catch(e){};toast("اتحدّث وصف "+N(hit)+" منتج"+(miss.length?" · مش موجود: "+miss.join("، "):""));try{V.products()}catch(e){}});
  });
 };
 const prodS=(p,c)=>`<div class="g">${fi("n","اسم المنتج",p.n)}${fi("p","سعر القطعة (ج.م)",p.p,"decimal")}${fs("cat","القسم",CATS,p.c,"ADM.scRef()")}<div id="scbox">${scSel(p.c,p.sc||"",p.n)}</div>${fi("s","المخزون الحالي (فاضي = غير متتبع)",typeof p.s=="number"?p.s:"","numeric")}${fi("m","أقل كمية للطلب",p.m||1,"numeric")}<input type="hidden" id="f_img" value="${E(p.img||"")}"><div style="grid-column:1/-1"><label class="b2" style="display:inline-block;cursor:pointer;margin:2px 0">📷 رفع صورة المنتج<input type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="ADM.upImg(this)"></label> <span id="upst" class="mut"></span><br><img id="uprev" alt=""${p.img?` src="${E(p.img)}"`:""} style="display:${p.img?"block":"none"};width:96px;height:96px;object-fit:cover;border-radius:12px;margin-top:6px"></div>${imgExtraBlock(p)}</div><label class="ck"><input type="checkbox" id="f_a"${p.active!==false?" checked":""}> ظاهر في المتجر</label><details class="adv"><summary>⚙️ خيارات متقدمة (سعر التكلفة، السعر قبل الخصم، الوصف…)</summary><div class="g">${fi("id","رقم المنتج",p.id,"numeric")}${fi("o","السعر قبل الخصم (اختياري)",p.o||"","decimal")}${fi("c0","سعر التكلفة (سري — الأدمن بس)",c==null?"":c,"decimal")}${fi("lw","حد التنبيه (فاضي = ضعف أقل كمية)",p.lw||"","numeric")}${fi("e","إيموجي",p.e||"📦")}${fi("h","درجة اللون (٠–٣٦٠)",p.h||200,"numeric")}</div>${fx("cm","موديلات إضافية متوافقة (اختياري — اكتب * لو بيناسب كل الأجهزة، وافصل بفاصلة)",p.cm||"")}${fx("d","الوصف",p.d||"")}<label class="ck"><input type="checkbox" id="f_bs"${p.bs?" checked":""}> ⭐ من الأكثر مبيعًا (يظهر في الرئيسية)</label></details>`;
