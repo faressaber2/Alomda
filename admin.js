@@ -264,7 +264,7 @@ const paintDash=()=>{
   al.length?tk("📦",N(al.length)+" صنف محتاج مخزون"+(no?" ("+N(no)+" نفد)":""),"قليل أو نفد","inventory",no>0):"",
   rq.length?tk("🤝",N(rq.length)+" طلب ماكينة جديد","فوري وجيديا","fawry",rq.some(x=>Date.now()-tsd(x)>2*D1)):""].filter(Boolean);
  const pf=(v)=>hasCost()?F(v):"—";
- let H=pb(["orders","returns","expenses"])+`<div class="dx-top"><div><small>${now.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"})} · آخر تحديث ${new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"})}</small><h1>أهلاً يا ${E(ME.name)} 👋</h1></div><button class="b2" onclick="ADM.dashRef()">تحديث</button></div>`
+ let H=pb(["orders","returns","expenses"])+`<div class="dx-row1" style="margin:2px 0 4px"><small class="mut" style="flex:1;font-size:12px">${now.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"})} · آخر تحديث ${new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"})}</small><button class="b2" onclick="ADM.dashRef()">تحديث</button></div>`
  +segH(dper,DP,"dPer")
  +`<div class="dx-qa">${qa("orders","🧾","طلب جديد","ADM.newOrder()")}${qa("returns","↩️","مرتجع جديد","ADM.newRet()")}${qa("inventory","📦","جرد مخزون","ADM.go('inventory')")}${qa("collect","💳","تحصيل","ADM.go('collect')")}${qa("expenses","💸","مصروف","ADM.go('expenses')")}${qa("products","🛍️","المنتجات","ADM.go('products')")}${qa("cust","👥","العملاء","ADM.go('cust')")}${qa("reports","📈","التقارير","ADM.go('reports')")}${qa("","📤","تصدير","ADM.expOrders()")}${qa("","🛍️","المتجر","ADM.close()")}</div><div class="dx-cols">`;
  H+=sec("dx-7","الإيراد وعدد الطلبات",'<span class="dx-lb">— الإيراد  - - الطلبات</span>',`<div class="dx-big">${F(A.rev)}</div><div>${dl(A.rev,B.rev)}</div>${ch2(rv,cn)}<div class="dx-dy"><span>${lb[0]}</span><span>${lb[1]}</span><span>${lb[2]}</span></div>`);
@@ -295,7 +295,7 @@ H+=sec("dx-6","المرتجعات",`<button class="b2" onclick="ADM.go('returns'
   rq.length?tk("🤝",N(rq.length)+" طلب ماكينة جديد","فوري وجيديا","fawry",rq.some(x=>Date.now()-tsd(x)>2*D1)):""].filter(Boolean);
  const T4=["الإيراد وعدد الطلبات","الأكثر مبيعًا","أحدث الطلبات"],keep=T4.map(pick),used=keep.filter(Boolean).concat(pick("مركز المهام"));
  const more=parts.filter(x=>x&&used.indexOf(x)<0);
- const qs='<div class="dx-qa big">'+qa("orders","🧾","الطلبات"+(nw.length?" ("+N(nw.length)+" جديد)":""),"ADM.go('orders')")+qa("products","➕","إضافة منتج","ADM.prodM()")+qa("shops","🏪","المحلات","ADM.go('shops')")+'</div>';
+ const qs='';
  const k4='<div class="dx-k8 dx-12 dx-hero">'+kp("💰",DP==1?"إيراد اليوم":"إيراد الفترة",F(A.rev),dl(A.rev,B.rev))+kp("⏳","في انتظار التأكيد",N(nw.length),"طلبات جديدة محتاجة تصرف")+kp("🧮","متوسط الطلب",F(Math.round(A.aov)),dl(A.aov,B.aov))+kp("✅","إجمالي الإيرادات",F(A.net),"بعد المرتجع")+kp("📦","المنتجات",N(PR.length),al.length?N(al.length)+" قربت تخلص":"المخزون تمام")+kp("👥","العملاء",N(act),"تكرار الشراء "+N(rp)+"٪")+'</div>';
  const tsec=sec("dx-5","مركز المهام",`<span class="dx-t">${N(tS.length)}</span>`,tS.join("")||'<p class="e">كل حاجة تمام ✅</p>');
  $("v").innerHTML=head+qs+COLS+k4+tsec+keep.join("")+'</div><details class="dx-det"><summary>📊 تفاصيل أكتر (رسوم وتحليلات)</summary>'+COLS+more.join("")+'</div></details>'};
@@ -1016,13 +1016,15 @@ const chPh=()=>{const np=$("f_np").value;if(!/^01[0125]\d{8}$/.test(nz(np))){toa
 const dashRef=()=>{V.dash(true)};
 /* =====================  الكوبونات  ===================== */
 const cpnArr=()=>((C.settings&&C.settings.coupons)||[]);
+let CPQ="";
+const cpF=v=>{CPQ=String(v||"").trim().toLowerCase();V.coupons()};
 const cpnTxt=c=>c.type=="pct"?(N(c.val)+"٪ خصم"):(c.type=="fixed"?(F(c.val)+" خصم"):"شحن مجاني");
 const cpnSt=c=>c.active===false?'<b style="color:#9A9A9A">موقوف</b>':(c.exp&&Date.now()>new Date(String(c.exp).length==10?c.exp+"T23:59:59":c.exp).getTime()?'<b style="color:#E5354B">منتهي</b>':'<b style="color:#12A36B">شغال</b>');
 V.coupons=()=>vw(["settings"],()=>{const L=cpnArr();
  const live=L.filter(x=>x.active!==false&&!(x.exp&&Date.now()>new Date(String(x.exp).length==10?x.exp+"T23:59:59":x.exp).getTime())).length;
- $("v").innerHTML=pb(["settings"])+`<div class="dx-top"><div><h1>🎟️ الكوبونات</h1><small class="mut">${N(L.length)} كوبون</small></div><button class="b" onclick="ADM.cpnNew()">+ كوبون جديد</button></div>
+ $("v").innerHTML=pb(["settings"])+`<div class="dx-row1"><input id="q_cp" type="search" placeholder="ابحث عن كوبون" oninput="ADM.cpF(this.value)"><button class="b" onclick="ADM.cpnNew()">+ كوبون جديد</button></div>
  <div class="dx-k8" style="margin-bottom:14px">${kp("🎟️","إجمالي الكوبونات",N(L.length),"")}${kp("✅","شغالة",N(live),"")}${kp("⏳","منتهية",N(L.length-live),"")}${kp("🚚","شحن مجاني",N(L.filter(x=>x.type=="ship").length),"")}</div>
- <div id="lst">${L.length?L.map(c=>`<div class="c"><div class="r"><div><b dir="ltr">${E(c.code)}</b> <small>${cpnTxt(c)}</small></div><div>${cpnSt(c)}</div></div><p>${c.exp?"ينتهي "+fd(new Date(String(c.exp).length==10?c.exp+"T23:59:59":c.exp).getTime()):"من غير تاريخ انتهاء"}${c.min?" · أقل طلب "+F(c.min):""}${c.max?" · أقصى خصم "+F(c.max):""}${c.first?" · أول طلب بس":""}${c.once?" · مرة لكل عميل":""}</p><div class="oa"><button class="b2" onclick="ADM.cpnEdit('${E(c.code)}')">تعديل</button><button class="b2" onclick="ADM.cpnTog('${E(c.code)}')">${c.active===false?"تشغيل":"إيقاف"}</button><button class="b2 d" onclick="ADM.cpnDel('${E(c.code)}')">حذف</button></div></div>`).join(""):'<p class="e">مفيش كوبونات لسه — اعمل أول كوبون 🎟️</p>'}</div>`});
+ <div id="lst">${L.length?L.filter(c=>!CPQ||String(c.code||"").toLowerCase().indexOf(CPQ)>-1).map(c=>`<div class="c"><div class="r"><div><b dir="ltr">${E(c.code)}</b> <small>${cpnTxt(c)}</small></div><div>${cpnSt(c)}</div></div><p>${c.exp?"ينتهي "+fd(new Date(String(c.exp).length==10?c.exp+"T23:59:59":c.exp).getTime()):"من غير تاريخ انتهاء"}${c.min?" · أقل طلب "+F(c.min):""}${c.max?" · أقصى خصم "+F(c.max):""}${c.first?" · أول طلب بس":""}${c.once?" · مرة لكل عميل":""}</p><div class="oa"><button class="b2" onclick="ADM.cpnEdit('${E(c.code)}')">تعديل</button><button class="b2" onclick="ADM.cpnTog('${E(c.code)}')">${c.active===false?"تشغيل":"إيقاف"}</button><button class="b2 d" onclick="ADM.cpnDel('${E(c.code)}')">حذف</button></div></div>`).join(""):'<p class="e">مفيش كوبونات لسه — اعمل أول كوبون 🎟️</p>'}</div>`});
 const cpnM=c=>{c=c||{type:"pct",active:true};
  const chip=(k,l)=>`<button type="button" class="b2${(c.type||"pct")==k?" on":""}" data-cpt="${k}" onclick="ADM.cpnT('${k}')">${l}</button>`;
  mdl(c.code?"تعديل كوبون":"كوبون جديد",`<div><label for="f_cp">كود الكوبون</label><div style="display:flex;gap:8px"><input id="f_cp" style="flex:1;min-width:0" autocomplete="off" placeholder="WELCOME10" value="${E(c.code||"")}"><button type="button" class="b2" style="flex:none" onclick="ADM.cpnGen()">🎲 توليد</button></div></div>
