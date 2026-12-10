@@ -789,7 +789,7 @@ const sf2=(k,v)=>{SF2[k]=v;shlst()};
 const shlst=()=>{const A=C.shops||[],q=SF2.q.trim().toLowerCase(),cnt={all:A.length};A.forEach(x=>{cnt[x.status]=(cnt[x.status]||0)+1});
  $("chp").innerHTML=chipsH([["approved","مفعّل",cnt.approved||0],["blocked","موقوف",cnt.blocked||0],["all","الكل",cnt.all]],SF2.st,"shSt");
  const L=A.filter(x=>(SF2.st=="all"||x.status==SF2.st)&&(!q||[x.name,x.owner,x.phone,x.city].join(" ").toLowerCase().indexOf(q)>-1)).sort((a,b)=>+tsd(b)-+tsd(a));
- $("lst").innerHTML=L.length?L.map(x=>`<div class="c"><div class="r"><b>${E(x.name)}</b>${bdc(SS[x.status]||"",x.status=="approved"?"ok":x.status=="blocked"?"err":"warn")}</div><p>${x.owner?"صاحب المحل: "+E(x.owner)+" · ":""}${E(x.phone||"")} · ${E(x.city||"")}${x.address&&x.address!=x.city?" · "+E(x.address):""}</p><p>سجّل ${ago(+tsd(x))}</p><div class="oa">${x.status=="blocked"?`<button class="b" onclick="ADM.setS('${x._id}','approved')">تفعيل</button>`:""}${x.status!="blocked"?`<button class="b2 d" onclick="ADM.setS('${x._id}','blocked')">إيقاف</button>`:""}<button class="b2" onclick="ADM.custM('${x._id}')">👤 الحساب</button><a class="b2" href="${wa(x.phone,"أهلاً "+(x.owner||x.name)+"، تم تفعيل حسابك في العمدة ✅ تقدر تبدأ تطلب دلوقتي.")}" target="_blank" rel="noopener">واتساب</a></div></div>`).join(""):'<p class="e">مفيش طلبات بالشكل ده ✅</p>'};
+ $("lst").innerHTML=L.length?L.map(x=>`<div class="c"><div class="r"><b>${E(x.name)}</b>${bdc(SS[x.status]||"",x.status=="approved"?"ok":x.status=="blocked"?"err":"warn")}</div><p>${x.owner?"صاحب المحل: "+E(x.owner)+" · ":""}${E(x.phone||"")} · ${E(x.city||"")}${x.address&&x.address!=x.city?" · "+E(x.address):""}</p><p>سجّل ${ago(+tsd(x))}</p><div class="oa">${x.status=="blocked"?`<button class="b" onclick="ADM.setS('${x._id}','approved')">تفعيل</button>`:""}${x.status!="blocked"?`<button class="b2 d" onclick="ADM.setS('${x._id}','blocked')">إيقاف</button>`:""}<button class="b2" onclick="ADM.custM('${x._id}')">👤 الحساب</button><button class="b2 d" onclick="ADM.delShop('${x._id}')">🗑 حذف المحل</button><a class="b2" href="${wa(x.phone,"أهلاً "+(x.owner||x.name)+"، تم تفعيل حسابك في العمدة ✅ تقدر تبدأ تطلب دلوقتي.")}" target="_blank" rel="noopener">واتساب</a></div></div>`).join(""):'<p class="e">مفيش طلبات بالشكل ده ✅</p>'};
 const shSt=k=>{SF2.st=k;shlst()};
 
 /* =====================  جيديا وفوري  ===================== */
@@ -850,7 +850,7 @@ V.settings=()=>vw(["settings"],()=>{const x=C.settings||{};
  ${sec("dx-12","إعلان المتجر وإيقاف الطلبات","",`${fi("an","نص الإعلان (يظهر أعلى المتجر، فاضي = بدون إعلان)",x.announce||"")}<label class="ck" style="margin-top:8px"><input type="checkbox" id="f_pz"${x.paused?" checked":""}> إيقاف استقبال الطلبات مؤقتًا (إجازة / جرد)</label>${fi("pm","رسالة الإيقاف للعملاء",x.pauseMsg||"الطلبات متوقفة مؤقتًا، هنرجع قريب.")}`)}
  </div><button class="b" style="margin:14px 0" onclick="ADM.saveSet()">حفظ الإعدادات</button>
  ${sec("","النسخ الاحتياطي والبيانات","",`<p class="mut">نزّل نسخة كاملة من بياناتك (طلبات، عملاء، منتجات، مرتجعات، مصروفات…) بصيغة JSON.</p><button class="b2" onclick="ADM.backup()">💾 نسخة احتياطية JSON</button> <button class="b2" onclick="ADM.expOrders()">📤 كل الطلبات CSV</button>`)}
- ${ME&&ME.role=="owner"?sec("","منطقة الخطر","",`<p class="mut">العمليات دي نهائية ومفيهاش رجوع. نزّل نسخة احتياطية قبل ما تكمّل.</p><div style="padding:12px;margin-bottom:10px;border:1px solid rgba(255,107,129,.45);border-radius:14px"><b>حذف كل الطلبات</b><p class="mut">بيحذف كل الطلبات والمرتجعات (والمديونيات المرتبطة بيها). المنتجات والمخزون والتكاليف والعملاء بيفضلوا زي ما هم.</p><button class="b2 d" onclick="ADM.wipeOrders()">🗑️ حذف كل الطلبات</button></div><div style="padding:12px;border:1px solid rgba(255,107,129,.45);border-radius:14px"><b>حذف كل البيانات بما فيها المنتجات</b><p class="mut">بيحذف المنتجات والتكاليف والطلبات والمرتجعات والمصروفات وطلبات جيديا وفوري. العملاء والإعدادات والمديرين بيفضلوا.</p><button class="b2 d" onclick="ADM.wipeAll()">⚠️ حذف كل البيانات</button></div>`):""}
+ ${ME&&ME.role=="owner"?sec("","منطقة الخطر","",`<p class="mut">العمليات دي نهائية ومفيهاش رجوع. نزّل نسخة احتياطية قبل ما تكمّل.</p><div style="padding:12px;margin-bottom:10px;border:1px solid rgba(255,107,129,.45);border-radius:14px"><b>حذف كل الطلبات</b><p class="mut">بيحذف كل الطلبات والمرتجعات (والمديونيات المرتبطة بيها). المنتجات والمخزون والتكاليف والعملاء بيفضلوا زي ما هم.</p><button class="b2 d" onclick="ADM.wipeOrders()">🗑️ حذف كل الطلبات</button></div><div style="padding:12px;border:1px solid rgba(255,107,129,.45);border-radius:14px"><b>حذف كل البيانات بما فيها المنتجات</b><p class="mut">بيحذف المنتجات والتكاليف والطلبات والمرتجعات والمصروفات وطلبات جيديا وفوري. العملاء والإعدادات والمديرين بيفضلوا.</p><button class="b2 d" onclick="ADM.wipeAll()">⚠️ حذف كل البيانات</button></div><div style="padding:12px;margin-top:10px;border:2px solid #E5354B;border-radius:14px;background:#FFF1F3"><b style="color:#B0142E">تصفير التطبيق — حذف كل حاجة</b><p class="mut">بيحذف كل المحلات وكل الطلبات والمرتجعات والمصروفات والمنتجات والتكاليف وطلبات جيديا وفوري والرسايل. اللي بيفضل: حسابك كأدمن وإعدادات المتجر.</p><button class="b2 d" onclick="ADM.wipeApp()">🧨 حذف كل حاجة (تصفير)</button></div>`):""}
  ${sec("","قواعد الأمان للأقسام الجديدة",`<button class="b2" onclick="ADM.copyRules()">📋 نسخ</button>`,`<p class="mut">المرتجعات والمصروفات وسجل النشاط والتكلفة بتحتاج قواعد في Firebase (Firestore ← Rules). لو ظهر لك «permission-denied» أضف الأسطر دي:</p><pre class="rl" dir="ltr">${E(RULES)}</pre>`)}`});
 const saveSet=()=>{const ds=gv("ds").split(",").map(t=>{const a=t.split(":");return{min:num(a[0]),pct:num(a[1])}}).filter(t=>t.min>0&&t.pct>0).sort((a,b)=>a.min-b.min);
  const d={minOrder:num(gv("mo"))||1000,freeShip:num(gv("fs"))||5000,ship:num(gv("sh"))>=0?num(gv("sh")):40,wa:gv("wa"),gediaBuy:num(gv("gb"))||4500,gediaDep:num(gv("gd"))||350,fawryPrice:num(gv("fp"))||4900,goal:num(gv("gl"))||0,disc:ds,announce:gv("an"),paused:$("f_pz").checked,pauseMsg:gv("pm")};
@@ -872,6 +872,22 @@ const wipeOrders=()=>{if(!wipeOk("هتحذف كل الطلبات والمرتج�
  wipeRun(["orders","returns"],[],"حذف كل الطلبات",()=>{inv("orders","returns","logs");refresh()}).catch(fail)};
 const wipeAll=()=>{if(!wipeOk("هتحذف كل البيانات نهائيًا بما فيها المنتجات:\nالمنتجات والتكاليف والطلبات والمرتجعات والمصروفات وطلبات جيديا وفوري (وسجل النشاط وحركة المخزون لو القواعد بتسمح).\n\nالعملاء المسجلين والإعدادات والمديرين هيفضلوا.\nالعملية مفيهاش رجوع، فنزّل نسخة احتياطية الأول."))return;
  wipeRun(["orders","returns","expenses","products","costs","gedia","fawry"],["stockLog","logs"],"حذف كل البيانات بما فيها المنتجات",()=>{setTimeout(()=>location.reload(),1200)}).catch(fail)};
+/* حذف محل واحد: بياناته وطلباته ورسايله وطلبات جيديا وفوري والمرتجعات بتاعته */
+const shopWipeCol=(n,uid)=>{const step=d=>{d=d||0;return DB.collection(n).where("uid","==",uid).limit(400).get().then(s=>{if(s.empty)return d;const b=DB.batch();s.forEach(x=>b.delete(x.ref));return b.commit().then(()=>s.size<400?d+s.size:step(d+s.size))})};return step(0)};
+const delShop=uid=>{const sh=(C.shops||[]).find(x=>x._id==uid)||{};const nm=sh.name||uid;
+ if(!wipeOk("هتحذف المحل «"+nm+"» نهائيًا:\n• بيانات المحل وصلاحية دخوله\n• كل طلباته وطلبات جيديا وفوري والرسايل والمرتجعات بتاعته\n\nحساب الدخول نفسه (Firebase Auth) لازم يتمسح من Firebase Console — المتصفح مابيقدرش يمسحه.\nمفيش رجوع."))return;
+ toast("بيتحذف المحل… متقفلش الصفحة");
+ Promise.all(["orders","gedia","fawry","msgs","returns"].map(n=>shopWipeCol(n,uid).catch(()=>0)))
+  .then(rs=>{const b=DB.batch();b.delete(DB.doc("shops/"+uid));b.delete(DB.doc("admins/"+uid));return b.commit().then(()=>rs)})
+  .then(rs=>{const tot=rs.reduce((a,x)=>a+x,0);
+   C.shops=(C.shops||[]).filter(x=>x._id!=uid);
+   ["orders","gedia","fawry","msgs","returns"].forEach(n=>{if(C[n])C[n]=C[n].filter(x=>x.uid!=uid)});
+   alog("settings","حذف محل: "+nm+" ("+N(tot)+" سجل)");flush();refresh();
+   toast("اتحذف المحل ("+N(tot)+" سجل) — فاضل تمسح حساب الدخول من Firebase Console")})
+  .catch(fail)};
+/* تصفير التطبيق: كل المحلات وكل البيانات، ويفضل الأدمن والإعدادات */
+const wipeApp=()=>{if(!wipeOk("تصفير التطبيق — هيتحذف كل حاجة نهائيًا:\n• كل المحلات\n• كل الطلبات والمرتجعات والمصروفات\n• المنتجات والتكاليف\n• طلبات جيديا وفوري والرسايل\n\nاللي هيفضل: حسابك كأدمن وإعدادات المتجر. مفيش رجوع."))return;
+ wipeRun(["orders","returns","expenses","products","costs","gedia","fawry","msgs","shops"],["stockLog","logs"],"تصفير التطبيق",()=>{setTimeout(()=>location.reload(),1200)}).catch(fail)};
 
 /* =====================  المديرين وحسابي  ===================== */
 V.admins=()=>vw(["admins"],()=>{const l=C.admins||[];
@@ -901,7 +917,7 @@ window.ADM={tab:()=>TAB,open:m=>{ME=m;const f=TABS.filter(t=>can(t[0]))[0];TAB=f
  rPer,rRng,repCsv,repPrint,
  sf2,shSt,rqf,gdSt,fwSt,setReq,reqNote,reqCsv,msf,msSt,msgSet,msgNote,msgCsv,
  lgf,lgK,lgmore,logCsv,
- saveSet,copyRules,backup,setP,delA,addA,chPw,chPh};
+ saveSet,copyRules,backup,delShop,wipeApp,setP,delA,addA,chPw,chPh};
 /* ============================================================
    مساعد الأدمن — بيتحقن جوه نفس الـ IIFE بتاع لوحة الإدارة
    بيستخدم: DB, C, ME, TS, need, inv, refresh, toast, fail, tsd, stn, sid, vw, $
