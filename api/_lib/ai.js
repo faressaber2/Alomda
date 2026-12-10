@@ -1,5 +1,5 @@
 /**
- * مزوّد الذكاء الاصطناعي — جيمناي أساسي وجروك بديل.
+ * مزوّد الذكاء الاصطناعي — جروك أساسي وجيمناي بديل (والسلسلة في الاتجاهين).
  * الاتنين بنفس الواجهة: askAI() بترجع { text, provider, model, fallback, errors }.
  * المفاتيح من متغيرات البيئة بس. مفيش أي مفتاح في الكود ولا بيوصل للمتصفح.
  */
@@ -167,20 +167,27 @@ export async function askGroq({ system, messages, temperature = 0.4, maxTokens =
 }
 
 /**
- * جيمناي الأول. لو وقع (خطأ، تايم أوت، 429، مفتاح ناقص) يروح لجروك فوراً.
- * لو الاتنين وقعوا، بيرمي خطأ فيه ملخص السببين (من غير أي مفتاح).
+ * السلسلة في الاتجاهين: الأساسي الأول، ولو وقع (خطأ، تايم أوت، 429، كوتا، مفتاح ناقص)
+ * يروح للبديل فوراً، ولو البديل وقع كمان بيرجع للأساسي مرة أخيرة. العميل ميشوفش أي خطأ
+ * إلا لو الاتنين وقعوا في كل المحاولات — وساعتها الخطأ فيه ملخص الأسباب من غير أي مفتاح.
+ * الصور: جروك مش بيقرا صور، فلو الرسالة فيها صورة جيمناي بيبقى الأول.
  */
 export async function askAI({ system, messages, temperature, maxTokens, timeoutMs }) {
   const errors = [];
-  try {
-    const out = await askGemini({ system, messages, temperature, maxTokens, timeoutMs });
-    return { ...out, fallback: false, errors };
-  } catch (err) {
-    errors.push({ provider: 'gemini', error: String(err?.message || err) });
+  const hasImage = Array.isArray(messages) && messages.some((m) => m && m.image);
+  const primary = hasImage ? 'gemini' : 'groq';
+  const backup = primary === 'gemini' ? 'groq' : 'gemini';
+  const chain = [primary, backup, primary];
+  const runners = { gemini: askGemini, groq: askGroq };
+  for (let i = 0; i < chain.length; i++) {
+    const name = chain[i];
+    if (i > 0 && name === 'groq' && hasImage) continue;
+    try {
+      const out = await runners[name]({ system, messages, temperature, maxTokens, timeoutMs });
+      return { ...out, provider: name, fallback: i > 0, errors };
+    } catch (err) {
+      errors.push({ provider: name, error: String(err?.message || err) });
+    }
   }
-  const out = await askGroq({ system, messages, temperature, maxTokens, timeoutMs }).catch((err) => {
-    errors.push({ provider: 'groq', error: String(err?.message || err) });
-    throw new Error(`ALL_PROVIDERS_FAILED ${JSON.stringify(errors)}`);
-  });
-  return { ...out, fallback: true, errors };
+  throw new Error(`ALL_PROVIDERS_FAILED ${JSON.stringify(errors)}`);
 }
