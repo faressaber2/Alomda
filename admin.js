@@ -1091,13 +1091,14 @@ const asstPaint = () => {
     if (m.typing) return '<div class="c" style="margin:8px 0"><span class="mut">بيكتب…</span></div>';
     const who = m.role === "user" ? "إنت" : "المساعد";
     const align = m.role === "user" ? "margin-inline-start:auto;background:var(--ac);color:var(--acink,#fff)" : "";
-    let h = '<div class="c" style="margin:8px 0;max-width:92%;' + align + '"><div class="r"><b>' + who + '</b></div>';
+    let h = '<div class="c" style="margin:8px 0;max-width:88%;width:fit-content;word-break:break-word;overflow-wrap:anywhere;' + align + '"><div class="r"><b>' + who + '</b></div>';
     if (m.img) h += '<img src="' + asstEsc(m.img) + '" alt="" style="display:block;max-width:180px;border-radius:10px;margin:6px 0">';
     h += '<div style="white-space:pre-wrap">' + asstEsc(m.text) + "</div>";
     (m.rejected || []).forEach(r => { h += '<p class="dx-dn" style="margin:6px 0 0">⚠️ ' + asstEsc(r) + "</p>"; });
     (m.actions || []).forEach((a, ai) => { h += asstActCard(a, mi, ai); });
     return h + "</div>";
   }).join("") || '<p class="mut">اسألني أي حاجة عن المتجر: طلبات، مبيعات، منتجات. أو قولي «ضيف منتج…».</p>';
+  box.scrollTop = box.scrollHeight;
   box.scrollTop = box.scrollHeight;
 };
 
@@ -1186,19 +1187,19 @@ const asstQuick = k => {
 V.assistant = () => {
   vw(["products", "orders", "msgs"], () => {
     $("v").innerHTML = '<div class="dx-top"><h1>الذكاء الاصطناعي</h1><p class="mut">مساعد لوحة الإدارة: يسأل في بيانات المتجر، يجهّز التعديلات، ويقرا صور المنتجات — ومفيش حاجة بتتحفظ غير لما توافق.</p></div>' +
-      '<div class="c" style="padding:0;overflow:hidden">' +
-        '<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--ac);color:var(--acink,#fff)">' +
+      '<div class="c" style="padding:0;overflow:hidden;display:flex;flex-direction:column;height:calc(100dvh - 200px);min-height:420px;border-radius:16px">' +
+        '<div style="flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--ac);color:var(--acink,#fff)">' +
           '<span style="width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);font-size:17px">🤖</span>' +
           '<div style="flex:1;min-width:0"><b style="display:block;font-size:15px">مساعد العمدة</b>' +
           '<small style="opacity:.85;font-size:12px">شغال على بيانات المتجر الحالية</small></div>' +
         '</div>' +
-        '<div id="asst-msgs" style="padding:12px;max-height:50vh;overflow:auto;background:var(--bg)"></div>' +
-        '<div class="dx-chips" style="padding:10px 12px 2px;margin:0">' + QS.map(q => '<button class="b2" onclick="ADM.asstQuick(\'' + q[0] + '\')">' + q[1] + "</button>").join("") + "</div>" +
-        '<div id="asst-imgbar" style="display:none;align-items:center;gap:10px;padding:8px 12px"></div>' +
-        '<div style="display:flex;gap:8px;align-items:center;padding:10px 12px">' +
+        '<div id="asst-msgs" style="flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px;background:var(--bg);scroll-behavior:smooth"></div>' +
+        '<div class="dx-chips" style="flex:0 0 auto;padding:10px 12px 2px;margin:0">' + QS.map(q => '<button class="b2" onclick="ADM.asstQuick(\'' + q[0] + '\')">' + q[1] + "</button>").join("") + "</div>" +
+        '<div id="asst-imgbar" style="flex:0 0 auto;display:none;align-items:center;gap:10px;padding:8px 12px"></div>' +
+        '<div style="flex:0 0 auto;display:flex;gap:8px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card)">' +
           '<input type="file" id="asst-file" accept="image/*" style="display:none">' +
           '<button class="b2" type="button" title="ارفع صورة منتج" onclick="ADM.asstPickImg()" style="flex:0 0 auto;font-size:17px;line-height:1">📷</button>' +
-          '<input id="asst-in" placeholder="اسأل: في طلبات النهاردة؟ / ضيف منتج وصلة بـ 120 / أو ارفع صورة" style="flex:1" autocomplete="off">' +
+          '<input id="asst-in" placeholder="اسأل عن أي حاجة…" style="flex:1 1 auto;min-width:0;font-size:16px;padding:11px 12px;border-radius:12px" autocomplete="off">' +
           '<button class="b" id="asst-go" style="flex:0 0 auto">ابعت</button>' +
         '</div>' +
       '</div>' +
