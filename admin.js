@@ -1139,7 +1139,7 @@ const asstPaint = () => {
     (m.rejected || []).forEach(r => { h += '<p class="dx-dn" style="margin:6px 0 0">⚠️ ' + asstEsc(r) + "</p>"; });
     (m.actions || []).forEach((a, ai) => { h += asstActCard(a, mi, ai); });
     return h + "</div>";
-  }).join("") || '<p class="mut">اسألني أي حاجة عن المتجر: طلبات، مبيعات، منتجات. أو قولي «ضيف منتج…».</p>';
+  }).join("") || asstWelcome();
   box.scrollTop = box.scrollHeight;
   box.scrollTop = box.scrollHeight;
 };
@@ -1222,33 +1222,66 @@ const asstSend = () => {
 };
 
 const asstQuick = k => {
-  const m = { today: "في طلبات النهاردة؟", money: "مبيعات النهاردة كام؟", top: "إيه أكتر منتج مبيع؟", low: "إيه المنتجات اللي مخزونها قليل؟", msgs: "في رسائل جديدة؟", addp: "عايز أضيف منتج جديد", newp: "وريني المنتجات اللي وقفت" };
+  const m = { today: "في طلبات النهاردة؟", money: "مبيعات النهاردة كام؟", top: "إيه أكتر منتج مبيع؟", low: "إيه المنتجات اللي مخزونها قليل؟", msgs: "في رسائل جديدة؟", addp: "عايز أضيف منتج جديد", disc: "أعمل خصم على منتجات", setg: "أعدّل إعدادات الشحن", img: "عايز أضيف صورة لمنتج", nums: "ملخص مبيعات ومخزون وعملاء", newp: "وريني المنتجات اللي وقفت" };
   const inp = $("asst-in"); if (inp && m[k]) { inp.value = m[k]; asstSend(); }
 };
 
+const asstWelcome = () =>
+  '<div style="text-align:center;padding:16px 4px 6px">' +
+    '<span style="display:inline-grid;place-items:center;width:74px;height:74px;border-radius:50%;background:#111;color:#fff;font-size:32px;box-shadow:0 6px 18px rgba(0,0,0,.12)">✨</span>' +
+    '<h2 style="margin:12px 0 6px;font-size:21px;color:#111">أهلاً بيك 👋</h2>' +
+    '<p style="margin:0 auto;max-width:330px;color:#5b6b7a;font-size:13px;line-height:1.8">أنا مساعدك الذكي، بغيّر المتجر بالكلام، وبطلب تأكيدك قبل التنفيذ.</p>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 12px;text-align:right">' +
+      asstCard("addp", "➕", "منتجات وأقسام", "أضيف وأعدّل وأحذف") +
+      asstCard("disc", "🎁", "خصومات", "على قسم أو منتجات") +
+      asstCard("today", "📦", "الطلبات", "أغيّر الحالة وأتابع") +
+      asstCard("setg", "⚙️", "الإعدادات", "الإعلان والغلاف والشحن") +
+      asstCard("img", "🖼️", "الصور", "الحق رابط الصورة") +
+      asstCard("nums", "📊", "أرقام المتجر", "مبيعات ومخزون وعملاء") +
+    '</div>' +
+    '<p style="margin:0;color:#8a97a3;font-size:12px;line-height:1.7">الحذف والخصم الجماعي بيطلبوا تأكيد منك قبل التنفيذ.</p>' +
+  '</div>';
+const asstCard = (k, ic, t, d) =>
+  '<button type="button" onclick="ADM.asstQuick(\'' + k + '\')" style="display:flex;align-items:flex-start;gap:8px;text-align:right;background:#fff;border:1px solid #e6e9ec;border-radius:14px;padding:11px 12px;cursor:pointer;font-family:inherit;min-height:64px">' +
+    '<span style="font-size:17px;line-height:1.2;flex:0 0 auto">' + ic + '</span>' +
+    '<span style="min-width:0"><b style="display:block;font-size:13.5px;color:#111;line-height:1.4">' + t + '</b>' +
+    '<small style="display:block;font-size:11.5px;color:#7a8794;line-height:1.5">' + d + '</small></span>' +
+  '</button>';
+let AS_LOCK = false;
+const asstClear = () => { if (!confirm("أمسح المحادثة كلها؟")) return; AS.msgs = []; try { AS.pending = null } catch (e) {} asstPaint(); asstToast("اتمسحت"); };
+const asstLock = () => { AS_LOCK = !AS_LOCK; const i = $("asst-in"), g = $("asst-go"), b = $("asst-lock"); if (i) i.disabled = AS_LOCK; if (g) g.disabled = AS_LOCK; if (b) b.textContent = AS_LOCK ? "🔓" : "🔒"; asstToast(AS_LOCK ? "اتقفلت خانة الكتابة" : "اتفتحت"); };
 V.assistant = () => {
   vw(["products", "orders", "msgs"], () => {
-    $("v").innerHTML = '<div class="dx-top"><h1>الذكاء الاصطناعي</h1><p class="mut">مساعد لوحة الإدارة: يسأل في بيانات المتجر، يجهّز التعديلات، ويقرا صور المنتجات — ومفيش حاجة بتتحفظ غير لما توافق.</p></div>' +
-      '<div class="c" style="padding:0;overflow:hidden;display:flex;flex-direction:column;height:calc(100dvh - 200px);min-height:420px;border-radius:16px">' +
-        '<div style="flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--ac);color:var(--acink,#fff)">' +
-          '<span style="width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);font-size:17px">🤖</span>' +
-          '<div style="flex:1;min-width:0"><b style="display:block;font-size:15px">مساعد العمدة</b>' +
-          '<small style="opacity:.85;font-size:12px">شغال على بيانات المتجر الحالية</small></div>' +
+    $("v").innerHTML =
+      '<div style="max-width:600px;margin:0 auto">' +
+      '<div style="background:#f0f2f5;border:1px solid #e6e8eb;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;height:calc(100dvh - 190px);min-height:460px">' +
+        '<div style="flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;border-bottom:1px solid #eceff1">' +
+          '<button type="button" onclick="ADM.asstClear()" title="حذف المحادثة" style="flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:0;background:#f4f5f7;color:#33414d;font-size:16px;cursor:pointer">🗑️</button>' +
+          '<button type="button" id="asst-lock" onclick="ADM.asstLock()" title="قفل خانة الكتابة" style="flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:0;background:#f4f5f7;color:#33414d;font-size:16px;cursor:pointer">🔒</button>' +
+          '<div style="flex:1 1 auto;min-width:0;text-align:right">' +
+            '<b style="display:block;font-size:15px;color:#111;line-height:1.4">المساعد الذكي</b>' +
+            '<small style="display:flex;align-items:center;gap:5px;font-size:12px;color:#5b6b7a;justify-content:flex-start"><i style="width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block"></i>جاهز للوامر</small>' +
+          '</div>' +
+          '<span style="flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-size:19px">✨</span>' +
         '</div>' +
-        '<div id="asst-msgs" style="flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px;background:var(--bg);scroll-behavior:smooth"></div>' +
-        '<div class="dx-chips" style="flex:0 0 auto;padding:10px 12px 2px;margin:0">' + QS.map(q => '<button class="b2" onclick="ADM.asstQuick(\'' + q[0] + '\')">' + q[1] + "</button>").join("") + "</div>" +
-        '<div id="asst-imgbar" style="flex:0 0 auto;display:none;align-items:center;gap:10px;padding:8px 12px"></div>' +
-        '<div style="flex:0 0 auto;display:flex;gap:8px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card)">' +
-          '<input type="file" id="asst-file" accept="image/*" style="display:none">' +
-          '<button class="b2" type="button" title="ارفع صورة منتج" onclick="ADM.asstPickImg()" style="flex:0 0 auto;font-size:17px;line-height:1">📷</button>' +
-          '<input id="asst-in" placeholder="اسأل عن أي حاجة…" style="flex:1 1 auto;min-width:0;font-size:16px;padding:11px 12px;border-radius:12px" autocomplete="off">' +
-          '<button class="b" id="asst-go" style="flex:0 0 auto">ابعت</button>' +
+        '<div id="asst-msgs" style="flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 12px;background:#f0f2f5;scroll-behavior:smooth"></div>' +
+        '<div style="flex:0 0 auto;background:#fff;border-top:1px solid #eceff1">' +
+          '<div class="dx-chips" style="padding:8px 10px 0;margin:0">' + QS.map(q => '<button class="b2" onclick="ADM.asstQuick(\'' + q[0] + '\')">' + q[1] + "</button>").join("") + '</div>' +
+          '<div id="asst-imgbar" style="display:none;align-items:center;gap:10px;padding:8px 12px"></div>' +
+          '<div style="display:flex;gap:8px;align-items:center;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px))">' +
+            '<input type="file" id="asst-file" accept="image/*" style="display:none">' +
+            '<button type="button" onclick="ADM.asstPickImg()" title="ارفع صورة منتج" style="flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:0;background:#f0f2f5;font-size:17px;cursor:pointer">📷</button>' +
+            '<input id="asst-in" placeholder="اكتب أمرك… مثال: ضيف منتج جديد" style="flex:1 1 auto;min-width:0;font-size:15px;padding:12px 15px;border-radius:22px;border:1px solid #e3e7ea;background:#f0f2f5;color:#111;outline:none;font-family:inherit" autocomplete="off">' +
+            '<button type="button" id="asst-go" title="إرسال" style="flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:0;background:#111;color:#fff;font-size:17px;cursor:pointer">➤</button>' +
+          '</div>' +
         '</div>' +
       '</div>' +
-      '<p class="mut" style="margin:8px 0 0;font-size:12px">للحذف الجماعي اكتب بالظبط: «احذف كل المنتجات».</p>';
+      '<a href="https://wa.me/201040986955" target="_blank" rel="noopener" aria-label="واتساب" style="position:fixed;inset-inline-start:16px;bottom:92px;width:52px;height:52px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 8px 22px rgba(0,0,0,.22);z-index:2147480000;text-decoration:none;font-size:24px">💬</a>' +
+      '</div>';
     $("asst-go").onclick = asstSend;
     $("asst-in").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); asstSend(); } };
     $("asst-file").onchange = asstOnFile;
+    if (AS_LOCK) { $("asst-in").disabled = true; $("asst-go").disabled = true; $("asst-lock").textContent = "🔓"; }
     asstImgBar();
     asstPaint();
   });
@@ -1401,7 +1434,7 @@ window.ADM.seedDel = () => {
 
 Object.assign(window.ADM, { seedAsk: window.ADM.seedAsk, seedGo: window.ADM.seedGo, seedDel: window.ADM.seedDel, seedCancel: window.ADM.seedCancel, seedOne: window.ADM.seedOne });
 
-Object.assign(window.ADM, { asstSend: asstSend, asstQuick: asstQuick, asstApply: asstApply, asstSkip: asstSkip, asstCtx: asstCtx, asstPickImg: asstPickImg, asstImgClear: asstImgClear, asstOnFile: asstOnFile });
+Object.assign(window.ADM, { asstClear: asstClear, asstLock: asstLock, asstSend: asstSend, asstQuick: asstQuick, asstApply: asstApply, asstSkip: asstSkip, asstCtx: asstCtx, asstPickImg: asstPickImg, asstImgClear: asstImgClear, asstOnFile: asstOnFile });
 })();
 
 })();
