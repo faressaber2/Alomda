@@ -785,6 +785,13 @@ html:root[data-t="custom"]:not([data-m="dark"]) #adm{--bg:#F3F5FA;--surf:#fff;--
 #adm .ck input[type=checkbox]::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:inset-inline-start .15s}
 #adm .ck input[type=checkbox]:checked{background:#111}
 #adm .ck input[type=checkbox]:checked::after{inset-inline-start:23px}
+#adm .ax-head{display:flex;align-items:center;gap:8px;padding:12px;background:#fff;border-bottom:1px solid #EFEFEF;margin:0 -12px 0;position:sticky;top:0;z-index:6}
+#adm .ax-head>b{flex:1;text-align:center;font-size:17px;font-weight:800;color:#111}
+#adm .ax-ic{width:38px;height:38px;padding:0!important;border-radius:50%!important;background:#F4F4F4!important;border:0!important;display:grid!important;place-items:center;font-size:16px;color:#111;margin:0!important}
+#adm .ax-tools{display:flex;gap:8px;align-items:center;padding:10px 2px 4px}
+#adm .ax-tools .gsw{flex:1;min-width:0;position:relative}
+#adm .ax-tools input[type=search]{width:100%;height:42px;border:0;border-radius:99px;background:#F4F4F4;margin:0;padding:0 16px;font-size:13.5px}
+
 </style>
 <style id="fx">
 /* ===== حركة وتأثيرات ===== */
@@ -1722,7 +1729,7 @@ DB.doc("shops/"+id).set(rec).then(function(){try{localStorage.removeItem("omda-s
 function leaveNew(){var u=AU.currentUser,fresh=NEW&&NEW.fresh;NEW=null;FRESH=null;if(!u){render(1);return}if(fresh)u.delete().catch(function(){return AU.signOut()});else AU.signOut()}
 function gate(){if(!AU){openCk();return}if(!ME){AUTHV=true;GUEST=false;render(1);scrollTo(0,0);return}if(AD){toast("حساب المدير مش بيبعت طلبات");return}if(PAUSED){toast(PAUSEMSG||"الطلبات متوقفة مؤقتًا");return}if(ME.s.status=="blocked"){toast("الحساب موقوف، كلّمنا");return}if(ME.s.name)S.shop={n:ME.s.name,p:ME.s.phone,c:ME.s.city};openCk()}
 var ADMP=null;
-function loadAdmin(){if(window.ADM)return Promise.resolve();if(ADMP)return ADMP;ADMP=new Promise(function(ok,no){var e=document.createElement("script");e.src="admin.js?v=16";e.onload=function(){if(window.ADM)ok();else{ADMP=null;no(new Error("adm"))}};e.onerror=function(){ADMP=null;no(new Error("adm"))};document.head.appendChild(e)});return ADMP}
+function loadAdmin(){if(window.ADM)return Promise.resolve();if(ADMP)return ADMP;ADMP=new Promise(function(ok,no){var e=document.createElement("script");e.src="admin.js?v=17";e.onload=function(){if(window.ADM)ok();else{ADMP=null;no(new Error("adm"))}};e.onerror=function(){ADMP=null;no(new Error("adm"))};document.head.appendChild(e)});return ADMP}
 function openAdmin(){if(!AD){toast("غير مصرح: الحساب ده مش حساب إدارة");return}toast("بيحمّل لوحة الإدارة…");loadAdmin().then(function(){ADM.open(AD)}).catch(function(){toast("مقدرناش نحمّل لوحة الإدارة، جرّب تاني")})}
 function GC(){return '<button class="gc go" data-tab="gedia"><div><small>وكيل معتمد بمحافظة مطروح</small><h2>مكن جيديا للدفع الإلكتروني</h2><p>تمليك بـ '+fmt(GB)+' أو تأمين بـ '+fmt(GD)+'</p></div><span class="gt2">قدّم دلوقتي</span></button>'}
 function mHero(k,t,d){return '<header class="mp-hd"><img class="mp-logo" src="'+(k=="fw"?LGF:LGG)+'" alt="'+(k=="fw"?"فوري":"جيديا")+'" width="76" height="76"><div><h1>'+t+'</h1><span class="mp-ag">وكيل معتمد بمحافظة مطروح</span></div></header><p class="mp-d">'+d+'</p>'}
