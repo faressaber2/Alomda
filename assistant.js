@@ -176,6 +176,11 @@
       if (admEl && window.MutationObserver) {
         new MutationObserver(syncAdmin).observe(admEl, { attributes: true, attributeFilter: ['hidden'] });
       }
+      /* الزرار العايم بيتخبى وهو شغال على الشيت اللي فوق، عشان مايغطيش الإجمالي ولا زرار الإرسال */
+      var shEl = document.getElementById('sheet');
+      if (shEl && window.MutationObserver) {
+        new MutationObserver(syncFab).observe(shEl, { attributes: true, attributeFilter: ['class'] });
+      }
       syncAdmin();
     } catch (e) {}
 
@@ -400,8 +405,12 @@
       var adm = document.getElementById('adm');
       return !!(adm && !adm.hidden);
     }
+    function sheetOpen() {
+      var s = document.getElementById('sheet');
+      return !!(s && s.classList.contains('show'));
+    }
     function syncFab() {
-      var on = loggedIn() && !adminOpen() && !panel.classList.contains('open');
+      var on = loggedIn() && !adminOpen() && !sheetOpen() && !panel.classList.contains('open');
       fab.style.display = on ? '' : 'none';
     }
     setInterval(syncFab, 1000);
