@@ -1132,7 +1132,6 @@ const asstQuick = k => {
 V.assistant = () => {
   vw(["products", "orders", "msgs"], () => {
     $("v").innerHTML = '<div class="dx-top"><h1>الذكاء الاصطناعي</h1><p class="mut">مساعد لوحة الإدارة: يسأل في بيانات المتجر، يجهّز التعديلات، ويقرا صور المنتجات — ومفيش حاجة بتتحفظ غير لما توافق.</p></div>' +
-      '<div class="c" style="padding:12px 14px;margin-bottom:10px"><b style="display:block;font-size:15px;margin-bottom:4px">مولّد 200 منتج</b><div class="mut" style="font-size:12px;margin-bottom:8px">بيولّد 200 منتج موزّعين على كل أقسام المتجر بصور حقيقية، معلّمين بـ seed200 عشان تمسحهم بضغطة.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b" type="button" onclick="ADM.seedAsk()">توليد 200 منتج</button><button class="b2" type="button" onclick="ADM.seedDel()">حذف دفعة الـ200</button></div><div id="seed-box"></div></div>' +
       '<div class="c" style="padding:0;overflow:hidden">' +
         '<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--ac);color:var(--acink,#fff)">' +
           '<span style="width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);font-size:17px">🤖</span>' +

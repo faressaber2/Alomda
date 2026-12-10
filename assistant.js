@@ -301,6 +301,7 @@
     // الدايرة بتظهر بعد الدخول بس (مش على شاشة التسجيل ولا شاشة التحميل)
     function loggedIn() {
       try {
+        if (window.ME && window.ME.uid) return true;
         var sh = window.S && window.S.shop;
         return !!(sh && (sh.p || sh.n));
       } catch (e) { return false; }

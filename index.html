@@ -696,6 +696,9 @@ html:root[data-t="custom"]:not([data-m="dark"]) #adm{--bg:#F3F5FA;--surf:#fff;--
 .thm button.on{border-color:var(--ac,#1B2A5C);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac,#1B2A5C) 22%,transparent)}
 .thm i{flex:none;width:38px;height:38px;border-radius:12px;border:1px solid rgba(0,0,0,.12)}
 :root[data-m="dark"] [data-themes]{display:none}
+/* لوحة الإدارة: كروت ولوحات وبوبابات بخلفية صلبة، من غير بلور ولا شفافية */
+#adm{--glass:var(--surf);--glassb:var(--ln);background:var(--bg)}
+#adm *,#adm *::before,#adm *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
 <style id="fx">
 /* ===== حركة وتأثيرات ===== */
@@ -1591,34 +1594,6 @@ dark(im.getAttribute("src"),function(v){if(v)im.setAttribute("data-k","1")})
 new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
 scan();
 try{if(window.CIMG)Object.keys(CIMG).forEach(function(k){dark(CIMG[k],function(){})})}catch(e){}
-})();
-
-/* ---- تسخين صور الأقسام: تتحمّل في الخلفية بعد أول رسم وتتحفظ على الجهاز ---- */
-(function(){
-try{
-if(!("caches" in window))return;
-function tx(u){try{if(/res\.cloudinary\.com\/[^\/]+\/image\/upload\/(?![a-z]{1,3}_[^\/]*\/)/.test(u))return u.replace("/image/upload/","/image/upload/f_auto,q_auto,c_fill,ar_1:1,w_400/")}catch(e){}return ""}
-function list(){
-var m={},add=function(u){if(!u||!/^https?:\/\//.test(u))return;m[u]=1;var t=tx(u);if(t)m[t]=1};
-try{Object.keys(CLU).forEach(function(k){add(CLU[k])})}catch(e){}
-try{Object.keys(CIMG).forEach(function(k){add(CIMG[k])})}catch(e){}
-try{(CATS||[]).forEach(function(c){if(c&&c[3])add(c[3])})}catch(e){}
-return Object.keys(m)
-}
-function warm(){
-var urls=list();if(!urls.length)return;var i=0;
-function next(){
-if(i>=urls.length)return;
-var batch=urls.slice(i,i+3);i+=3;
-Promise.all(batch.map(function(u){
-return caches.match(u).then(function(hit){if(hit)return;return fetch(u,{cache:"force-cache"}).catch(function(){})})
-})).then(function(){setTimeout(next,120)},function(){setTimeout(next,120)});
-}
-next();
-}
-var go=function(){if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,1500)};
-if(document.readyState==="complete")go();else addEventListener("load",go);
-}catch(e){}
 })();
 
 /* ---- Service Worker + تحديث تلقائي ---- */
