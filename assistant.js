@@ -39,6 +39,8 @@
     '  opacity:0;animation:omda-pulse 2.8s ease-out infinite;pointer-events:none}',
     '@keyframes omda-pulse{0%{opacity:.5;transform:scale(1)}70%{opacity:0;transform:scale(1.55)}100%{opacity:0;transform:scale(1.55)}}',
     /* ===== النافذة ===== */
+    '.scrim{position:fixed;inset:0;z-index:2147482999;background:rgba(10,16,32,.45);opacity:0;pointer-events:none;transition:opacity .25s ease}',
+    '.scrim.on{opacity:1;pointer-events:auto}',
     '.panel{position:fixed;right:0;bottom:0;z-index:2147483001;width:min(430px,100vw);height:min(660px,100dvh);',
     '  display:flex;flex-direction:column;background:var(--omda-surf,#fff);border-radius:22px 22px 0 0;overflow:hidden;',
     '  font-size:15px;line-height:1.65;color:var(--omda-ink2,#14181f);box-shadow:0 -18px 60px rgba(15,23,42,.28);',
@@ -89,7 +91,7 @@
     '.send[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}',
     '.cta{display:inline-block;margin-top:8px;padding:9px 14px;border-radius:10px;background:#25d366;color:#fff;',
     '  text-decoration:none;font-weight:600}',
-    '@media(max-width:480px){.panel{width:100vw;height:calc(100dvh - 8px);border-radius:22px 22px 0 0}',
+    '@media(max-width:480px){.panel{width:100vw;height:min(88dvh,660px);border-radius:22px 22px 0 0}',
     '  .fab{right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}}'
   ].join('');
 
@@ -178,7 +180,9 @@
       '<form class="composer"><input type="text" placeholder="اكتب سؤالك…" aria-label="رسالتك" autocomplete="off">' +
       '<button class="send" type="submit" aria-label="ابعت">' + SENDICON + '</button></form>';
 
+    var scrim = el('div', 'scrim');
     root.appendChild(fab);
+    root.appendChild(scrim);
     root.appendChild(panel);
 
     var body = panel.querySelector('.body');
@@ -289,23 +293,53 @@
       chips.appendChild(b);
     });
 
+    // الدايرة بتظهر بعد الدخول بس (مش على شاشة التسجيل ولا شاشة التحميل)
+    function loggedIn() {
+      try {
+        var sh = window.S && window.S.shop;
+        return !!(sh && (sh.p || sh.n));
+      } catch (e) { return false; }
+    }
+    function adminOpen() {
+      var adm = document.getElementById('adm');
+      return !!(adm && !adm.hidden);
+    }
+    function syncFab() {
+      var on = loggedIn() && !adminOpen() && !panel.classList.contains('open');
+      fab.style.display = on ? '' : 'none';
+    }
+    setInterval(syncFab, 1000);
+
     function open() {
       applyTheme();
       panel.classList.add('open');
+      scrim.classList.add('on');
       fab.style.display = 'none';
+      // زرار الرجوع في الموبايل يقفل الشات بدل ما يخرج من الصفحة
+      try { if (!(history.state && history.state.omdaChat)) history.pushState({ omdaChat: true }, ''); } catch (e) {}
       if (!started) {
         started = true;
         addMsg('bot', 'أهلاً بيك في العمدة.\nاسألني عن أي وصلة أو شاحن أو أي حاجة في المتجر، وأنا أقولك المتاح والأسعار.');
       }
       try { input.focus(); } catch (e) {}
     }
-    function close() {
+    function close(fromPop) {
+      if (!panel.classList.contains('open')) return;
       panel.classList.remove('open');
-      fab.style.display = '';
+      scrim.classList.remove('on');
+      syncFab();
+      if (!fromPop) {
+        try { if (history.state && history.state.omdaChat) history.back(); } catch (e) {}
+      }
     }
+    window.addEventListener('popstate', function () {
+      if (panel.classList.contains('open')) close(true);
+    });
+    scrim.addEventListener('click', function () { close(false); });
 
     fab.addEventListener('click', open);
-    panel.querySelector('.x').addEventListener('click', close);
+    panel.querySelector('.x').addEventListener('click', function () { close(false); });
+    syncFab();
     panel.querySelector('form').addEventListener('submit', function (e) {
       e.preventDefault();
       send(input.value);
