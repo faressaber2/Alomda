@@ -92,7 +92,7 @@ body.mpage #app#app .mp-cn:disabled{opacity:.6}
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="application-name" content="العمدة">
 <title>العمدة | اكسسوارات موبايل بالجملة</title>
-<meta name="description" content="متجر العمدة — اكسسوارات موبايل بالجملة: شواحن وكابلات وسماعات وباور بانك وإسكرينات، أسعار جملة وتوصيل لكل محافظات مصر.">
+<meta name="description" content="متجر العمدة — اكسسوارات موبايل بالجملة: شواحن وكابلات وسماعات وباور بانك وإسكرينات، أسعار جملة وتوصيل داخل مطروح.">
 <link rel="preconnect" href="https://www.gstatic.com"><link rel="preconnect" href="https://res.cloudinary.com"><link rel="preconnect" href="https://images.unsplash.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Alexandria:wght@800&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap"></noscript>
 <script>try{var m0=localStorage.getItem("omda-m");if(m0!="dark"&&m0!="light")m0=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.setAttribute("data-m",m0)}catch(e){document.documentElement.setAttribute("data-m","light")}
 try{var t0=localStorage.getItem("omda-t");if(!/^[a-z]{2,12}$/.test(t0||""))t0="orig";document.documentElement.setAttribute("data-t",t0)}catch(e){document.documentElement.setAttribute("data-t","orig")}
@@ -838,6 +838,10 @@ html:root[data-t="custom"]:not([data-m="dark"]) #adm{--bg:#F3F5FA;--surf:#fff;--
 #adm .mc{padding:12px}
 
 
+#adm .dx-sb{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#adm .dx-sb::-webkit-scrollbar{display:none}
+#adm .dx-sb button{flex:0 0 auto;border:0;background:#fff;color:#111;font-family:inherit;font-size:13px;font-weight:700;padding:9px 15px;border-radius:999px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+#adm .dx-sb button.on{background:#111;color:#fff}
 </style>
 <style id="fx">
 /* ===== حركة وتأثيرات ===== */
@@ -1614,9 +1618,9 @@ document.addEventListener("click",function(e){var t=e.target.closest&&e.target.c
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-themes]");if(a){e.preventDefault();openThemes();return}var b=e.target.closest&&e.target.closest("[data-theme]");if(b){var tn=b.getAttribute("data-theme");setT(tn,true);if(tn=="custom"){cuView();var sm0=document.querySelector(".li[data-themes] small");if(sm0)sm0.textContent=themeOf(curT())[1];return}var ks=document.querySelectorAll(".thm button");for(var i=0;i<ks.length;i++)ks[i].classList.toggle("on",ks[i]===b);var sm=document.querySelector(".li[data-themes] small");if(sm)sm.textContent=themeOf(curT())[1]}});
 function meta(){var o=COL.filter(function(x){return x[0]==cc})[0]||COL[0],m=document.querySelector('meta[name="theme-color"]');
  try{var mdsc=document.querySelector('meta[name="description"]'),code=S&&S.cat,cx=code&&CSEO[code],cn=(CATS.filter(function(x){return x[0]==code})[0]||[])[1];
-  var ti="العمدة | اكسسوارات موبايل بالجملة",de="متجر العمدة — اكسسوارات موبايل بالجملة: شواحن وكابلات وسماعات وباور بانك وإسكرينات، أسعار جملة وتوصيل لكل محافظات مصر.";
+  var ti="العمدة | اكسسوارات موبايل بالجملة",de="متجر العمدة — اكسسوارات موبايل بالجملة: شواحن وكابلات وسماعات وباور بانك وإسكرينات، أسعار جملة وتوصيل داخل مطروح.";
   var q=(S&&S.q?String(S.q).trim():"");
-  if(S&&S.tab=="cats"&&code&&code!="all"){if(cx){ti=cx.t;de=cx.d}else if(cn){ti=cn+" | متجر العمدة";de="قسم "+cn+" في متجر العمدة — إكسسوارات موبايل بالجملة، أسعار جملة وتوصيل لكل محافظات مصر."}}
+  if(S&&S.tab=="cats"&&code&&code!="all"){if(cx){ti=cx.t;de=cx.d}else if(cn){ti=cn+" | متجر العمدة";de="قسم "+cn+" في متجر العمدة — إكسسوارات موبايل بالجملة، أسعار جملة وتوصيل داخل مطروح."}}
   else if(q){ti="بحث: "+q+" | العمدة";de="نتايج البحث عن «"+q+"» في متجر العمدة — اكسسوارات موبايل بالجملة."}
   document.title=ti;if(mdsc)mdsc.setAttribute("content",de)}catch(e){}
 var pg=document.body&&document.body.dataset.pg;if(m)m.setAttribute("content",pg?(pg=="fw"?"#FFD200":"#FA4D09"):md=="dark"?mix(o[2],.62,0):themeOf(curT())[2])}
@@ -1786,7 +1790,7 @@ DB.doc("shops/"+id).set(rec).then(function(){try{localStorage.removeItem("omda-s
 function leaveNew(){var u=AU.currentUser,fresh=NEW&&NEW.fresh;NEW=null;FRESH=null;if(!u){render(1);return}if(fresh)u.delete().catch(function(){return AU.signOut()});else AU.signOut()}
 function gate(){if(!AU){openCk();return}if(!ME){AUTHV=true;GUEST=false;render(1);scrollTo(0,0);return}if(AD){toast("حساب المدير مش بيبعت طلبات");return}if(PAUSED){toast(PAUSEMSG||"الطلبات متوقفة مؤقتًا");return}if(ME.s.status=="blocked"){toast("الحساب موقوف، كلّمنا");return}if(ME.s.name)S.shop={n:ME.s.name,p:ME.s.phone,c:ME.s.city};openCk()}
 var ADMP=null;
-function loadAdmin(){if(window.ADM)return Promise.resolve();if(ADMP)return ADMP;ADMP=new Promise(function(ok,no){var e=document.createElement("script");e.src="admin.js?v=27";e.onload=function(){if(window.ADM)ok();else{ADMP=null;no(new Error("adm"))}};e.onerror=function(){ADMP=null;no(new Error("adm"))};document.head.appendChild(e)});return ADMP}
+function loadAdmin(){if(window.ADM)return Promise.resolve();if(ADMP)return ADMP;ADMP=new Promise(function(ok,no){var e=document.createElement("script");e.src="admin.js?v=29";e.onload=function(){if(window.ADM)ok();else{ADMP=null;no(new Error("adm"))}};e.onerror=function(){ADMP=null;no(new Error("adm"))};document.head.appendChild(e)});return ADMP}
 function openAdmin(){if(!AD){toast("غير مصرح: الحساب ده مش حساب إدارة");return}toast("بيحمّل لوحة الإدارة…");loadAdmin().then(function(){ADM.open(AD)}).catch(function(){toast("مقدرناش نحمّل لوحة الإدارة، جرّب تاني")})}
 function GC(){return '<button class="gc go" data-tab="gedia"><div><small>وكيل معتمد بمحافظة مطروح</small><h2>مكن جيديا للدفع الإلكتروني</h2><p>تمليك بـ '+fmt(GB)+' أو تأمين بـ '+fmt(GD)+'</p></div><span class="gt2">قدّم دلوقتي</span></button>'}
 function mHero(k,t,d){return '<header class="mp-hd"><img class="mp-logo" src="'+(k=="fw"?LGF:LGG)+'" alt="'+(k=="fw"?"فوري":"جيديا")+'" width="76" height="76"><div><h1>'+t+'</h1><span class="mp-ag">وكيل معتمد بمحافظة مطروح</span></div></header><p class="mp-d">'+d+'</p>'}

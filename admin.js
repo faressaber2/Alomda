@@ -46,10 +46,13 @@ const PMS=["كاش","فودافون كاش","تحويل بنكي","إنستا ب
 const EXC=["إيجار","مرتبات","شحن وتوصيل","مشتريات بضاعة","تسويق وإعلانات","كهرباء ومياه وإنترنت","صيانة","أخرى"];
 const WD=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],BL=["صباحًا","ظهرًا","مساءً","ليلًا"];
 const LK={order:["🧾","طلبات"],payment:["💵","دفعات"],return:["↩️","مرتجعات"],stock:["📦","مخزون"],product:["🛍️","منتجات"],expense:["💸","مصروفات"],customer:["👥","عملاء"],settings:["⚙️","إعدادات"],admin:["🛡️","مديرين"]};
-const TABS=[["dash","نظرة عامة","📊","الرئيسية"],["orders","الطلبات","🧾","المبيعات"],["coupons","الكوبونات","🎟️","المبيعات"],["products","المنتجات","🛍️","المنتجات"],["cust","العملاء","👤","المبيعات"],["settings","الإعدادات","⚙️","النظام"],["inventory","المخزون","📦","المنتجات"],["gedia","جيديا","🤝","الخدمات"],["fawry","فوري","🏧","الخدمات"],["msgs","الرسائل","✉️","الخدمات"],["reports","التقارير المالية","📈","المالية"],["returns","المرتجعات","↩️","المبيعات"],["collect","التحصيل","💳","المبيعات"],["invoices","الفواتير","📄","المبيعات"],["expenses","المصروفات","💸","المالية"],["top","كبار العملاء","🏆","المبيعات"],["cats","الأقسام","🗂️","المنتجات"],["shops","المحلات","🏪","الخدمات"],["logs","سجل النشاط","🕘","النظام"],["admins","المديرين","🛡️","النظام"],["me","حسابي","👤","النظام"],["assistant","المساعد الذكي","🤖","الرئيسية"]];
+const TABS=[["dash","نظرة عامة","📊","الرئيسية"],["orders","الطلبات","🧾","المبيعات"],["coupons","الكوبونات","🎟️","المبيعات"],["products","المنتجات","🛍️","المنتجات"],["cust","العملاء","👤","المبيعات"],["gedia","جيديا","🤝","الخدمات"],["fawry","فوري","🏧","الخدمات"],["settings","الإعدادات","⚙️","النظام"],["nt","إشعارات","🔔","النظام"],["assistant","المساعد الذكي","🤖","الرئيسية"]];
 const PERMS=TABS.filter(t=>t[0]!="admins"&&t[0]!="me");
 const ALIAS={invoices:"orders",top:"cust",cats:"products",inventory:"products",returns:"orders",collect:"orders"};
-const can=k=>!!ME&&(k=="me"||ME.role=="owner"||(k!="admins"&&!!(ME.perms&&(ME.perms[k]||(ALIAS[k]&&ME.perms[ALIAS[k]])))));
+const GRP={invoices:"orders",returns:"orders",collect:"orders",expenses:"orders",reports:"orders",inventory:"products",cats:"products",top:"cust",msgs:"cust",shops:"settings",logs:"settings",admins:"settings",me:"settings"};
+const SUBS={orders:[["orders","الطلبات"],["invoices","الفواتير"],["returns","المرتجعات"],["collect","التحصيل"],["expenses","المصروفات"],["reports","التقارير"]],products:[["products","المنتجات"],["inventory","المخزون"],["cats","الأقسام"]],cust:[["cust","العملاء"],["top","كبار العملاء"],["msgs","الرسائل"]],settings:[["settings","عام"],["shops","المحلات"],["logs","السجل"],["admins","المديرين"],["me","حسابي"]]};
+const subnav=()=>{const g=GRP[TAB]||TAB,L=SUBS[g],v=$("v");if(!L||!v||!L.length||v.querySelector(".dx-sb"))return;v.insertAdjacentHTML("afterbegin",`<div class="dx-sb">${L.map(([k,l])=>`<button class="${k==TAB?"on":""}" onclick="ADM.go('${k}')">${l}</button>`).join("")}</div>`)};
+const can=k=>!!ME&&(k=="me"||ME.role=="owner"||(k!="admins"&&!!(ME.perms&&(ME.perms[k]||(ALIAS[k]&&ME.perms[ALIAS[k]])||(k=="nt"&&ME.perms.settings)))));
 
 /* ---------- أدوات ---------- */
 const dstr=t=>{const d=new Date(t);return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)};
@@ -104,7 +107,7 @@ const ld=n=>{
  }).catch(e=>{if(n=="products"){return useSnap().catch(()=>{C[n]=C[n]||[];ERR[n]=e.code||e.message||"err"})}C[n]=C[n]||[];ERR[n]=e.code||e.message||"err"}).then(()=>{LT[n]=Date.now()})};
 const need=(names,cb,force)=>{if(names.indexOf("products")>-1&&!LT.products)pcLoad();if(names.indexOf("products")>-1&&!LT.settings){ld("settings").then(()=>need(names,cb,force));return}const t=Date.now(),todo=names.filter(n=>force||!LT[n]||t-LT[n]>6e5);if(!todo.length){cb();return}Promise.all(todo.map(ld)).then(cb)};
 const inv=(...n)=>n.forEach(x=>{delete LT[x]});
-const vw=(names,fn,force)=>{const tab=TAB,v=$("v");if(!v)return;const t=Date.now();if(force||names.some(n=>!LT[n]||t-LT[n]>6e5))v.innerHTML=skAdm();need(names,()=>{if(tab!=TAB||!$("v"))return;try{fn()}catch(e){console.error(e);$("v").innerHTML='<p class="e">حصل خطأ في العرض: '+E(e.message)+'</p>'}},force)};
+const vw=(names,fn,force)=>{const tab=TAB,v=$("v");if(!v)return;const t=Date.now();if(force||names.some(n=>!LT[n]||t-LT[n]>6e5))v.innerHTML=skAdm();need(names,()=>{if(tab!=TAB||!$("v"))return;try{fn();subnav()}catch(e){console.error(e);$("v").innerHTML='<p class="e">حصل خطأ في العرض: '+E(e.message)+'</p>'}},force)};
 const pb=names=>{const bad=names.filter(n=>ERR[n]);return bad.length?`<div class="bn">تعذّر تحميل: <b dir="ltr">${bad.map(n=>E(n+" ("+ERR[n]+")")).join(", ")}</b>. لو الرسالة permission-denied افتح الإعدادات ← قواعد الأمان وضيف القواعد الجديدة في Firebase.</div>`:""};
 const refresh=()=>{if(V[TAB])V[TAB]()};
 const skAdm=()=>`<div role="status" aria-label="بيحمّل"><i class="sk sk-h"></i><div class="dx-k8" style="margin-bottom:14px">${'<i class="sk sk-k"></i>'.repeat(4)}</div>${'<i class="sk sk-row"></i>'.repeat(6)}</div>`;
@@ -179,7 +182,7 @@ const custList=()=>{const by={},now=Date.now();
 const bdg=k=>BDG[k]?`<b class="bdg">${BDG[k]>=99?"٩٩+":N(BDG[k])}</b>`:"";
 const navUpd=()=>{const al=TABS.filter(t=>can(t[0]));const gr=[];al.forEach(t=>{if(gr.indexOf(t[3])<0)gr.push(t[3])});
  const s=$("snav"),d=$("dnav"),t=$("ax-t");
- if(SIMPLE){const mo_=x=>(x=="cats"||x=="inventory")?"products":x,mn=al.filter(x=>MAINT.includes(x[0])),rs=al.filter(x=>!MAINT.includes(x[0])&&x[0]!="cats"&&x[0]!="inventory"),op=MORE||rs.some(x=>x[0]==TAB),on_=x=>mo_(TAB)==x[0]?"on":"";
+ if(SIMPLE){const mo_=x=>GRP[x]||x,mn=al.filter(x=>MAINT.includes(x[0])),rs=al.filter(x=>!MAINT.includes(x[0])&&x[0]!="cats"&&x[0]!="inventory"),op=MORE||rs.some(x=>x[0]==TAB),on_=x=>mo_(TAB)==x[0]?"on":"";
   const sb=x=>`<button class="${on_(x)}" onclick="ADM.go('${x[0]}')"><span>${x[2]}</span><em>${x[1]}</em>${bdg(x[0])}</button>`,cb=x=>`<button class="${on_(x)}" onclick="ADM.go('${x[0]}')">${x[2]} ${x[1]}${bdg(x[0])}</button>`;
   /* الوضع المبسّط: ٥ تبويبات + زر "المزيد" بيفتح الباقي */
   if(s)s.innerHTML="";
@@ -194,7 +197,7 @@ const moreNav=()=>{MORE=!MORE;navUpd()};
 const modeSw=()=>{SIMPLE=!SIMPLE;MORE=false;try{localStorage.setItem("omda-adm-simple",SIMPLE?"1":"0")}catch(e){}draw()};
 const go=t=>{if(!can(t)){toast("مفيش صلاحية للقسم ده");return}
  if(TAB=="inventory"&&t!="inventory"&&Object.keys(IF.ed).length&&!confirm("فيه تعديلات مخزون لسه ما اتحفظتش. تسيبها؟"))return;
- TAB=t;navUpd();gClose();const sb=$("sbar");if(sb)sb.innerHTML="";closeM();V[t]();$("adm").scrollTop=0};
+ TAB=t;navUpd();gClose();const sb=$("sbar");if(sb)sb.innerHTML="";closeM();V[t]();setTimeout(subnav,0);$("adm").scrollTop=0};
 const theme=()=>{const n=document.documentElement.getAttribute("data-m")=="dark"?"light":"dark";if(typeof setM=="function")setM(n,1);else{document.documentElement.setAttribute("data-m",n);try{localStorage.setItem("omda-m",n)}catch(e){}}};
 
 /* ---------- بحث شامل ---------- */
@@ -362,6 +365,7 @@ const notifBox = () => sec("dx-12","الإشعارات",`<span class="dx-lb">One
      <button class="b" onclick="ADM.sendPushAll()">📢 ابعت للكل</button>
      <button class="b2" onclick="ADM.enablePush()">🔔 فعّل الإشعارات على الجهاز ده</button>
    </div>`);
+V.nt=()=>vw(["settings"],()=>{$("v").innerHTML=notifBox()});
 const setO=(id,v)=>chgStatus(id,v).then(r=>{flush();inv("orders","products");toast(r.n?(r.sg<0?"تم التحديث وخصم المخزون":"تم التحديث وإرجاع المخزون"):"تم التحديث");refresh()}).catch(e=>{fail(e);refresh()});
 const onote=id=>{const o=oById(id);if(!o)return;const t=prompt("ملاحظة داخلية على الطلب (العميل مبيشوفهاش):",o.anote||"");if(t===null)return;DB.doc("orders/"+id).update({anote:t.trim()}).then(()=>{o.anote=t.trim();toast("اتحفظت");olst()}).catch(fail)};
 
