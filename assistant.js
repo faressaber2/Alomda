@@ -192,6 +192,7 @@
     var history = [];
     var busy = false;
     var started = false;
+    var sess = 0;   // رقم الجلسة: بيتغير لما الحساب يتغير عشان رد قديم ما يظهرش لحساب تاني
 
     function scroll() { body.scrollTop = body.scrollHeight; }
 
@@ -235,6 +236,7 @@
     function send(text) {
       text = String(text || '').trim();
       if (!text || busy) return;
+      var my = sess;
       if (!started) {
         started = true;
         addMsg('bot', 'أهلاً بيك في العمدة.\nاسألني عن أي وصلة أو شاحن أو أي حاجة في المتجر، وأنا أقولك المتاح والأسعار.');
@@ -266,6 +268,7 @@
           return r.json().then(function (j) { return { ok: r.ok, status: r.status, json: j }; });
         })
         .then(function (res) {
+          if (my !== sess) return;
           typing.remove();
           var reply = res.json && typeof res.json.reply === 'string' ? res.json.reply.trim() : '';
           if (res.ok && reply) {
@@ -276,10 +279,12 @@
           }
         })
         .catch(function () {
+          if (my !== sess) return;
           typing.remove();
           addError();
         })
         .then(function () {
+          if (my !== sess) return;
           setBusy(false);
           try { input.focus(); } catch (e) {}
         });
@@ -343,6 +348,17 @@
       e.preventDefault();
       send(input.value);
     });
+
+    /* تصفير الشات لما الحساب يتغير: مفيش رسائل حساب قديم تفضل ظاهرة لحساب جديد */
+    function reset() {
+      sess++;
+      history.length = 0;
+      busy = false;
+      started = false;
+      try { body.innerHTML = ''; } catch (e) {}
+      close(true);
+    }
+    window.__omdaAsstReset = reset;
 
     /* هوكس الراوتر: بيسأل هل الشات مفتوح، ويفتحه/يقفله من التاريخ */
     window.__omdaAsstOpen = function () { return panel.classList.contains('open'); };
