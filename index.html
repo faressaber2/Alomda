@@ -942,7 +942,7 @@ window.omdaPushAsk=function(){
   window.OneSignalDeferred=window.OneSignalDeferred||[];
   OneSignalDeferred.push(function(OneSignal){
     try{
-      OneSignal.init({appId:j.appId,serviceWorkerPath:"/OneSignalSDKWorker.js",allowLocalhostAsSecureOrigin:false}).then(function(){
+      OneSignal.init({appId:j.appId,serviceWorkerPath:"/OneSignalSDKWorker.js",allowLocalhostAsSecureOrigin:false,safari_web_id:undefined,promptOptions:{slidedown:{enabled:false,autoPrompt:false},slidedownPromptOptions:{enabled:false}},autoResubscribe:false,notifyButton:{enable:false}}).then(function(){
         try{if(window.__osLogin)OneSignal.login(String(window.__osLogin))}catch(e){}
       }).catch(function(){});
     }catch(e){}
@@ -1386,7 +1386,7 @@ function bsList(){if(BSIDS&&BSIDS.length){var m={},o=[];P.forEach(function(p){m[
 function homeGrid(){var q=S.q.trim();if(!q)return "";if(PLOAD)return skGrid();if(PFAIL)return retryBox();var r=search();if(!r.length)return noRes(q);var lim=HL+16;return snote(r,q)+grid(r.slice(0,lim))+(r.length>lim?'<button class="more" data-more="1">عرض المزيد ('+(r.length-lim).toLocaleString("ar-EG")+' نتيجة)</button>':"")}
 function home(){var d=byId(1)||P[0],off=d&&d.o?Math.round((d.o-d.p)/d.o*100):0,f=function(n){return n.toLocaleString("ar-EG")},hid=S.q.trim()?"none":"";
 return '<header class="top"><div><small>اكسسوارات موبايل بالجملة</small><h1>العمدة</h1></div><div style="display:flex;gap:8px;align-items:center"><span class="pill">توصيل سريع</span>'+TB()+MB()+'</div></header>'+BN()+'<label class="search"><input id="q" type="search" placeholder="دوّر على شاحن، جراب، أو اكتب موديل جهازك…" value="'+esc(S.q)+'"><div class="sug" id="sug"></div></label>'
-+'<div id="hs" style="display:'+hid+'">'+bigCats()+'<div class="cstrip">'+smallCats().map(function(c){return '<button data-cat="'+c[0]+'">'+cimg(c)+'<b>'+c[1]+'</b></button>'}).join("")+'</div><button class="more" data-tab="cats">كل الأقسام</button>'
++'<div id="hs" style="display:'+hid+'">'+bigCats()+'<div class="cstrip">'+smallCats().filter(function(c){return !P.length||inCat(c[0]).length>0}).map(function(c){return '<button data-cat="'+c[0]+'">'+cimg(c)+'<b>'+c[1]+'</b></button>'}).join("")+'</div><button class="more" data-tab="cats">كل الأقسام</button>'
 +(PFAIL?retryBox():'<div class="sec"><h2>🔥 الأكثر مبيعًا</h2><span>اسحب ←</span></div><div class="hs">'+(PLOAD?skCards(3):bsList().slice(0,12).map(card).join(""))+'</div>')
 +MKS()
 +'</div>'
@@ -1399,7 +1399,7 @@ function seoBlock(code){
  var x=CSEO[code];if(!x||!x.p||!x.p.length)return "";
  return '<section class="seo"><h2>'+esc(x.h1)+'</h2><div class="seo-t">'+x.p.map(function(q){return '<p>'+esc(q)+'</p>'}).join("")+'</div><button class="seo-m" data-seo="1">اقرأ المزيد</button></section>'}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-seo]");if(!b)return;e.preventDefault();var sec=b.closest(".seo");if(!sec)return;var open=sec.classList.toggle("open");b.textContent=open?"أقل":"اقرأ المزيد"});
-function cats(){var c=CATS.filter(function(x){return x[0]==S.cat})[0];if(!c){S.cat="all";return '<header class="top"><h1>الأقسام</h1></header>'+bigCats()+'<div class="sec"><h2>كل الأقسام</h2><span>'+smallCats().length.toLocaleString("ar-EG")+' قسم</span></div><div class="cgrid">'+smallCats().map(function(c){return '<button data-cat="'+c[0]+'">'+cimg(c)+'<b>'+c[1]+'</b><small>'+(PLOAD?'<i class="sk sk-t"></i>':PFAIL?'':cnum(inCat(c[0]).length))+'</small></button>'}).join("")+'</div>'+MKS(1)}
+function cats(){var c=CATS.filter(function(x){return x[0]==S.cat})[0];if(!c){S.cat="all";return '<header class="top"><h1>الأقسام</h1></header>'+bigCats()+'<div class="sec"><h2>كل الأقسام</h2><span>'+CATS.length.toLocaleString("ar-EG")+' قسم</span></div><div class="cgrid">'+smallCats().map(function(c){return '<button data-cat="'+c[0]+'">'+cimg(c)+'<b>'+c[1]+'</b><small>'+(PLOAD?'<i class="sk sk-t"></i>':PFAIL?'':cnum(inCat(c[0]).length))+'</small></button>'}).join("")+'</div>'+MKS(1)}
 var l=inCat(c[0]),sl=PLOAD?[]:subList(c[0],l);if(S.sub&&!sl.some(function(x){return x[0]==S.sub}))S.sub="";var v=S.sub?curList():l;return '<button class="back" data-cat="all">‹ كل الأقسام</button><header class="top"><h1>'+(CSEO[c[0]]?CSEO[c[0]].h1:c[1])+'</h1></header>'+subBar(l,sl)+(PLOAD?skGrid():PFAIL?retryBox():l.some(isCase)?MQBOX()+'<div id="mg">'+mgrid()+'</div>':v.length?grid(v):'<div class="empty"><b>القسم لسه مفيهوش منتجات</b>تابعنا، هنضيف قريب.</div>')+seoBlock(c[0])}
 function tot(){var sub=0,n=0;for(var id in S.cart){sub+=byId(id).p*S.cart[id];n+=S.cart[id]}var dr=0;DISC.forEach(function(t){if(sub>=t[0])dr=t[1]});var ds=Math.round(sub*dr/100),net=sub-ds,ship=(!net||net>=FREE_SHIP)?0:SHIP;return{sub:sub,n:n,dr:dr,ds:ds,ship:ship,all:net+ship}}
 function PG(m,r){return '<div class="prog"><p>'+m+'</p><div class="bar"><i style="width:'+Math.min(100,Math.round(r*100))+'%"></i></div></div>'}
