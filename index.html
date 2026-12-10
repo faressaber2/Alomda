@@ -864,8 +864,19 @@ var S={cart:{},favs:[],shop:{},last:null,hist:[],cat:"all",sub:"",q:"",tab:"home
 window.omdaProducts=function(){return P};
 window.omdaCatName=function(id){return CN[id]||id};
 window.omdaStoreInfo=function(){return {whatsapp:WA,minOrder:MIN_ORDER,ship:SHIP,freeShip:FREE_SHIP}};
-try{var sv=JSON.parse(localStorage.getItem("omda")||"null");if(sv){S.cart=sv.cart||{};S.favs=sv.favs||[];S.shop=sv.shop||{};S.last=sv.last||null;S.hist=sv.hist||[]}}catch(e){}
-function save(){try{localStorage.setItem("omda",JSON.stringify({cart:S.cart,favs:S.favs,shop:S.shop,last:S.last,hist:S.hist}))}catch(e){}}
+/* حالة المستخدم بتتخزن لكل حساب لوحده (omda-u:<uid>) — محدش يشوف بيانات حساب تاني */
+var UKEY="omda-u:",LASTUID=null;
+function ukey(u){return UKEY+(u||"guest")}
+function clearState(){S.cart={};S.favs=[];S.shop={};S.last=null;S.hist=[];try{HF=null}catch(e){}}
+function resetAsst(){try{if(window.__omdaAsstReset)window.__omdaAsstReset()}catch(e){}}
+function loadState(u){
+clearState();
+var raw=null;try{raw=localStorage.getItem(ukey(u))}catch(e){}
+if(!raw&&u){try{var old=JSON.parse(localStorage.getItem("omda")||"null");
+if(old){var ph=String((old.shop&&old.shop.p)||"");if(ph&&ME&&ME.s&&String(ME.s.phone||"")===ph)raw=JSON.stringify(old);localStorage.removeItem("omda")}}catch(e){}}
+if(raw){try{var sv=JSON.parse(raw);if(sv){S.cart=sv.cart||{};S.favs=sv.favs||[];S.shop=sv.shop||{};S.last=sv.last||null;S.hist=sv.hist||[]}}catch(e){}}
+LASTUID=u||null}
+function save(){try{localStorage.setItem(ukey(ME?ME.uid:LASTUID),JSON.stringify({cart:S.cart,favs:S.favs,shop:S.shop,last:S.last,hist:S.hist}))}catch(e){}}
 var $=function(s){return document.querySelector(s)};
 var fmt=function(n){return n.toLocaleString("ar-EG")+" ج.م"};
 var PH={1:"1638803782506-d975a6809f43",2:"1579675397338-7a83f91a51e7",3:"1706275399494-fb26bbc5da63",4:"1535157412991-2ef801c1748b",5:"1521372557841-004496c23b26",6:"1753567193665-d8d20a67aba5",7:"1788002075886-be9f1ec4855a",8:"1575543419095-0b090628213f",9:"1678930427302-381e63fbe826",10:"1575311373937-040b8e1fd5b6",11:"1694173966355-6a8048f91769",12:"1691256676376-357c3aa66c89"};
@@ -1345,10 +1356,12 @@ function fixCart(){Object.keys(S.cart).forEach(function(id){var p=byId(id);if(!p
 function loadShop(uid){return Promise.all([DB.doc("shops/"+uid).get().catch(function(){return null}),DB.doc("admins/"+uid).get().catch(function(){return null})]).then(function(r){var d=r[0],a=r[1],u=AU.currentUser;if(!u||u.uid!=uid)return;var first=a&&!a.exists&&u.email==em(OWNER);return (first?claimOwner(uid):Promise.resolve(a&&a.exists?a.data():null)).then(function(x){if(!AU.currentUser||AU.currentUser.uid!=uid)return;AD=x;AR=1;AUTHV=false;
 /* حساب من غير بيانات محل: لازم يكمّلها الأول */
 if(!AD&&d&&!d.exists&&a&&!a.exists){ME=null;NEW={uid:uid,ph:u.email.split("@")[0],fresh:FRESH==u.email};render(1);scrollTo(0,0);return}
-NEW=null;ME={uid:uid,s:d&&d.exists?d.data():{}};render(1);if(AD&&!ADSHOWN){ADSHOWN=1;openAdmin()}})})}
+NEW=null;ME={uid:uid,s:d&&d.exists?d.data():{}};
+if(LASTUID!==uid){resetAsst();loadState(uid)}
+render(1);if(AD&&!ADSHOWN){ADSHOWN=1;openAdmin()}})})}
 function fbInit(){if(!FB.apiKey)return;var u=["app","auth","firestore"],i=0,ldn=0;(function nx(){if(!i){i=1;u.forEach(function(x){var e=document.createElement("script");e.src="https://www.gstatic.com/firebasejs/10.12.2/firebase-"+x+"-compat.js";e.async=false;e.onload=function(){if(++ldn==u.length)nx()};document.head.appendChild(e)});return}
 firebase.initializeApp(FB);AU=firebase.auth();DB=firebase.firestore();
-AU.onAuthStateChanged(function(x){if(x){loadShop(x.uid)}else{ME=null;AD=null;NEW=null;AR=1;render(1)}});
+AU.onAuthStateChanged(function(x){if(x){loadShop(x.uid)}else{ME=null;AD=null;NEW=null;AR=1;clearState();LASTUID=null;resetAsst();render(1)}});
 loadProducts();
 DB.doc("settings/main").get().then(function(d){if(!d.exists)return;var x=d.data();MIN_ORDER=x.minOrder||MIN_ORDER;FREE_SHIP=x.freeShip||FREE_SHIP;if(x.ship!=null)SHIP=x.ship;if(x.disc&&x.disc.length)DISC=x.disc.map(function(t){return[t.min,t.pct]});if(x.wa)WA=x.wa;if(x.gediaBuy)GB=x.gediaBuy;if(x.gediaDep)GD=x.gediaDep;if(x.fawryPrice)FP=x.fawryPrice;if(x.cats&&x.cats.length){useCats(x.cats);P.forEach(catFix)}PAUSED=!!x.paused;PAUSEMSG=x.pauseMsg||"";ann(x.announce);render()}).catch(function(){})})()}
 var PAUSED=false,PAUSEMSG="";function ann(t){var e=document.getElementById("ann");if(!t){if(e)e.remove();return}if(!e){e=document.createElement("div");e.id="ann";var m=document.getElementById("app");m.parentNode.insertBefore(e,m)}e.textContent=t}
@@ -1445,19 +1458,19 @@ function fSend(){var n=$("#fn").value.trim(),p=$("#fp").value.trim(),c=$("#fc").
 if(!DB||!AU){toast("مفيش اتصال بقاعدة البيانات، جرّب تاني");return}
 if(!ME){toast("سجّل دخولك الأول عشان الطلب يوصل للإدارة");AUTHV=true;GUEST=false;render(1);scrollTo(0,0);return}
 var b=$("[data-fsend]");if(b){b.disabled=true;b.textContent="جاري الإرسال…"}
-DB.collection("fawry").add({uid:ME.uid,name:n,phone:nz(p),city:c,price:FP,note:nt,status:"new",createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(function(ref){if(b){b.disabled=false;b.textContent="ابعت الطلب"}["#fn","#fp","#fc","#fm"].forEach(function(k){var e=$(k);if(e)e.value=""});RQ.fawry={id:ref.id,status:"new",price:FP,createdAt:{seconds:Math.floor(Date.now()/1000)}};RQD.fawry=ME.uid;RQERR.fawry=0;doneSheet("وصل طلب ماكينة فوري","اتسجل في لوحة الإدارة وهنتواصل معاك.","رقم الطلب #"+String(ref.id).slice(-5).toUpperCase())}).catch(function(e){if(b){b.disabled=false;b.textContent="ابعت الطلب"}toast(e&&e.code=="permission-denied"?"الطلب مش بيتسجل دلوقتي، جرّب تاني بعد شوية":"الطلب ماتبعتش، اتأكد من النت وجرّب تاني")})}
+DB.collection("fawry").add({uid:ME.uid,name:n,phone:nz(p),city:c,price:FP,note:nt,status:"new",createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(function(ref){if(b){b.disabled=false;b.textContent="ابعت الطلب"}["#fn","#fp","#fc","#fm"].forEach(function(k){var e=$(k);if(e)e.value=""});RQ.fawry={id:ref.id,status:"new",price:FP,createdAt:{seconds:Math.floor(Date.now()/1000)}};RQD.fawry=ME.uid;RQERR.fawry=0;render();doneSheet("وصل طلب ماكينة فوري","اتسجل في لوحة الإدارة وهنتواصل معاك.","رقم الطلب #"+String(ref.id).slice(-5).toUpperCase())}).catch(function(e){if(b){b.disabled=false;b.textContent="ابعت الطلب"}toast(e&&e.code=="permission-denied"?"الطلب مش بيتسجل دلوقتي، جرّب تاني بعد شوية":"الطلب ماتبعتش، اتأكد من النت وجرّب تاني")})}
 function gSend(){var n=$("#gn").value.trim(),p=$("#gp").value.trim(),c=$("#gc2").value.trim(),nt=$("#gm").value.trim();if(!n||nz(p).length<10){toast("اكتب الاسم ورقم موبايل صحيح");return}
 var pl=GP=="buy"?{k:"buy",t:"تمليك",pr:GB}:{k:"dep",t:"تأمين",pr:GD};
 if(!DB||!AU){toast("مفيش اتصال بقاعدة البيانات، جرّب تاني");return}
 if(!ME){toast("سجّل دخولك الأول عشان الطلب يوصل للإدارة");AUTHV=true;GUEST=false;render(1);scrollTo(0,0);return}
 var b=$("[data-gsend]");if(b){b.disabled=true;b.textContent="جاري الإرسال…"}
-DB.collection("gedia").add({uid:ME.uid,name:n,phone:nz(p),city:c,plan:pl.k,price:pl.pr,note:nt,status:"new",createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(function(ref){if(b){b.disabled=false;b.textContent="ابعت الطلب"}["#gn","#gp","#gc2","#gm"].forEach(function(k){var e=$(k);if(e)e.value=""});RQ.gedia={id:ref.id,status:"new",plan:pl.k,price:pl.pr,createdAt:{seconds:Math.floor(Date.now()/1000)}};RQD.gedia=ME.uid;RQERR.gedia=0;doneSheet("وصل طلب مكنة جيديا","اتسجل في لوحة الإدارة وهنتواصل معاك.","رقم الطلب #"+String(ref.id).slice(-5).toUpperCase())}).catch(function(e){if(b){b.disabled=false;b.textContent="ابعت الطلب"}toast(e&&e.code=="permission-denied"?"الطلب مش بيتسجل دلوقتي، جرّب تاني بعد شوية":"الطلب ماتبعتش، اتأكد من النت وجرّب تاني")})}
+DB.collection("gedia").add({uid:ME.uid,name:n,phone:nz(p),city:c,plan:pl.k,price:pl.pr,note:nt,status:"new",createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(function(ref){if(b){b.disabled=false;b.textContent="ابعت الطلب"}["#gn","#gp","#gc2","#gm"].forEach(function(k){var e=$(k);if(e)e.value=""});RQ.gedia={id:ref.id,status:"new",plan:pl.k,price:pl.pr,createdAt:{seconds:Math.floor(Date.now()/1000)}};RQD.gedia=ME.uid;RQERR.gedia=0;render();doneSheet("وصل طلب مكنة جيديا","اتسجل في لوحة الإدارة وهنتواصل معاك.","رقم الطلب #"+String(ref.id).slice(-5).toUpperCase())}).catch(function(e){if(b){b.disabled=false;b.textContent="ابعت الطلب"}toast(e&&e.code=="permission-denied"?"الطلب مش بيتسجل دلوقتي، جرّب تاني بعد شوية":"الطلب ماتبعتش، اتأكد من النت وجرّب تاني")})}
 function saveOrder(t,nt){return DB.collection("orders").add({uid:ME.uid,shop:S.shop,items:Object.keys(S.cart).map(function(id){var p=byId(id);return{id:p.id,n:p.n,q:S.cart[id],price:p.p}}),sub:t.sub,disc:t.ds,ship:t.ship,total:t.all,note:nt,status:"new",createdAt:firebase.firestore.FieldValue.serverTimestamp()})}
 document.addEventListener("click",function(e){var t=e.target.closest("button,[data-open]");if(!t)return;var d=t.dataset;
 if(d.more){HL+=12;$("#g").innerHTML=homeGrid()}else if(d.tab){if((d.tab=="gedia"||d.tab=="fawry")&&MKBN[S.tab])MKB=S.tab;go(d.tab)}else if(d.add)add(+d.add);else if(d.fav)fav(+d.fav);else if(d.open)openSheet(+d.open);else if(d.sub){var sb0=document.querySelector(".subs"),sx=sb0?sb0.scrollLeft:0;S.sub=d.sub=="*"?"":d.sub;render();var sb1=document.querySelector(".subs");if(sb1){sb1.scrollLeft=sx;var on1=sb1.querySelector(".on");if(on1&&on1.scrollIntoView)on1.scrollIntoView({inline:"nearest",block:"nearest"})}}else if(d.cat){S.cat=d.cat;S.sub="";S.tab="cats";render();scrollTo(0,0)}
 else if(d.rm){delete S.cart[d.rm];save();render()}else if(d.inv){myInv(+d.inv)}
 
-else if(d.sadd){sheetAdd(+d.sadd)}else if(d.order)gate();else if(d.authopen){GUEST=false;AUTHV=true;render(1);scrollTo(0,0)}else if(d.auth)doAuth();else if(d.leave)leaveNew();else if(d.guest){GUEST=true;AUTHV=false;go("home")}else if(d.eye){var pi=$("#aw"),on=pi.type=="password";pi.type=on?"text":"password";t.setAttribute("aria-pressed",on);t.setAttribute("aria-label",on?"إخفاء كلمة السر":"إظهار كلمة السر")}else if(d.logout){S.hist=[];HF=null;save();GUEST=false;AUTHV=false;ADSHOWN=0;$("#adm").hidden=true;if(AU)AU.signOut();else render(1)}else if(d.admin)openAdmin();else if(d.plan){GP=d.plan;document.querySelectorAll(".pl").forEach(function(b){b.classList.toggle("on",b.dataset.plan==GP);b.setAttribute("aria-pressed",b.dataset.plan==GP)})}else if(d.gsend)gSend();else if(d.fsend)fSend();else if(d.rqcx)rqAsk(d.rqcx);else if(d.rqdo)rqCancel(d.rqdo);else if(d.send)send();else if(d.clear){S.cart={};save();render()}else if(d.oagain){var oh=(S.hist||[])[+d.oagain];if(oh)reorderItems(oh.items)}else if(d.reorder){reorderItems(Object.keys(S.last||{}).map(function(k){return{id:k,q:S.last[k]}}))}else if(d.msg)openMsg();else if(d.msgsend)sendMsg();else if(d.close)closeSheet();else if(d.wa)window.open("https://wa.me/"+WA,"_blank");
+else if(d.sadd){sheetAdd(+d.sadd)}else if(d.order)gate();else if(d.authopen){GUEST=false;AUTHV=true;render(1);scrollTo(0,0)}else if(d.auth)doAuth();else if(d.leave)leaveNew();else if(d.guest){GUEST=true;AUTHV=false;go("home")}else if(d.eye){var pi=$("#aw"),on=pi.type=="password";pi.type=on?"text":"password";t.setAttribute("aria-pressed",on);t.setAttribute("aria-label",on?"إخفاء كلمة السر":"إظهار كلمة السر")}else if(d.logout){clearState();resetAsst();GUEST=false;AUTHV=false;ADSHOWN=0;$("#adm").hidden=true;if(AU)AU.signOut();else render(1)}else if(d.admin)openAdmin();else if(d.plan){GP=d.plan;document.querySelectorAll(".pl").forEach(function(b){b.classList.toggle("on",b.dataset.plan==GP);b.setAttribute("aria-pressed",b.dataset.plan==GP)})}else if(d.gsend)gSend();else if(d.fsend)fSend();else if(d.rqcx)rqAsk(d.rqcx);else if(d.rqdo)rqCancel(d.rqdo);else if(d.send)send();else if(d.clear){S.cart={};save();render()}else if(d.oagain){var oh=(S.hist||[])[+d.oagain];if(oh)reorderItems(oh.items)}else if(d.reorder){reorderItems(Object.keys(S.last||{}).map(function(k){return{id:k,q:S.last[k]}}))}else if(d.msg)openMsg();else if(d.msgsend)sendMsg();else if(d.close)closeSheet();else if(d.wa)window.open("https://wa.me/"+WA,"_blank");
 else if(d.mode){setM(md=="dark"?"light":"dark",1);render()}else if(d.install&&dp){dp.prompt();dp=null;render()}});
 $("#ov").addEventListener("click",closeSheet);
 document.addEventListener("input",function(e){var t=e.target;if(!t||!t.classList||!t.classList.contains("qin"))return;var v=dg(t.value);if(v!=t.value)t.value=v;if(t.id=="sqi"){sheetTot();return}var id=t.dataset.qc,p=id&&byId(id);if(!p)return;var bad=(parseInt(v,10)||0)<p.m,mn=$("#cm"+id);t.classList.toggle("bad",bad);if(mn)mn.classList.toggle("err",bad)});
@@ -1491,6 +1504,7 @@ function read(){
 if(Q("#view .splash"))return null;
 var sh=Q("#sheet.show"),m=null,a=admOn();
 if(sh)m=sh.querySelector(".big")&&sp?"p:"+sp.id:sh.querySelector(".thm")?"themes":sh.querySelector(".cst")?"custom":sh.querySelector("#sn")?"ck":"msg";
+if(!m&&window.__omdaAsstOpen&&window.__omdaAsstOpen())m="asst";
 return {tab:S.tab,cat:S.cat,sub:S.sub,q:S.q,auth:authOn()?1:0,sheet:m,adm:a?(window.ADM&&ADM.tab?ADM.tab():""):null,mdl:a&&Q("#mdl.show")?1:0,u:ME?1:0,y:0}}
 function key(s){
 if(s.adm!=null)return "adm:"+s.adm+(s.mdl?"+mdl":"");
@@ -1498,6 +1512,7 @@ var k=s.auth?"auth":s.tab+(s.tab=="cats"?":"+s.cat:"")+(s.tab=="home"&&String(s.
 return k+(s.sheet?"+"+s.sheet:"")}
 function over(s){return !!(s.sheet||s.mdl||(s.auth&&s.adm==null))}
 function put(fn,s,i,t){var h={omda:1,s:s,i:i,t:t};history[fn](h,"","#"+s.tab);H=h}
+window.__omdaRouterSync=function(){try{sync()}catch(e){}};
 function sync(){
 if(wait)return;
 var s=read();if(!s)return;
@@ -1519,8 +1534,8 @@ if(admOn()&&window.ADM)ADM.close();
 if(t.auth){if(!ME&&!authOn()){AUTHV=true;GUEST=false;render(1)}}
 else{var was=authOn();if(was&&!NEW){AUTHV=false;GUEST=true}
 if(was||S.tab!==t.tab||(t.tab=="cats"&&S.cat!==t.cat)||(t.tab=="home"&&S.q!==t.q)){S.tab=t.tab;S.cat=t.cat;S.sub=t.sub;S.q=t.q;render(1);scrollTo(0,t.y||0)}}
-var m=t.sheet;if(!m)return;
-if(m==="themes")openThemes();else if(m==="custom")cuView();else if(m.indexOf("p:")===0&&byId(+m.slice(2)))openSheet(+m.slice(2))}
+var m=t.sheet;if(!m){if(window.__omdaAsstClose)window.__omdaAsstClose();return}
+if(m==="themes")openThemes();else if(m==="custom")cuView();else if(m==="asst"){if(window.__omdaAsstOpenSheet)window.__omdaAsstOpenSheet()}else if(m.indexOf("p:")===0&&byId(+m.slice(2)))openSheet(+m.slice(2))}
 addEventListener("popstate",function(e){
 var n=e.state;
 if(wait){clearTimeout(wait);wait=0;if(n&&n.omda)H=n;sync();return}
