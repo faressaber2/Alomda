@@ -911,7 +911,7 @@ function writeCatCache(list,pv){try{localStorage.setItem("omda-pc2",JSON.stringi
 function useCatalog(list,src){if(!list||!list.length)return false;list.forEach(function(p){p.m=p.m||1;catFix(p)});list.sort(function(x,y){return x.id-y.id});P=list;CACHED=true;PLOAD=false;PFAIL=false;try{window.__omdaCat=src||"cache"}catch(e){}fixCart();render();loadBest();return true}
 var CATV=1;
 function snapFallback(pv){if(CACHED){PLOAD=false;render();return}
- fetch("./catalog.json?v="+CATV,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(o){var l=(o&&o.products)||[];if(!l.length)throw 0;if(!useCatalog(l,"snapshot"))throw 0;writeCatCache(l,pv||0);try{window.__omdaSnap=(o&&o.at)||1}catch(e){};try{localStorage.setItem("omda-pc",JSON.stringify(l))}catch(e){}})
+ fetch("./catalog.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(o){var l=(o&&o.products)||[];if(!l.length)throw 0;if(!useCatalog(l,"snapshot"))throw 0;writeCatCache(l,pv||0);try{window.__omdaSnap=(o&&o.at)||1}catch(e){};try{localStorage.setItem("omda-pc",JSON.stringify(l))}catch(e){}})
  .catch(function(){PLOAD=false;PFAIL=!CACHED;render()})}
 function applySettings(x){if(!x)return;MIN_ORDER=x.minOrder||MIN_ORDER;FREE_SHIP=x.freeShip||FREE_SHIP;if(x.ship!=null)SHIP=x.ship;if(x.disc&&x.disc.length)DISC=x.disc.map(function(t){return[t.min,t.pct]});if(x.wa)WA=x.wa;if(x.gediaBuy)GB=x.gediaBuy;if(x.gediaDep)GD=x.gediaDep;if(x.fawryPrice)FP=x.fawryPrice;if(x.cats&&x.cats.length){useCats(x.cats);P.forEach(catFix)}PAUSED=!!x.paused;PAUSEMSG=x.pauseMsg||"";ann(x.announce)}
 function bootCatalog(){var cc=readCatCache();
@@ -1581,13 +1581,27 @@ function loadHist(){if(!DB||!ME)return;if(HF===ME.uid&&Date.now()-HT<60000)retur
 function reorderItems(items){var ok=0,skip=0;
  items.forEach(function(x){var p=byId(x.id);if(!p||sold(p)){skip++;return}var q=Math.max(p.m,+x.q||p.m),w=Math.min(avl(p),Math.max(q,S.cart[p.id]||0));if(w<p.m){skip++;return}S.cart[p.id]=w;ok++});
  save();go("cart");toast(ok?("اتضاف "+ok.toLocaleString("ar-EG")+" صنف للسلة"+(skip?" · "+skip.toLocaleString("ar-EG")+" مش متاح دلوقتي":"")):"الأصناف دي مش متاحة دلوقتي")}
+var WAORD="201040986955";
+function waOrder(n,ph,c,nt,snap,t){
+ var L=["طلب جديد من تطبيق العمدة","العميل: "+(n||"—"),"الموبايل: "+(ph||"—")];
+ if(c)L.push("العنوان: "+c);
+ L.push("—————————");
+ (snap||[]).forEach(function(x,i){L.push((i+1)+") "+x.n+" × "+x.q+" = "+((x.q||0)*(x.price||0))+" ج.م")});
+ L.push("—————————");
+ L.push("الإجمالي: "+((t&&t.all)||0)+" ج.م");
+ if(nt)L.push("ملاحظة: "+nt);
+ var url="https://wa.me/"+WAORD+"?text="+encodeURIComponent(L.join("\n"));
+ try{window.open(url,"_blank")}catch(e){}
+ var sh=$("#sheet");
+ if(sh){sh.innerHTML='<div class="empty" style="padding:24px 8px"><div style="font-size:52px">💬</div><b>طلبك جاهز على واتساب</b>الخدمة مشغولة دلوقتي، فبنبعت طلبك على واتساب على طول ومش بنضيعه.<br><a class="more" href="'+esc(url)+'" target="_blank" rel="noopener">افتح واتساب وابعت الطلب</a></div>';$("#ov").classList.add("show");sh.classList.add("show")}}
 function send(){var b=$("[data-send]");if(b&&b.disabled)return;var n=$("#sn").value.trim(),ph=$("#sp2").value.trim(),c=$("#sc").value.trim(),nt=$("#sm").value.trim();if(!n||!ph){toast("اكتب اسم المحل ورقم الموبايل");return}
-if(!DB||!ME){toast("سجّل دخولك الأول عشان الطلب يوصل للإدارة");return}
+if(!DB){var _s0=Object.keys(S.cart).map(function(id){var p=byId(id);return{id:p.id,n:p.n,q:S.cart[id],price:p.p}});S.shop={n:n,p:ph,c:c};save();waOrder(n,ph,c,nt,_s0,tot());return}
+if(!ME){toast("سجّل دخولك الأول عشان الطلب يوصل للإدارة");return}
 S.shop={n:n,p:ph,c:c};S.last=JSON.parse(JSON.stringify(S.cart));save();var t=tot(),done=false,snap=Object.keys(S.cart).map(function(id){var p=byId(id);return{id:p.id,n:p.n,q:S.cart[id],price:p.p}});
 if(b){b.disabled=true;b.textContent="جاري الإرسال…"}
 function fin(id,slow){if(done)return;done=true;addHist({id:id||("L"+Date.now()),t:Date.now(),items:snap,total:t.all,status:"new"});S.cart={};save();render();if(slow){closeSheet();toast("الاتصال ضعيف — الطلب هيوصل أول ما النت يرجع، ماتبعتوش تاني")}else okSheet(id)}
 var tm=setTimeout(function(){fin("",true)},20000);
-saveOrder(t,nt).then(function(ref){clearTimeout(tm);fin(ref.id,false)}).catch(function(){clearTimeout(tm);if(done)return;done=true;if(b){b.disabled=false;b.textContent="أرسل الطلب"}toast("الطلب ماتبعتش، اتأكد من النت وجرّب تاني")})}
+saveOrder(t,nt).then(function(ref){clearTimeout(tm);fin(ref.id,false)}).catch(function(){clearTimeout(tm);if(done)return;done=true;if(b){b.disabled=false;b.textContent="أرسل الطلب"}waOrder(n,ph,c,nt,snap,t)})}
 function okSheet(id){$("#sheet").innerHTML='<div class="empty" style="padding:24px 8px"><div style="font-size:56px">✅</div><b>تم إرسال طلبك</b>وصل للوحة الإدارة وهنتواصل معاك لتأكيده.<br><small>رقم الطلب '+esc("#"+String(id).slice(-5).toUpperCase())+'</small><br><button data-tab="home">تمام</button></div>';$("#ov").classList.add("show");$("#sheet").classList.add("show")}
 
 /* Firebase: املا بيانات مشروعك */

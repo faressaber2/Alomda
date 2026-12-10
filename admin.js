@@ -89,7 +89,7 @@ const LIM={orders:1000,returns:500,expenses:600,logs:100,stockLog:400,gedia:300,
 const PCK="adm-pc3",PCTTL=10*60*1000;
 const pcSave=()=>{try{localStorage.setItem(PCK,JSON.stringify({at:Date.now(),l:C.products||[]}))}catch(e){}};
 const pcLoad=()=>{try{const o=JSON.parse(localStorage.getItem(PCK)||"null");if(o&&o.l&&o.l.length&&Date.now()-(o.at||0)<PCTTL){const l=o.l;l.forEach(catFix);l.sort((a,b)=>a.id-b.id);C.products=l;PMAP={};l.forEach(p=>PMAP[p.id]=p);LT.products=Date.now();return true}}catch(e){}return false};
-const useSnap=()=>fetch("./catalog.json?v=1",{cache:"no-store"}).then(r=>r.json()).then(o=>{const l=(o&&o.products)||[];if(!l.length)throw 0;l.forEach(catFix);l.sort((a,b)=>a.id-b.id);C.products=l;PMAP={};l.forEach(p=>PMAP[p.id]=p);delete ERR.products;try{SNAPB=(o&&o.at)||1}catch(e){}});
+const useSnap=()=>fetch("./catalog.json",{cache:"no-store"}).then(r=>r.json()).then(o=>{const l=(o&&o.products)||[];if(!l.length)throw 0;l.forEach(catFix);l.sort((a,b)=>a.id-b.id);C.products=l;PMAP={};l.forEach(p=>PMAP[p.id]=p);delete ERR.products;try{SNAPB=(o&&o.at)||1}catch(e){}});
 const DS={};let SNAPB=null;
 const more=n=>{if(!DB)return;let q=DB.collection(n);if(ORDERED[n])q=q.orderBy("createdAt","desc");if(DS[n])q=q.startAfter(DS[n]);q=q.limit(LIM[n]||100);
  q.get().then(s=>{if(!s.size){toast("مفيش المزيد");return}const l=[];s.forEach(d=>{const x=d.data();x._id=d.id;l.push(x)});DS[n]=s.docs[s.docs.length-1]||null;C[n]=(C[n]||[]).concat(l);
