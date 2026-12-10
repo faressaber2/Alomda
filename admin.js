@@ -872,10 +872,21 @@ const wipeOrders=()=>{if(!wipeOk("هتحذف كل الطلبات والمرتج�
  wipeRun(["orders","returns"],[],"حذف كل الطلبات",()=>{inv("orders","returns","logs");refresh()}).catch(fail)};
 const wipeAll=()=>{if(!wipeOk("هتحذف كل البيانات نهائيًا بما فيها المنتجات:\nالمنتجات والتكاليف والطلبات والمرتجعات والمصروفات وطلبات جيديا وفوري (وسجل النشاط وحركة المخزون لو القواعد بتسمح).\n\nالعملاء المسجلين والإعدادات والمديرين هيفضلوا.\nالعملية مفيهاش رجوع، فنزّل نسخة احتياطية الأول."))return;
  wipeRun(["orders","returns","expenses","products","costs","gedia","fawry"],["stockLog","logs"],"حذف كل البيانات بما فيها المنتجات",()=>{setTimeout(()=>location.reload(),1200)}).catch(fail)};
+/* نداء سيرفر الحذف النهائي (بيمسح Firestore + حسابات Firebase Auth) */
+const apiDelete=(body)=>fetch("/api/admin-delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(r=>r.json().then(d=>Object.assign({ok:r.ok,status:r.status},d)).catch(()=>({ok:false,status:r.status}))).catch(e=>({ok:false,status:0,error:String(e&&e.message||e)}));
+const askPass=()=>(prompt("كلمة سر الأدمن بتاعة الحذف النهائي:")||"").trim();
+const apiMsg=d=>!d? "مفيش رد من السيرفر" : d.status==501 ? "سيرفر الحذف مش متظبط (المفتاح وكلمة السر في إعدادات Vercel)" : d.status==401 ? "كلمة السر غلط" : (d.error||("فشل "+d.status));
 /* حذف محل واحد: بياناته وطلباته ورسايله وطلبات جيديا وفوري والمرتجعات بتاعته */
 const shopWipeCol=(n,uid)=>{const step=d=>{d=d||0;return DB.collection(n).where("uid","==",uid).limit(400).get().then(s=>{if(s.empty)return d;const b=DB.batch();s.forEach(x=>b.delete(x.ref));return b.commit().then(()=>s.size<400?d+s.size:step(d+s.size))})};return step(0)};
 const delShop=uid=>{const sh=(C.shops||[]).find(x=>x._id==uid)||{};const nm=sh.name||uid;
- if(!wipeOk("هتحذف المحل «"+nm+"» نهائيًا:\n• بيانات المحل وصلاحية دخوله\n• كل طلباته وطلبات جيديا وفوري والرسايل والمرتجعات بتاعته\n\nحساب الدخول نفسه (Firebase Auth) لازم يتمسح من Firebase Console — المتصفح مابيقدرش يمسحه.\nمفيش رجوع."))return;
+ if(!wipeOk("هتحذف المحل «"+nm+"» نهائيًا:\n• بيانات المحل وطلباته ورسايله وطلبات جيديا وفوري والمرتجعات\n• حساب الدخول بتاعه من Firebase Auth\n\nمفيش رجوع."))return;
+ const pw=askPass(); if(pw){toast("بيتحذف المحل من السيرفر…");apiDelete({mode:"shop",uid:uid,password:pw}).then(d=>{
+  if(d.ok){C.shops=(C.shops||[]).filter(x=>x._id!=uid);["orders","gedia","fawry","msgs","returns"].forEach(n=>{if(C[n])C[n]=C[n].filter(x=>x.uid!=uid)});alog("settings","حذف محل (سيرفر): "+nm);flush();refresh();toast("اتحذف المحل وحساباته — "+N(d.auth&&d.auth.deleted||0)+" حساب Auth");return}
+  if(d.status==401){toast(apiMsg(d));return}
+  if(d.status!=501){toast(apiMsg(d)+" — هحاول أمسح بيانات المتجر بس");}
+  shopWipeLocal(uid,nm)}) .catch(()=>shopWipeLocal(uid,nm)); return}
+ shopWipeLocal(uid,nm)};
+const shopWipeLocal=(uid,nm)=>{
  toast("بيتحذف المحل… متقفلش الصفحة");
  Promise.all(["orders","gedia","fawry","msgs","returns"].map(n=>shopWipeCol(n,uid).catch(()=>0)))
   .then(rs=>{const b=DB.batch();b.delete(DB.doc("shops/"+uid));b.delete(DB.doc("admins/"+uid));return b.commit().then(()=>rs)})
@@ -886,7 +897,14 @@ const delShop=uid=>{const sh=(C.shops||[]).find(x=>x._id==uid)||{};const nm=sh.n
    toast("اتحذف المحل ("+N(tot)+" سجل) — فاضل تمسح حساب الدخول من Firebase Console")})
   .catch(fail)};
 /* تصفير التطبيق: كل المحلات وكل البيانات، ويفضل الأدمن والإعدادات */
-const wipeApp=()=>{if(!wipeOk("تصفير التطبيق — هيتحذف كل حاجة نهائيًا:\n• كل المحلات\n• كل الطلبات والمرتجعات والمصروفات\n• المنتجات والتكاليف\n• طلبات جيديا وفوري والرسايل\n\nاللي هيفضل: حسابك كأدمن وإعدادات المتجر. مفيش رجوع."))return;
+const wipeApp=()=>{if(!wipeOk("تصفير التطبيق — هيتحذف كل حاجة نهائيًا:\n• كل المحلات وحسابات الدخول بتاعتها\n• كل الطلبات والمرتجعات والمصروفات\n• المنتجات والتكاليف\n• طلبات جيديا وفوري والرسايل\n\nاللي هيفضل: حسابك كأدمن وإعدادات المتجر. مفيش رجوع."))return;
+ const pw=askPass(); if(pw){toast("بيتصفّر من السيرفر…");apiDelete({mode:"all",password:pw,confirm:"حذف"}).then(d=>{
+  if(d.ok){alog("settings","تصفير التطبيق (سيرفر)");flush();toast("اتصفّر — "+N(d.auth&&d.auth.deleted||0)+" حساب Auth اتمسح");setTimeout(()=>location.reload(),1200);return}
+  if(d.status==401){toast(apiMsg(d));return}
+  if(d.status!=501){toast(apiMsg(d)+" — هكمل من المتصفح");}
+  wipeLocal()}).catch(()=>wipeLocal());return}
+ wipeLocal()};
+const wipeLocal=()=>{
  wipeRun(["orders","returns","expenses","products","costs","gedia","fawry","msgs","shops"],["stockLog","logs"],"تصفير التطبيق",()=>{setTimeout(()=>location.reload(),1200)}).catch(fail)};
 
 /* =====================  المديرين وحسابي  ===================== */
