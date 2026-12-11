@@ -865,6 +865,19 @@ html:root[data-t="custom"]:not([data-m="dark"]) #adm{--bg:#F3F5FA;--surf:#fff;--
 #adm .ax-chips::-webkit-scrollbar{display:none}
 #adm .dx-sb{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 #adm .dx-sb::-webkit-scrollbar{display:none}
+#adm .ax-chips{display:flex;gap:6px;overflow-x:auto;padding:12px 14px;background:#fff;border-bottom:1px solid #ECECEC;scrollbar-width:none}
+#adm .ax-chips::-webkit-scrollbar{display:none}
+#adm .ax-chips button{flex:none;height:38px;padding:0 18px;border-radius:19px;background:#ECECEC;border:0;font-size:13px;font-weight:700;color:#111;display:flex;align-items:center;gap:8px}
+#adm .ax-chips button.on{background:#000;color:#fff}
+#adm .ax-chips button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#adm .dx-chips{display:flex;gap:6px;overflow-x:auto;padding:0 0 12px;scrollbar-width:none}
+#adm .dx-chips::-webkit-scrollbar{display:none}
+#adm .dx-chips button{flex:none;height:36px;padding:0 16px;border-radius:18px;background:#fff;border:0;font-size:13px;font-weight:700;color:#111;display:flex;align-items:center;gap:8px}
+#adm .dx-chips button.on{background:#000;color:#fff}
+#adm .dx-chips .n{background:#EFEFEF;color:#6B6B6B;border-radius:9px;padding:2px 7px;font-size:11px;font-style:normal;font-weight:700}
+#adm .dx-chips button.on .n{background:#333;color:#fff}
+#adm .dx-row1 input[type=search]{height:40px;border:0;border-radius:20px;background:#fff;padding:0 42px 0 14px;font:500 14px inherit;outline:0;box-shadow:inset 0 0 0 1px #ECECEC}
+#adm .dx-row1 input[type=search]:focus{box-shadow:inset 0 0 0 1.5px #000}
 </style>
 <style id="fx">
 /* ===== حركة وتأثيرات ===== */
@@ -1813,7 +1826,7 @@ DB.doc("shops/"+id).set(rec).then(function(){try{localStorage.removeItem("omda-s
 function leaveNew(){var u=AU.currentUser,fresh=NEW&&NEW.fresh;NEW=null;FRESH=null;if(!u){render(1);return}if(fresh)u.delete().catch(function(){return AU.signOut()});else AU.signOut()}
 function gate(){if(!AU){openCk();return}if(!ME){AUTHV=true;GUEST=false;render(1);scrollTo(0,0);return}if(AD){toast("حساب المدير مش بيبعت طلبات");return}if(PAUSED){toast(PAUSEMSG||"الطلبات متوقفة مؤقتًا");return}if(ME.s.status=="blocked"){toast("الحساب موقوف، كلّمنا");return}if(ME.s.name)S.shop={n:ME.s.name,p:ME.s.phone,c:ME.s.city};openCk()}
 var ADMP=null;
-function loadAdmin(){if(window.ADM)return Promise.resolve();if(ADMP)return ADMP;ADMP=new Promise(function(ok,no){var e=document.createElement("script");e.src="admin.js?v=36";e.onload=function(){if(window.ADM)ok();else{ADMP=null;no(new Error("adm"))}};e.onerror=function(){ADMP=null;no(new Error("adm"))};document.head.appendChild(e)});return ADMP}
+function loadAdmin(){if(window.ADM)return Promise.resolve();if(ADMP)return ADMP;ADMP=new Promise(function(ok,no){var e=document.createElement("script");e.src="admin.js?v=37";e.onload=function(){if(window.ADM)ok();else{ADMP=null;no(new Error("adm"))}};e.onerror=function(){ADMP=null;no(new Error("adm"))};document.head.appendChild(e)});return ADMP}
 function openAdmin(){if(!AD){toast("غير مصرح: الحساب ده مش حساب إدارة");return}toast("بيحمّل لوحة الإدارة…");loadAdmin().then(function(){ADM.open(AD)}).catch(function(){toast("مقدرناش نحمّل لوحة الإدارة، جرّب تاني")})}
 function GC(){return '<button class="gc go" data-tab="gedia"><div><small>وكيل معتمد بمحافظة مطروح</small><h2>مكن جيديا للدفع الإلكتروني</h2><p>تمليك بـ '+fmt(GB)+' أو تأمين بـ '+fmt(GD)+'</p></div><span class="gt2">قدّم دلوقتي</span></button>'}
 function mHero(k,t,d){return '<header class="mp-hd"><img class="mp-logo" src="'+(k=="fw"?LGF:LGG)+'" alt="'+(k=="fw"?"فوري":"جيديا")+'" width="76" height="76"><div><h1>'+t+'</h1><span class="mp-ag">وكيل معتمد بمحافظة مطروح</span></div></header><p class="mp-d">'+d+'</p>'}
