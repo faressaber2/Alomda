@@ -188,13 +188,13 @@ const bdg=k=>BDG[k]?`<b class="bdg">${BDG[k]>=99?"٩٩+":N(BDG[k])}</b>`:"";
 const navUpd=()=>{const al=TABS.filter(t=>can(t[0]));const gr=[];al.forEach(t=>{if(gr.indexOf(t[3])<0)gr.push(t[3])});
  const s=$("snav"),d=$("dnav"),t=$("ax-t");
  if(SIMPLE){const mo_=x=>GRP[x]||x,mn=al.filter(x=>MAINT.includes(x[0])),rs=al.filter(x=>!MAINT.includes(x[0])&&x[0]!="cats"&&x[0]!="inventory"),op=MORE||rs.some(x=>x[0]==TAB),on_=x=>mo_(TAB)==x[0]?"on":"";
-  const sb=x=>`<button class="${on_(x)}" onclick="ADM.go('${x[0]}')"><span>${x[2]}</span><em>${x[1]}</em>${bdg(x[0])}</button>`,cb=x=>`<button class="${on_(x)}" onclick="ADM.go('${x[0]}')">${x[2]} ${x[1]}${bdg(x[0])}</button>`;
+  const sb=x=>`<button class="${on_(x)}" onclick="ADM.go('${x[0]}')"><span>${x[2]}</span><em>${x[1]}</em>${bdg(x[0])}</button>`,cb=x=>`<button class="${on_(x)}" onclick="ADM.go('${x[0]}')">${ICO(x[2])}<span>${x[1]}</span>${bdg(x[0])}</button>`;
   /* الوضع المبسّط: ٥ تبويبات + زر "المزيد" بيفتح الباقي */
   if(s)s.innerHTML="";
   if(d)d.innerHTML=al.map(cb).join("");
   if(t){const x=TABS.find(y=>y[0]==TAB);t.textContent=x?x[1]:""}return}
  if(s)s.innerHTML=gr.map(g=>`<div class="ax-g">${g}</div>`+al.filter(t=>t[3]==g).map(t=>`<button class="${t[0]==TAB?"on":""}" onclick="ADM.go('${t[0]}')"><span>${t[2]}</span><em>${t[1]}</em>${bdg(t[0])}</button>`).join("")).join("");
- if(d)d.innerHTML=al.map(t=>`<button class="${t[0]==TAB?"on":""}" onclick="ADM.go('${t[0]}')">${t[2]} ${t[1]}${bdg(t[0])}</button>`).join("");
+ if(d)d.innerHTML=al.map(t=>`<button class="${t[0]==TAB?"on":""}" onclick="ADM.go('${t[0]}')">${ICO(t[2])}<span>${t[1]}</span>${bdg(t[0])}</button>`).join("");
  if(t){const x=TABS.find(y=>y[0]==TAB);t.textContent=x?x[1]:""}};
 const shell=()=>`<div class="ax"><aside class="ax-side"><div class="ax-brand">العمدة<small>لوحة الإدارة</small></div><div id="snav"></div></aside><div class="ax-main"><div class="top"><button class="ib" onclick="ADM.close()" aria-label="المتجر"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><div class="ttl">لوحة التحكم</div><button class="ib" onclick="ADM.close()" aria-label="خروج"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg></button></div><div class="adt" id="dnav"></div><div id="ax-warn" class="ax-warn" hidden></div><div id="v"></div></div></div><div id="mdl"></div><div class="sbar" id="sbar"></div>`;
 const authOK=()=>{try{return !!(window.firebase&&firebase.auth&&firebase.auth().currentUser)}catch(e){return false}};
