@@ -357,7 +357,7 @@ const NXT={new:["processing","▶️ ابدأ التجهيز"],processing:["ship
 let OD=null;
 const ordClose=()=>{const e=$("ordv");if(e)e.remove();OD=null};
 const ordOpen=id=>{OD=id;ordDraw()};
-const ordDraw=()=>{const o=oById(OD);if(!o)return ordClose();
+const ordDraw=()=>{const o=oById(OD);if(!o)return ordClose();if(!o.inv&&ok(o)){try{autoInv(o._id)}catch(e){}}
  const s=o.shop||{},rv=retVal(o._id),paid=r2(o.paid||0),net=r2((o.total||0)-rv),dv=due(o),R=(C.returns||[]).filter(r=>r.oid==o._id);
  let e=$("ordv");if(!e){e=document.createElement("div");e.id="ordv";$("adm").appendChild(e)}
  const invChip=o.inv?(String(o.inv.no)===sid(o._id)?`<span class="odc ${ok(o)?"":"odc-off"}">فاتورة = طلب ${sid(o._id)}</span>`:`<span class="odc ${ok(o)?"":"odc-off"}">فاتورة ${invNo(o.inv.no)} · طلب ${sid(o._id)}</span>`):`<span class="odc odc-off">مفيش فاتورة</span>`;
@@ -392,7 +392,7 @@ const ocard=o=>{const s=o.shop||{},rv=retVal(o._id),paid=r2(o.paid||0),net=r2((o
 /* تغيير حالة الطلب مع خصم/إرجاع المخزون */
 const chgStatus=(id,v)=>{const ref=DB.doc("orders/"+id);return ref.get().then(d=>{const o=d.data()||{},dc=["processing","shipped","done"].indexOf(v)>-1,sg=(dc&&!o.stk)?-1:((v=="new"||v=="cancelled")&&o.stk)?1:0,b=DB.batch();let ch=Promise.resolve(0);
  if(!sg){b.update(ref,{status:v})}else{const m={};(o.items||[]).forEach(i=>{m[i.id]=(m[i.id]||0)+i.q*sg});ch=stockOps(b,m,(sg<0?"خصم طلب ":"إرجاع طلب ")+sid(id));b.update(ref,{status:v,stk:sg<0})}
- return ch.then(n=>b.commit().then(()=>{alog("order","طلب "+sid(id)+" ("+((o.shop||{}).n||"")+") ← "+stn(v));if((v=="shipped"||v=="done")&&!o.inv){try{issueInv(id).then(()=>{try{refresh();if(TAB=="orders")olst()}catch(e){}}).catch(()=>{})}catch(e){}}try{if(o.uid&&v!==o.status){const tx=PUSH_TXT[v];if(tx)pushNotify(o.uid,tx.t,tx.b(sid(id)),{order:id,status:v});else pushNotify(o.uid,"تحديث على طلبك","في تحديث على طلب رقم "+sid(id),{order:id,status:v})}}catch(e){}const r={n,sg};if((v=="shipped"||v=="done")&&!o.inv)return issueInv(id).then(()=>r,e=>{console.error(e);toast("الحالة اتغيّرت بس الفاتورة ما اتعملتش");return r});return r}))})};
+ return ch.then(n=>b.commit().then(()=>{alog("order","طلب "+sid(id)+" ("+((o.shop||{}).n||"")+") ← "+stn(v));if(v=="shipped"||v=="done"){try{autoInv(id)}catch(e){}}try{if(o.uid&&v!==o.status){const tx=PUSH_TXT[v];if(tx)pushNotify(o.uid,tx.t,tx.b(sid(id)),{order:id,status:v});else pushNotify(o.uid,"تحديث على طلبك","في تحديث على طلب رقم "+sid(id),{order:id,status:v})}}catch(e){}const r={n,sg};if((v=="shipped"||v=="done")&&!o.inv)return issueInv(id).then(()=>r,e=>{console.error(e);toast("الحالة اتغيّرت بس الفاتورة ما اتعملتش");return r});return r}))})};
 
 /* إشعار ويب للعميل لما حالة طلبه تتغير — بيمر على /api/push (OneSignal) بالتوكن بتاع الأدمن */
 const pushNotify=(uid,title,body,data)=>{try{
@@ -470,6 +470,8 @@ const issueInv=id=>{const ref=DB.doc("orders/"+id),sref=DB.doc("settings/main");
  return DB.runTransaction(t=>Promise.all([t.get(ref),t.get(sref)]).then(([od,sd])=>{const o=od.data();if(!o)throw new Error("الطلب مش موجود");if(o.inv){fresh=0;return o.inv}
   const no=(+((sd.exists?sd.data():{}).invNo)||0)+1,iv={no:sid(id),at:Date.now(),by:ME.name};fresh=1;t.set(sref,{invNo:no},{merge:true});t.update(ref,{inv:iv});return iv}))
  .then(iv=>{const o=oById(id);if(o)o.inv=iv;if(fresh){alog("order","إصدار فاتورة "+invNo(iv.no)+" لطلب "+sid(id));flush()}return iv})};
+const AUTOI={};
+const autoInv=id=>{const o=oById(id);if(!o||!ok(o)||o.inv||AUTOI[id])return Promise.resolve();AUTOI[id]=1;return issueInv(id).then(()=>{delete AUTOI[id];try{refresh();if(TAB=="orders")olst();if(OD==id)ordDraw()}catch(e){}}).catch(()=>{delete AUTOI[id]})};
 const invData=o=>{const k=ckey(o),prev=(C.orders||[]).filter(x=>x._id!=o._id&&ckey(x)==k&&isRec(x)&&+tsd(x)<+tsd(o)).reduce((s,x)=>s+due(x),0);
  return[Object.assign({},o,{id:o._id}),{ret:retVal(o._id),prev:Math.max(0,r2(prev))}]};
 const invWa=o=>{const rv=retVal(o._id);return wa((o.shop||{}).p,"فاتورة "+invNo(o.inv.no)+" من العمدة\nالمحل: "+((o.shop||{}).n||"")+"\n\n"+(o.items||[]).map(i=>i.n+" × "+i.q+" = "+F(i.q*i.price)).join("\n")+"\n\n"+(o.disc?"الخصم: "+F(o.disc)+"\n":"")+(o.ship?"الشحن: "+F(o.ship)+"\n":"")+(rv?"المرتجعات: "+F(rv)+"\n":"")+"الإجمالي: "+F((o.total||0)-rv)+"\nالمدفوع: "+F(o.paid||0)+"\nالمتبقي: "+F(Math.max(0,due(o))))};
