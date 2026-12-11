@@ -360,16 +360,23 @@ const ordOpen=id=>{OD=id;ordDraw()};
 const ordDraw=()=>{const o=oById(OD);if(!o)return ordClose();
  const s=o.shop||{},rv=retVal(o._id),paid=r2(o.paid||0),net=r2((o.total||0)-rv),dv=due(o),R=(C.returns||[]).filter(r=>r.oid==o._id);
  let e=$("ordv");if(!e){e=document.createElement("div");e.id="ordv";$("adm").appendChild(e)}
- const invB=o.inv?`<div class="r"><b dir="ltr">${invNo(o.inv.no)}</b>${!ok(o)?bdc("ملغاة","err"):dv>0.5?bdc("متبقي "+F(dv),"warn"):bdc("خالصة","ok")}</div><p>اتصدرت ${fd(o.inv.at)} · قيمة ${F(net)} · مدفوع ${F(paid)}</p>`:`<p class="mut">لسه مفيش فاتورة على الطلب ده. بتتصدر أوتوماتيك لما يتشحن أو يتسلم.</p>`;
- const retB=R.length?R.map(r=>`<div class="r"><b>${F(r.total||0)}</b>${r.status=="done"?bdc("اتستلم ورجع للمخزون","ok"):bdc("معلّق","warn")}</div><p>${fd(r.at||r.createdAt||Date.now())}${r.reason?" · "+E(r.reason):""}${(r.items||[]).length?" · "+N(r.items.length)+" صنف رجع":""}</p>`).join(""):`<p class="mut">مفيش مرتجع على الطلب ده.</p>`;
+ const invChip=o.inv?`<span class="odc ${ok(o)?"":"odc-off"}">${invNo(o.inv.no)}</span>`:`<span class="odc odc-off">مفيش فاتورة</span>`;
+ const retChip=R.length?`<span class="odc ${R.some(r=>r.status=="done")?"odc-ok":"odc-warn"}">مرتجع ${F(rv)}</span>`:`<span class="odc odc-off">مفيش مرتجع</span>`;
  e.innerHTML=`<div class="odh"><button class="ib" onclick="ADM.ordClose()" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl">طلب ${sid(o._id)}</div><span style="width:38px"></span></div>
  <div class="odb">
-  <div class="c"><div class="r"><div><b>${E(s.n||"")}</b><small>${E(s.p||"")}${s.c?" · "+E(s.c):""}</small></div><span class="dx-t dx-t-${E(o.status)}">${stn(o.status)}</span></div><p>${fdt(+tsd(o))}${o.manual?" · يدوي":""}</p>${o.note?`<p>ملاحظة العميل: ${E(o.note)}</p>`:""}${o.anote?`<p class="an">${E(o.anote)}</p>`:""}</div>
-  <div class="c"><div class="r"><b>الأصناف</b><small>${N((o.items||[]).length)}</small></div><ul>${(o.items||[]).map(i=>`<li>${E(i.n)} × ${N(i.q)} <small>= ${F(i.q*i.price)}</small></li>`).join("")}</ul><div class="ot"><span>المجموع ${F(o.sub)}</span>${o.disc?`<span>خصم −${F(o.disc)}</span>`:""}<span>شحن ${o.ship?F(o.ship):"مجاني"}</span>${rv?`<span class="dx-dn">مرتجع −${F(rv)}</span>`:""}<b>الإجمالي ${F(net)}</b></div><div class="r" style="margin-top:8px"><small>مدفوع ${F(paid)}</small><small class="${dv>0?"dx-dn":"dx-up"}">${dv>0?"متبقي "+F(dv):dv<0?"رصيد للعميل "+F(-dv):"خالص"}</small></div></div>
-  <div class="c"><div class="r"><b>الفاتورة</b></div>${invB}</div>
-  <div class="c"><div class="r"><b>المرتجع</b></div>${retB}</div>
-  <div class="oa" style="flex-wrap:wrap">${ok(o)?`<button class="b2" onclick="ADM.payM('${o._id}')">دفعة</button>`:""}<button class="b2" onclick="ADM.invoice('${o._id}')">${o.inv?"عرض الفاتورة":"إصدار فاتورة"}</button>${ok(o)?`<button class="b2" onclick="ADM.newRet('${o._id}')">مرتجع</button>`:""}<button class="b2" onclick="ADM.onote('${o._id}')">ملاحظة</button><select onchange="ADM.setO('${o._id}',this.value)" aria-label="حالة الطلب">${ST.map(x=>`<option value="${x[0]}"${x[0]==o.status?" selected":""}>${x[1]}</option>`).join("")}</select></div>
+  <div class="c od-main"><div class="r"><div><b>${E(s.n||"")}</b><small>${E(s.p||"")}${s.c?" · "+E(s.c):""}</small></div><span class="dx-t dx-t-${E(o.status)}">${stn(o.status)}</span></div>
+   <p>${fdt(+tsd(o))}${o.manual?" · يدوي":""}${o.note?" · ملاحظة العميل: "+E(o.note):""}</p>
+   <ul>${(o.items||[]).map(i=>`<li>${E(i.n)} × ${N(i.q)} <small>= ${F(i.q*i.price)}</small></li>`).join("")}</ul></div>
+  <div class="c od-money"><div class="odm"><small>الإجمالي</small><b>${F(net)}</b></div><div class="odm"><small>مرتجع</small><b>${rv?F(rv):"—"}</b></div><div class="odm"><small>مدفوع</small><b>${F(paid)}</b></div><div class="odm odm-big"><small>المتبقي</small><b class="${dv>0?"dx-dn":"dx-up"}">${dv>0?F(dv):dv<0?"رصيد "+F(-dv):"خالص"}</b></div></div>
+  <button class="od-row" onclick="ADM.invoice('${o._id}')"><span>الفاتورة</span>${invChip}<span class="od-ar">›</span></button>
+  <button class="od-row" onclick="ADM.ordRet('${o._id}')"><span>المرتجع</span>${retChip}<span class="od-ar">›</span></button>
+  <div class="oa od-actions">${dv>0?`<button class="b" onclick="ADM.payM('${o._id}')">دفعة</button>`:`<button class="b" onclick="ADM.invoice('${o._id}')">${o.inv?"عرض الفاتورة":"إصدار فاتورة"}</button>`}<button class="b2" onclick="ADM.invoice('${o._id}')">${o.inv?"الفاتورة":"إصدار فاتورة"}</button><button class="b2" onclick="ADM.newRet('${o._id}')">مرتجع</button><button class="b2" onclick="ADM.onote('${o._id}')">ملاحظة</button><select onchange="ADM.setO('${o._id}',this.value)" aria-label="حالة الطلب">${ST.map(x=>`<option value="${x[0]}"${x[0]==o.status?" selected":""}>${x[1]}</option>`).join("")}</select></div>
  </div>`;
+};
+const ordRet=id=>{const o=oById(id);if(!o)return;const R=(C.returns||[]).filter(r=>r.oid==id);
+ if(!R.length)return newRet(id);
+ const rows=R.map(r=>`<div class="r" style="padding:6px 0;border-bottom:1px solid #EFEFEF"><div><b>${F(r.total||0)}</b><small style="display:block;color:#667">${fd(r.at||r.createdAt||Date.now())}${r.reason?" · "+E(r.reason):""}</small></div>${r.status=="done"?bdc("اتستلم","ok"):bdc("معلّق","warn")}</div>`).join("");
+ mdl("مرتجعات الطلب "+sid(id),rows+`<div class="oa" style="margin-top:12px"><button class="b" onclick="ADM.cm();ADM.newRet('${id}')">+ مرتجع جديد</button></div>`);
 };
 const ocard=o=>{const s=o.shop||{},rv=retVal(o._id),paid=r2(o.paid||0),net=r2((o.total||0)-rv),dv=due(o),ps=opay(o),pn=PAYN[ps];
  return `<div class="c oc" onclick="ADM.ordOpen('${o._id}')"><div class="r"><div><b>${E(s.n)}</b> <small>${sid(o._id)}${o.manual?" · يدوي":""}</small></div><span class="dx-t dx-t-${E(o.status)}">${stn(o.status)}</span>${rv>0?`<span class="dx-t" style="background:#FDECEC;color:#B3261E">مرتجع ${F(rv)}</span>`:""}</div>
@@ -1090,7 +1097,7 @@ const cpnDel=code=>{if(!confirm("حذف الكوبون "+code+"؟"))return;const
  DB.doc("settings/main").set({coupons:L},{merge:true}).then(()=>{C.settings=Object.assign(C.settings||{},{coupons:L});alog("coupon","حذف كوبون: "+code);flush();bumpPV();toast("اتحذف");refresh()}).catch(fail)};
 
 window.ADM={tab:()=>TAB,more,open:m=>{ME=m;try{if(window.firebase&&firebase.auth&&!ADMW){ADMW=1;firebase.auth().onAuthStateChanged(function(){try{warnUpd();authGate()}catch(e){}})} }catch(e){}const f=TABS.filter(t=>can(t[0]))[0];TAB=f?f[0]:"me";PQ=[];try{localStorage.removeItem("omda-adm-simple")}catch(e){}window.__admM=document.documentElement.getAttribute("data-m")||"light";document.documentElement.setAttribute("data-m","light");$("adm").hidden=false;draw()},close:()=>{dashUnlive();$("adm").hidden=true;document.documentElement.setAttribute("data-m",window.__admM||"light");closeM()},seedIfEmpty,cm:closeM,cpnNew:()=>cpnM(),pfcat,cpLink,dupP,pTools,cpnEdit:c=>cpnM(cpnArr().filter(x=>String(x.code).toUpperCase()==String(c).toUpperCase())[0]),cpnT,cpnGen,cpnSave,cpnTog,cpnDel,
- go,gs,gOrd,gCust,gProd,dPer,ordOpen,ordClose,newOrder,newRet,expOrders,
+ go,gs,gOrd,gCust,gProd,dPer,ordOpen,ordClose,ordRet,newOrder,newRet,expOrders,
  oq,of:of_,ost,omore,setO,payM,savePay,delPay,invoice,onote,edAdd,edQ,edP,edDel,saveOrder,cuCh,
  rq,rf,rst,rmore,setR,printRet,expRet,retOrd,retAll,rsnCh,saveRet,
  skFor,skIn,skKey,skWhy,skSave,skUndo,skSt,skFilt,skLog,skPrint,skReorder,expInv,csvLog,
