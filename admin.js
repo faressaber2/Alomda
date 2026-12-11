@@ -192,11 +192,11 @@ const navUpd=()=>{const al=TABS.filter(t=>can(t[0]));const gr=[];al.forEach(t=>{
   /* الوضع المبسّط: ٥ تبويبات + زر "المزيد" بيفتح الباقي */
   if(s)s.innerHTML="";
   if(d)d.innerHTML=al.map(cb).join("");
-  if(t){const x=TABS.find(y=>y[0]==TAB);t.textContent=x?x[1]:""}return}
+  if(t){const x=TABS.find(y=>y[0]==TAB);let lb=x?x[1]:"";if(!lb){for(const g in SUBS){const f=(SUBS[g]||[]).find(z=>z[0]==TAB);if(f){lb=f[1];break}}}t.textContent=lb||"لوحة التحكم"}return}
  if(s)s.innerHTML=gr.map(g=>`<div class="ax-g">${g}</div>`+al.filter(t=>t[3]==g).map(t=>`<button class="${t[0]==TAB?"on":""}" onclick="ADM.go('${t[0]}')"><span>${t[2]}</span><em>${t[1]}</em>${bdg(t[0])}</button>`).join("")).join("");
  if(d)d.innerHTML=al.map(t=>`<button class="${t[0]==TAB?"on":""}" data-brand="${t[0]=='fawry'?'fawry':t[0]=='gedia'?'gedia':''}" onclick="ADM.go('${t[0]}')">${ICO(t[2])}<span>${t[1]}</span>${bdg(t[0])}</button>`).join("");
- if(t){const x=TABS.find(y=>y[0]==TAB);t.textContent=x?x[1]:""}};
-const shell=()=>`<div class="ax"><aside class="ax-side"><div class="ax-brand">العمدة<small>لوحة الإدارة</small></div><div id="snav"></div></aside><div class="ax-main"><div class="top"><button class="ib" onclick="ADM.close()" aria-label="المتجر"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><div class="ttl">لوحة التحكم</div><button class="ib" onclick="ADM.close()" aria-label="خروج"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg></button></div><div class="adt" id="dnav"></div><div id="ax-warn" class="ax-warn" hidden></div><div id="v"></div></div></div><div id="mdl"></div><div class="sbar" id="sbar"></div>`;
+ if(t){const x=TABS.find(y=>y[0]==TAB);let lb=x?x[1]:"";if(!lb){for(const g in SUBS){const f=(SUBS[g]||[]).find(z=>z[0]==TAB);if(f){lb=f[1];break}}}t.textContent=lb||"لوحة التحكم"}};
+const shell=()=>`<div class="ax"><aside class="ax-side"><div class="ax-brand">العمدة<small>لوحة الإدارة</small></div><div id="snav"></div></aside><div class="ax-main"><div class="top"><button class="ib" onclick="ADM.close()" aria-label="المتجر"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><div class="ttl" id="ax-t">لوحة التحكم</div><button class="ib" onclick="ADM.close()" aria-label="خروج"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg></button></div><div class="adt" id="dnav"></div><div id="ax-warn" class="ax-warn" hidden></div><div id="v"></div></div></div><div id="mdl"></div><div class="sbar" id="sbar"></div>`;
 const authOK=()=>{try{return !!(window.firebase&&firebase.auth&&firebase.auth().currentUser)}catch(e){return false}};
 /* شريط بيقول صريح إن اللي معروض مش من قاعدة البيانات، وقفل بيمنع أي تعديل من غير جلسة */
 const warnUpd=()=>{const w=$("ax-warn");if(!w)return;
