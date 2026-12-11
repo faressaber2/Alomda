@@ -910,7 +910,7 @@ const lgf=(k,v)=>{LG[k]=v;LG.lim=60;lglst()};
 const lgK=k=>{LG.k=k;LG.lim=60;V.logs()};
 const lgmore=()=>{if(LG.lim>=(C.logs||[]).length&&(C.logs||[]).length>=(LIM.logs||100)){more("logs");return}LG.lim+=60;lglst()};
 const lglst=()=>{const q=LG.q.trim().toLowerCase(),L=(C.logs||[]).filter(x=>(LG.k=="all"||x.k==LG.k)&&(LG.u=="all"||x.by==LG.u)&&(!q||(x.t||"").toLowerCase().indexOf(q)>-1));
- $("lst").innerHTML=L.length?L.slice(0,LG.lim).map(x=>`<div class="c dx-r" style="padding:10px 14px"><span style="font-size:22px">${(LK[x.k]||["•"])[0]}</span><div class="dx-i"><h3 style="white-space:normal">${E(x.t)}</h3><small>${E(x.by||"")} · ${fdt(+tsd(x))}</small></div></div>`).join("")+(L.length>LG.lim?`<button class="b2" style="width:100%" onclick="ADM.lgmore()">عرض المزيد (${N(L.length-LG.lim)})</button>`:""):'<p class="e">مفيش نشاط متسجّل لسه. بيتسجّل تلقائيًا من دلوقتي.</p>'};
+ $("lst").innerHTML=L.length?L.slice(0,LG.lim).map(x=>`<div class="c dx-r" style="padding:10px 14px"><span class="tki">${ICO((LK[x.k]||["•"])[0])}</span><div class="dx-i"><h3 style="white-space:normal">${E(x.t)}</h3><small>${E(x.by||"")} · ${fdt(+tsd(x))}</small></div></div>`).join("")+(L.length>LG.lim?`<button class="b2" style="width:100%" onclick="ADM.lgmore()">عرض المزيد (${N(L.length-LG.lim)})</button>`:""):'<p class="e">مفيش نشاط متسجّل لسه. بيتسجّل تلقائيًا من دلوقتي.</p>'};
 const logCsv=()=>{const R=[["الوقت","النوع","العملية","بواسطة"]];(C.logs||[]).forEach(x=>R.push([new Date(tsd(x)).toLocaleString("ar-EG"),(LK[x.k]||["",x.k])[1],x.t,x.by]));csv("activity-log",R)};
 
 /* =====================  الإعدادات  ===================== */
@@ -1322,8 +1322,8 @@ const asstQuick = k => {
 
 const asstWelcome = () =>
   '<div style="text-align:center;padding:16px 4px 6px">' +
-    '<span style="display:inline-grid;place-items:center;width:74px;height:74px;border-radius:50%;background:#111;color:#fff;font-size:32px;box-shadow:0 6px 18px rgba(0,0,0,.12)">✨</span>' +
-    '<h2 style="margin:12px 0 6px;font-size:21px;color:#111">أهلاً بيك 👋</h2>' +
+    '<span style="display:inline-grid;place-items:center;width:74px;height:74px;border-radius:50%;background:#111;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.12)"><svg viewBox="0 0 24 24" style="width:34px;height:34px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18 16l.9 2.1L21 19l-2.1.9L18 22l-.9-2.1L15 19l2.1-.9z"/></svg></span>' +
+    '<h2 style="margin:12px 0 6px;font-size:21px;color:#111">أهلاً بيك</h2>' +
     '<p style="margin:0 auto;max-width:330px;color:#5b6b7a;font-size:13px;line-height:1.8">أنا مساعدك الذكي، بغيّر المتجر بالكلام، وبطلب تأكيدك قبل التنفيذ.</p>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 12px;text-align:right">' +
       asstCard("addp", "➕", "منتجات وأقسام", "أضيف وأعدّل وأحذف") +
