@@ -47,7 +47,7 @@ function slimDoc(doc) {
 
 function buildContextBlock(context) {
   const ctx = context && typeof context === 'object' ? context : {};
-  if (ctx.snapshot && typeof ctx.snapshot === 'object') {
+  if (ctx.snapshot && (ctx.snapshot === true || typeof ctx.snapshot === 'object')) {
     const ids = Array.isArray(ctx.ids) ? ctx.ids : [];
     return `لقطة بيانات المتجر (كل الأرقام دي محسوبة من بيانات اللوحة نفسها):\n${JSON.stringify(ctx.snapshot)}\n` +
       (ids.length ? `\nالمنتجات (id واسم بس، للعمليات المطلوبة):\n${JSON.stringify(ids)}\n` : '') +
@@ -127,7 +127,7 @@ function validateActions(actions, context, confirmDeleteAll) {
   const idsByCollection = {};
   for (const c of COLLECTIONS) {
     const arr = Array.isArray(context?.[c]) ? context[c] : (c === 'products' && Array.isArray(context?.ids) ? context.ids : []);
-    idsByCollection[c] = new Set(arr.map((d) => d && (d.id || d._id)).filter(Boolean));
+    idsByCollection[c] = new Set(arr.map((d) => { const v = d && (d.id != null ? d.id : d._id); return v == null || v === '' ? null : String(v); }).filter(Boolean));
   }
 
   if (actions.length > MAX_ACTIONS) {
@@ -189,7 +189,8 @@ function validateActions(actions, context, confirmDeleteAll) {
       continue;
     }
 
-    const id = typeof a.id === 'string' ? a.id.trim() : '';
+    const idRaw = typeof a.id === 'number' ? a.id : (typeof a.id === 'string' ? a.id.trim() : '');
+    const id = idRaw === '' || idRaw == null ? '' : String(idRaw);
     if (!id) {
       problems.push(`${op} من غير id`);
       continue;
@@ -205,9 +206,9 @@ function validateActions(actions, context, confirmDeleteAll) {
         problems.push('update من غير data');
         continue;
       }
-      clean.push({ op, collection, id, data });
+      clean.push({ op, collection, id: idRaw, data });
     } else {
-      clean.push({ op, collection, id });
+      clean.push({ op, collection, id: idRaw });
     }
   }
   return { actions: clean, problems };
