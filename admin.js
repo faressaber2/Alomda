@@ -95,8 +95,8 @@ const LIM={orders:1000,returns:500,expenses:600,logs:100,stockLog:400,gedia:300,
 const PCK="adm-pc3",PCTTL=10*60*1000;
 const pcSave=()=>{try{localStorage.setItem(PCK,JSON.stringify({at:Date.now(),l:C.products||[]}))}catch(e){}};
 const pcLoad=()=>{try{const o=JSON.parse(localStorage.getItem(PCK)||"null");if(o&&o.l&&o.l.length&&Date.now()-(o.at||0)<PCTTL){const l=o.l;l.forEach(catFix);l.sort((a,b)=>a.id-b.id);C.products=l;PMAP={};l.forEach(p=>PMAP[p.id]=p);LT.products=Date.now();return true}}catch(e){}return false};
-const useSnap=()=>fetch("./catalog.json",{cache:"no-store"}).then(r=>r.json()).then(o=>{const l=(o&&o.products)||[];if(!l.length)throw 0;l.forEach(catFix);l.sort((a,b)=>a.id-b.id);C.products=l;PMAP={};l.forEach(p=>PMAP[p.id]=p);delete ERR.products;try{SNAPB=(o&&o.at)||1}catch(e){}});
-const DS={};let SNAPB=null;
+const useSnap=()=>fetch("./catalog.json",{cache:"no-store"}).then(r=>r.json()).then(o=>{const l=(o&&o.products)||[];if(!l.length)throw 0;l.forEach(catFix);l.sort((a,b)=>a.id-b.id);C.products=l;PMAP={};l.forEach(p=>PMAP[p.id]=p);delete ERR.products;try{SNAPB=(o&&o.at)||1}catch(e){}try{warnUpd();authGate()}catch(e){}});
+const DS={};let SNAPB=null;let ADMW=0;
 const more=n=>{if(!DB)return;let q=DB.collection(n);if(ORDERED[n])q=q.orderBy("createdAt","desc");if(DS[n])q=q.startAfter(DS[n]);q=q.limit(LIM[n]||100);
  q.get().then(s=>{if(!s.size){toast("مفيش المزيد");return}const l=[];s.forEach(d=>{const x=d.data();x._id=d.id;l.push(x)});DS[n]=s.docs[s.docs.length-1]||null;C[n]=(C[n]||[]).concat(l);
   if(n=="products"){l.forEach(catFix);C[n].sort((a,b)=>a.id-b.id);l.forEach(p=>PMAP[p.id]=p);pcSave()}
@@ -105,9 +105,9 @@ const ld=n=>{
  if(n=="settings")return DB.doc("settings/main").get().then(d=>{C.settings=d.exists?d.data():{};if(C.settings.cats){useCats(C.settings.cats);(C.products||[]).forEach(catFix)}delete ERR[n]}).catch(e=>{C.settings=C.settings||{};ERR[n]=e.code||"err"}).then(()=>{LT[n]=Date.now()});
  let q=DB.collection(n);if(ORDERED[n])q=q.orderBy("createdAt","desc");if(LIM[n])q=q.limit(LIM[n]);
  return q.get().then(s=>{DS[n]=s.docs[s.docs.length-1]||null;const l=[];s.forEach(d=>{const x=d.data();x._id=d.id;l.push(x)});C[n]=l;delete ERR[n];
-  if(n=="products"){l.forEach(catFix);l.sort((a,b)=>a.id-b.id);PMAP={};l.forEach(p=>PMAP[p.id]=p);pcSave()}
+  if(n=="products"){l.forEach(catFix);l.sort((a,b)=>a.id-b.id);PMAP={};l.forEach(p=>PMAP[p.id]=p);pcSave();SNAPB=null}
   if(n=="costs"){CM={};l.forEach(x=>{if(typeof x.c=="number")CM[x._id]=x.c})}
- }).catch(e=>{if(n=="products"){return useSnap().catch(()=>{C[n]=C[n]||[];ERR[n]=e.code||e.message||"err"})}C[n]=C[n]||[];ERR[n]=e.code||e.message||"err"}).then(()=>{LT[n]=Date.now()})};
+ }).catch(e=>{if(n=="products"){return useSnap().catch(()=>{C[n]=C[n]||[];ERR[n]=e.code||e.message||"err"})}C[n]=C[n]||[];ERR[n]=e.code||e.message||"err"}).then(()=>{LT[n]=Date.now();try{warnUpd()}catch(e){}})};
 const need=(names,cb,force)=>{if(names.indexOf("products")>-1&&!LT.products)pcLoad();if(names.indexOf("products")>-1&&!LT.settings){ld("settings").then(()=>need(names,cb,force));return}const t=Date.now(),todo=names.filter(n=>force||!LT[n]||t-LT[n]>6e5);if(!todo.length){cb();return}Promise.all(todo.map(ld)).then(cb)};
 const inv=(...n)=>n.forEach(x=>{delete LT[x]});
 const vw=(names,fn,force)=>{const tab=TAB,v=$("v");if(!v)return;const t=Date.now();if(force||names.some(n=>!LT[n]||t-LT[n]>6e5))v.innerHTML=skAdm();need(names,()=>{if(tab!=TAB||!$("v"))return;try{fn();subnav()}catch(e){console.error(e);$("v").innerHTML='<p class="e">حصل خطأ في العرض: '+E(e.message)+'</p>'}},force)};
@@ -196,8 +196,18 @@ const navUpd=()=>{const al=TABS.filter(t=>can(t[0]));const gr=[];al.forEach(t=>{
  if(s)s.innerHTML=gr.map(g=>`<div class="ax-g">${g}</div>`+al.filter(t=>t[3]==g).map(t=>`<button class="${t[0]==TAB?"on":""}" onclick="ADM.go('${t[0]}')"><span>${t[2]}</span><em>${t[1]}</em>${bdg(t[0])}</button>`).join("")).join("");
  if(d)d.innerHTML=al.map(t=>`<button class="${t[0]==TAB?"on":""}" onclick="ADM.go('${t[0]}')">${t[2]} ${t[1]}${bdg(t[0])}</button>`).join("");
  if(t){const x=TABS.find(y=>y[0]==TAB);t.textContent=x?x[1]:""}};
-const shell=()=>`<div class="ax"><aside class="ax-side"><div class="ax-brand">العمدة<small>لوحة الإدارة</small></div><div id="snav"></div></aside><div class="ax-main"><div class="ax-head"><button class="b2 ax-ic" onclick="ADM.close()" aria-label="خروج من لوحة التحكم">⇥</button><b>لوحة التحكم</b><b id="ax-t" hidden></b><button class="b2 ax-ic" onclick="ADM.close()" aria-label="رجوع">›</button></div><div class="ax-chips" id="dnav"></div><div id="v"></div></div></div><div id="mdl"></div><div class="sbar" id="sbar"></div>`;
-const draw=()=>{$("adm").innerHTML=shell();navUpd();V[TAB]();loadBadges()};
+const shell=()=>`<div class="ax"><aside class="ax-side"><div class="ax-brand">العمدة<small>لوحة الإدارة</small></div><div id="snav"></div></aside><div class="ax-main"><div class="ax-head"><button class="b2 ax-ic" onclick="ADM.close()" aria-label="خروج من لوحة التحكم">⇥</button><b>لوحة التحكم</b><b id="ax-t" hidden></b><button class="b2 ax-ic" onclick="ADM.close()" aria-label="رجوع">›</button></div><div id="ax-warn" class="ax-warn" hidden></div><div class="ax-chips" id="dnav"></div><div id="v"></div></div></div><div id="mdl"></div><div class="sbar" id="sbar"></div>`;
+const authOK=()=>{try{return !!(window.firebase&&firebase.auth&&firebase.auth().currentUser)}catch(e){return false}};
+/* شريط بيقول صريح إن اللي معروض مش من قاعدة البيانات، وقفل بيمنع أي تعديل من غير جلسة */
+const warnUpd=()=>{const w=$("ax-warn");if(!w)return;
+ if(!authOK()){w.innerHTML='<b>الجلسة انتهت.</b> التعديلات مش هتتحفظ. سجّل الدخول تاني.';w.hidden=false;return}
+ if(SNAPB){w.innerHTML='<b>المنتجات دي من نسخة الكتالوج الثابتة (catalog.json) مش من قاعدة البيانات.</b> أي تعديل هنا مش هيتحفظ.';w.hidden=false;return}
+ w.hidden=true;w.innerHTML=''};
+const authGate=()=>{const a=$("adm");if(!a||a.hidden)return;const old=$("ax-lock");if(authOK()){if(old)old.remove();return}
+ if(old)return;const d=document.createElement("div");d.id="ax-lock";d.className="ax-lock";
+ d.innerHTML='<div><p>الجلسة انتهت، واللوحة مش هتحفظ أي تعديل من غير تسجيل دخول.</p><button class="b" onclick="ADM.close()">رجوع لتسجيل الدخول</button></div>';
+ a.appendChild(d)};
+const draw=()=>{$("adm").innerHTML=shell();navUpd();V[TAB]();loadBadges();warnUpd();authGate()};
 const moreNav=()=>{MORE=!MORE;navUpd()};
 
 const go=t=>{if(!can(t)){toast("مفيش صلاحية للقسم ده");return}
@@ -1042,7 +1052,7 @@ const cpnTog=code=>{const L=cpnArr().map(x=>String(x.code).toUpperCase()==String
 const cpnDel=code=>{if(!confirm("حذف الكوبون "+code+"؟"))return;const L=cpnArr().filter(x=>String(x.code).toUpperCase()!=String(code).toUpperCase());
  DB.doc("settings/main").set({coupons:L},{merge:true}).then(()=>{C.settings=Object.assign(C.settings||{},{coupons:L});alog("coupon","حذف كوبون: "+code);flush();bumpPV();toast("اتحذف");refresh()}).catch(fail)};
 
-window.ADM={tab:()=>TAB,more,open:m=>{ME=m;const f=TABS.filter(t=>can(t[0]))[0];TAB=f?f[0]:"me";PQ=[];try{localStorage.removeItem("omda-adm-simple")}catch(e){}window.__admM=document.documentElement.getAttribute("data-m")||"light";document.documentElement.setAttribute("data-m","light");$("adm").hidden=false;draw()},close:()=>{$("adm").hidden=true;document.documentElement.setAttribute("data-m",window.__admM||"light");closeM()},seedIfEmpty,cm:closeM,cpnNew:()=>cpnM(),pfcat,cpLink,dupP,pTools,cpnEdit:c=>cpnM(cpnArr().filter(x=>String(x.code).toUpperCase()==String(c).toUpperCase())[0]),cpnT,cpnGen,cpnSave,cpnTog,cpnDel,
+window.ADM={tab:()=>TAB,more,open:m=>{ME=m;try{if(window.firebase&&firebase.auth&&!ADMW){ADMW=1;firebase.auth().onAuthStateChanged(function(){try{warnUpd();authGate()}catch(e){}})} }catch(e){}const f=TABS.filter(t=>can(t[0]))[0];TAB=f?f[0]:"me";PQ=[];try{localStorage.removeItem("omda-adm-simple")}catch(e){}window.__admM=document.documentElement.getAttribute("data-m")||"light";document.documentElement.setAttribute("data-m","light");$("adm").hidden=false;draw()},close:()=>{$("adm").hidden=true;document.documentElement.setAttribute("data-m",window.__admM||"light");closeM()},seedIfEmpty,cm:closeM,cpnNew:()=>cpnM(),pfcat,cpLink,dupP,pTools,cpnEdit:c=>cpnM(cpnArr().filter(x=>String(x.code).toUpperCase()==String(c).toUpperCase())[0]),cpnT,cpnGen,cpnSave,cpnTog,cpnDel,
  go,gs,gOrd,gCust,gProd,dashRef,dPer,newOrder,newRet,expOrders,
  oq,of:of_,ost,omore,setO,payM,savePay,delPay,invoice,onote,edAdd,edQ,edP,edDel,saveOrder,cuCh,
  rq,rf,rst,rmore,setR,printRet,expRet,retOrd,retAll,rsnCh,saveRet,
