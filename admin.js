@@ -1202,6 +1202,25 @@ const asstActCard = (a, mi, ai) => {
   return '<div class="c" style="margin:8px 0;border-color:var(--ac)"><div class="r"><b>' + lbl + " " + coll + "</b>" + state + '</div><small class="mut">' + body + "</small></div>";
 };
 
+const asstTable = (json) => {
+  let t = null; try { t = JSON.parse(json); } catch (e) { return ""; }
+  const cols = Array.isArray(t && t.cols) ? t.cols : [], rows = Array.isArray(t && t.rows) ? t.rows : [];
+  if (!cols.length || !rows.length) return "";
+  const cell = v => asstEsc(v == null ? "" : (typeof v === "number" ? N(v) : String(v)));
+  return '<div class="ast-tw"><table class="ast-t"><thead><tr>' + cols.map(c => '<th>' + asstEsc(c) + '</th>').join("") +
+    '</tr></thead><tbody>' + rows.map(r => '<tr>' + (Array.isArray(r) ? r : [r]).map(v => '<td>' + cell(v) + '</td>').join("") + '</tr>').join("") +
+    '</tbody>' + (Array.isArray(t.total) ? '<tfoot><tr>' + t.total.map(v => '<td>' + cell(v) + '</td>').join("") + '</tr></tfoot>' : '') + '</table></div>';
+};
+const asstBody = (text) => {
+  const src = String(text || "");
+  const parts = src.split(/```table\s*([\s\S]*?)```/);
+  let out = "";
+  for (let k = 0; k < parts.length; k++) {
+    if (k % 2) { out += asstTable(parts[k]); }
+    else { const t = parts[k]; if (t) out += '<div style="white-space:pre-wrap">' + asstEsc(t) + "</div>"; }
+  }
+  return out;
+};
 const asstPaint = () => {
   const box = $("asst-msgs"); if (!box) return;
   box.innerHTML = AS.msgs.map((m, mi) => {
@@ -1210,7 +1229,7 @@ const asstPaint = () => {
     const align = m.role === "user" ? "margin-inline-start:auto;background:var(--ac);color:var(--acink,#fff)" : "";
     let h = '<div class="c" style="margin:8px 0;max-width:88%;width:fit-content;word-break:break-word;overflow-wrap:anywhere;' + align + '"><div class="r"><b>' + who + '</b></div>';
     if (m.img) h += '<img src="' + asstEsc(m.img) + '" alt="" style="display:block;max-width:180px;border-radius:10px;margin:6px 0">';
-    h += '<div style="white-space:pre-wrap">' + asstEsc(m.text) + "</div>";
+    h += asstBody(m.text);
     (m.rejected || []).forEach(r => { h += '<p class="dx-dn" style="margin:6px 0 0">⚠️ ' + asstEsc(r) + "</p>"; });
     (m.actions || []).forEach((a, ai) => { h += asstActCard(a, mi, ai); });
     return h + "</div>";
