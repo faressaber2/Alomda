@@ -31,7 +31,7 @@ const AUN=x=>firebase.firestore.FieldValue.arrayUnion(x);
 /* ---------- الحالة العامة ---------- */
 let ME=null,TAB="dash",DP=30,RP=30,RNG=null,PN=null,CM={},PMAP={},PQ=[];
 /* الوضع المبسّط هو الافتراضي عند الكل، والاختيار بيتحفظ على الجهاز */
-let SIMPLE=(()=>{try{return localStorage.getItem("omda-adm-simple")!="0"}catch(e){return true}})(),MORE=false;
+const SIMPLE=true,MORE=false;
 const MAINT=["dash","orders","products","gedia","fawry"];
 const C={},LT={},ERR={};let BDG={};
 const V={};
@@ -193,14 +193,14 @@ const navUpd=()=>{const al=TABS.filter(t=>can(t[0]));const gr=[];al.forEach(t=>{
  if(s)s.innerHTML=gr.map(g=>`<div class="ax-g">${g}</div>`+al.filter(t=>t[3]==g).map(t=>`<button class="${t[0]==TAB?"on":""}" onclick="ADM.go('${t[0]}')"><span>${t[2]}</span><em>${t[1]}</em>${bdg(t[0])}</button>`).join("")).join("");
  if(d)d.innerHTML=al.map(t=>`<button class="${t[0]==TAB?"on":""}" onclick="ADM.go('${t[0]}')">${t[2]} ${t[1]}${bdg(t[0])}</button>`).join("");
  if(t){const x=TABS.find(y=>y[0]==TAB);t.textContent=x?x[1]:""}};
-const shell=()=>`<div class="ax"><aside class="ax-side"><div class="ax-brand">العمدة<small>لوحة الإدارة</small></div><div id="snav"></div></aside><div class="ax-main"><div class="ax-head"><button class="b2 ax-ic" onclick="ADM.close()" aria-label="خروج من لوحة التحكم">⇥</button><b>لوحة التحكم</b><b id="ax-t" hidden></b><button class="b2 ax-ic" onclick="ADM.close()" aria-label="رجوع">›</button></div><div class="ax-tools"><button class="b2 ax-ic" onclick="ADM.modeSw()" title="${SIMPLE?"الوضع الكامل":"الوضع المبسّط"}">${SIMPLE?"🔧":"✨"}</button><button class="b2 ax-ic" onclick="ADM.theme()" aria-label="تغيير المظهر">🌓</button></div><div class="ax-chips" id="dnav"></div><div id="v"></div></div></div><div id="mdl"></div><div class="sbar" id="sbar"></div>`;
+const shell=()=>`<div class="ax"><aside class="ax-side"><div class="ax-brand">العمدة<small>لوحة الإدارة</small></div><div id="snav"></div></aside><div class="ax-main"><div class="ax-head"><button class="b2 ax-ic" onclick="ADM.close()" aria-label="خروج من لوحة التحكم">⇥</button><b>لوحة التحكم</b><b id="ax-t" hidden></b><button class="b2 ax-ic" onclick="ADM.close()" aria-label="رجوع">›</button></div><div class="ax-chips" id="dnav"></div><div id="v"></div></div></div><div id="mdl"></div><div class="sbar" id="sbar"></div>`;
 const draw=()=>{$("adm").innerHTML=shell();navUpd();V[TAB]();loadBadges()};
 const moreNav=()=>{MORE=!MORE;navUpd()};
-const modeSw=()=>{SIMPLE=!SIMPLE;MORE=false;try{localStorage.setItem("omda-adm-simple",SIMPLE?"1":"0")}catch(e){}draw()};
+
 const go=t=>{if(!can(t)){toast("مفيش صلاحية للقسم ده");return}
  if(TAB=="inventory"&&t!="inventory"&&Object.keys(IF.ed).length&&!confirm("فيه تعديلات مخزون لسه ما اتحفظتش. تسيبها؟"))return;
  TAB=t;navUpd();scrollOn();gClose();const sb=$("sbar");if(sb)sb.innerHTML="";closeM();V[t]();setTimeout(subnav,0);$("adm").scrollTop=0};
-const theme=()=>{const n=document.documentElement.getAttribute("data-m")=="dark"?"light":"dark";if(typeof setM=="function")setM(n,1);else{document.documentElement.setAttribute("data-m",n);try{localStorage.setItem("omda-m",n)}catch(e){}}};
+
 
 /* ---------- بحث شامل ---------- */
 const gs=v=>{const r=$("gsr");if(!r)return;v=String(v||"").trim().toLowerCase();if(!v){r.innerHTML="";r.classList.remove("show");return}
@@ -1056,12 +1056,12 @@ const cpnTog=code=>{const L=cpnArr().map(x=>String(x.code).toUpperCase()==String
 const cpnDel=code=>{if(!confirm("حذف الكوبون "+code+"؟"))return;const L=cpnArr().filter(x=>String(x.code).toUpperCase()!=String(code).toUpperCase());
  DB.doc("settings/main").set({coupons:L},{merge:true}).then(()=>{C.settings=Object.assign(C.settings||{},{coupons:L});alog("coupon","حذف كوبون: "+code);flush();bumpPV();toast("اتحذف");refresh()}).catch(fail)};
 
-window.ADM={tab:()=>TAB,more,open:m=>{ME=m;const f=TABS.filter(t=>can(t[0]))[0];TAB=f?f[0]:"me";PQ=[];$("adm").hidden=false;draw()},close:()=>{$("adm").hidden=true;closeM()},seedIfEmpty,cm:closeM,cpnNew:()=>cpnM(),pfcat,cpLink,dupP,pTools,cpnEdit:c=>cpnM(cpnArr().filter(x=>String(x.code).toUpperCase()==String(c).toUpperCase())[0]),cpnT,cpnGen,cpnSave,cpnTog,cpnDel,
- go,theme,gs,gOrd,gCust,gProd,dashRef,dPer,newOrder,newRet,expOrders,
+window.ADM={tab:()=>TAB,more,open:m=>{ME=m;const f=TABS.filter(t=>can(t[0]))[0];TAB=f?f[0]:"me";PQ=[];try{localStorage.removeItem("omda-adm-simple")}catch(e){}window.__admM=document.documentElement.getAttribute("data-m")||"light";document.documentElement.setAttribute("data-m","light");$("adm").hidden=false;draw()},close:()=>{$("adm").hidden=true;document.documentElement.setAttribute("data-m",window.__admM||"light");closeM()},seedIfEmpty,cm:closeM,cpnNew:()=>cpnM(),pfcat,cpLink,dupP,pTools,cpnEdit:c=>cpnM(cpnArr().filter(x=>String(x.code).toUpperCase()==String(c).toUpperCase())[0]),cpnT,cpnGen,cpnSave,cpnTog,cpnDel,
+ go,gs,gOrd,gCust,gProd,dashRef,dPer,newOrder,newRet,expOrders,
  oq,of:of_,ost,omore,setO,payM,savePay,delPay,invoice,onote,edAdd,edQ,edP,edDel,saveOrder,cuCh,
  rq,rf,rst,rmore,setR,printRet,expRet,retOrd,retAll,rsnCh,saveRet,
  skFor,skIn,skKey,skWhy,skSave,skUndo,skSt,skFilt,skLog,skPrint,skReorder,expInv,csvLog,
- invP,ivq,ivmore,invAll,newInv,expInvs,topP,expTop,catM,catPut,catMove,catDel,catDelOk,subM,subAdd,subDel,scRef,scCh,moreNav,modeSw,prodM,saveProd,upImg,upImg2,imgXR,imgXDel,togP,delP,seed,applyDescs,addDemo,delDemo,wipeOrders,wipeAll,autoBest,pf,pst,pmore,expProd,
+ invP,ivq,ivmore,invAll,newInv,expInvs,topP,expTop,catM,catPut,catMove,catDel,catDelOk,subM,subAdd,subDel,scRef,scCh,moreNav,prodM,saveProd,upImg,upImg2,imgXR,imgXDel,togP,delP,seed,applyDescs,addDemo,delDemo,wipeOrders,wipeAll,autoBest,pf,pst,pmore,expProd,
  cf,collectM,saveCollect,expDebt,printDebt,
  cuf,cuSt:cust_st,cumore,custM,saveCN,stmt,expCust,setS,
  expM,saveExp,delExp,xf,xmore,expCsv,
