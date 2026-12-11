@@ -51,7 +51,7 @@ const TABS=[["dash","نظرة عامة",SVG("<path d='M4 20V10M10 20V4M16 20v-8M
 const PERMS=TABS.filter(t=>t[0]!="admins"&&t[0]!="me");
 const ALIAS={invoices:"orders",top:"cust",cats:"settings",returns:"orders",collect:"orders"};
 const GRP={invoices:"orders",returns:"orders",collect:"orders",reports:"orders",cats:"settings",top:"cust",msgs:"cust",shops:"cust",logs:"settings",admins:"settings",me:"settings"};
-const SUBS={orders:[["orders","الطلبات"],["collect","التحصيل"],["reports","التقارير"]],products:[["products","المنتجات"]],cust:[["cust","العملاء"],["top","كبار العملاء"],["msgs","الرسائل"]],settings:[["settings","عام"],["cats","الأقسام"],["logs","السجل"],["admins","المديرين"],["me","حسابي"]]};
+const SUBS={orders:[["orders","الطلبات"],["collect","التحصيل"]],products:[["products","المنتجات"]],cust:[["cust","العملاء"],["top","كبار العملاء"],["msgs","الرسائل"]],settings:[["settings","عام"],["cats","الأقسام"],["logs","السجل"],["admins","المديرين"],["me","حسابي"]]};
 const scrollOn=()=>{try{setTimeout(()=>{const c=$("dnav")||$("snav");if(!c)return;const a=c.querySelector(".on");if(a&&a.scrollIntoView)try{a.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}catch(e){}},60)}catch(e){}};
 const subnav=()=>{const g=GRP[TAB]||TAB,L=(SUBS[g]||[]).filter(x=>x[0]!="collect"||hasCollect()),v=$("v");if(!L||!v||L.length<2||v.querySelector(".dx-sb"))return;v.insertAdjacentHTML("afterbegin",`<div class="dx-sb">${L.map(([k,l])=>`<button class="${k==TAB?"on":""}" onclick="ADM.go('${k}')">${l}</button>`).join("")}</div>`)};
 const hasCollect=()=>!!((C.settings||{}).collect);
@@ -329,7 +329,7 @@ H+=sec("dx-6","المرتجعات",`<button class="b2" onclick="ADM.go('returns'
  const qs='';
  const k4='<div class="dx-k8 dx-12 dx-hero">'+kp("💰",DP==1?"إيراد اليوم":"إيراد الفترة",F(A.rev),dl(A.rev,B.rev))+kp("⏳","في انتظار التأكيد",N(nw.length),"طلبات جديدة محتاجة تصرف")+kp("🧮","متوسط الطلب",F(Math.round(A.aov)),dl(A.aov,B.aov))+kp("✅","إجمالي الإيرادات",F(A.net),"بعد المرتجع")+kp("📦","المنتجات",N(PR.length),al.length?N(al.length)+" قربت تخلص":"المخزون تمام")+kp("👥","العملاء",N(act),"تكرار الشراء "+N(rp)+"٪")+'</div>';
  const tsec=sec("dx-5","مركز المهام",`<span class="dx-t">${N(tS.length)}</span>`,tS.join("")||'<p class="e">كل حاجة تمام ✅</p>');
- $("v").innerHTML=head+qs+COLS+k4+tsec+keep.join("")+'</div><details class="dx-det"><summary>📊 تفاصيل أكتر (رسوم وتحليلات)</summary>'+COLS+more.join("")+'</div></details>'};
+ $("v").innerHTML=head+qs+COLS+k4+tsec+keep.join("")+'</div><details class="dx-det"><summary>📊 تفاصيل أكتر (رسوم وتحليلات)</summary><div class="dx-row1" style="margin:0 0 10px"><button class="b2" onclick="ADM.go(\'reports\')">التقارير الكاملة ‹</button></div>'+COLS+more.join("")+'</div></details>'};
 
 /* =====================  الطلبات  ===================== */
 const OF={q:"",st:"all",pay:"all",per:"all",lim:30,iv:"all",ret:"all"};
