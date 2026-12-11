@@ -580,7 +580,7 @@ const PF={q:"",st:"all",cat:"all",lim:50};
 const marg=p=>{const c=costOf(p.id);return c!=null&&p.p?Math.round((p.p-c)/p.p*100):null};
 V.products=()=>vw(["products","costs"],()=>{
  const P=C.products||[];
- $("v").innerHTML=pb(["products"])+`<div class="dx-row1"><input id="q_p" type="search" placeholder="ابحث عن منتج" value="${E(PF.q)}" oninput="ADM.pf('q',this.value)"><select class="selst" onchange="ADM.pst(this.value)" aria-label="فلتر المخزون">${[["all","الكل"],["ok","متوفر"],["low","قليل"],["out","نفد"],["un","غير متتبع"],["hid","مخفي"]].map(x=>`<option value="${x[0]}"${PF.st==x[0]?" selected":""}>${x[1]}</option>`).join("")}</select><button class="icb" onclick="ADM.pTools()" aria-label="أدوات المنتجات"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></button><button class="b" onclick="ADM.prodM()">+ منتج جديد</button></div><div id="chpc"></div><div id="lst"></div>`;plst()});
+ $("v").innerHTML=pb(["products"])+`<div class="dx-row1"><input id="q_p" type="search" placeholder="ابحث عن منتج" value="${E(PF.q)}" oninput="ADM.pf('q',this.value)"><button class="b" onclick="ADM.prodM()">+ منتج جديد</button></div><div id="chpc"></div><div id="lst"></div>`;plst()});
 const pf=(k,v)=>{PF[k]=v;PF.lim=50;plst()};
 const pst=k=>{PF.st=k;PF.lim=50;plst()};
 const pmore=()=>{PF.lim+=50;plst()};
