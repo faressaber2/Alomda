@@ -139,7 +139,7 @@
     var whatsapp = opts.whatsapp || '';
     var title = opts.title || 'مساعد العمدة';
     var subtitle = opts.subtitle || 'اسألني عن أي حاجة في المتجر';
-    var quick = Array.isArray(opts.quickQuestions) ? opts.quickQuestions : QUICK_QUESTIONS;
+    var quick = (Array.isArray(opts.quickQuestions) ? opts.quickQuestions : QUICK_QUESTIONS).slice(0, 4);
 
     var host = document.createElement('div');
     host.setAttribute('data-omda-assistant', '');
