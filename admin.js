@@ -1120,6 +1120,17 @@ window.ADM={tab:()=>TAB,more,open:m=>{ME=m;try{if(window.firebase&&firebase.auth
 const ASST_ENDPOINT = "/api/admin-assistant";
 const asstTok = () => Promise.resolve(window.omdaIdToken ? window.omdaIdToken() : (window.AU && AU.currentUser ? AU.currentUser.getIdToken() : "")).catch(() => "");
 const AS = { msgs: [], busy: false };
+let AS_CAT = null, AS_CAT_LOADING = false;
+const asstCatLoad = () => {
+  if (AS_CAT || AS_CAT_LOADING) return;
+  AS_CAT_LOADING = true;
+  fetch("/catalog.json").then(r => r.json()).then(d => {
+    const L = (d && d.products) || [];
+    AS_CAT = { source: "catalog.json", note: "قايمة المتجر الثابتة، مش سجلات قاعدة بيانات ومفيش مخزون حي", at: (d && d.at) || null, count: L.length,
+      items: L.map(p => ({ id: p.id, n: p.n, p: p.p, o: p.o || 0, c: p.c, a: p.active !== false })) };
+    try { asstPaint() } catch (e) {}
+  }).catch(() => {});
+};
 
 /* التبويب بيتضاف لقايمة التبويبات (للمالك بس — can() بترجّع false للفرعي) */
 /* في الوضع المبسّط القايمة الرئيسية بتظهر من MAINT — بنحط الذكاء الاصطناعي أولها */
@@ -1167,6 +1178,7 @@ const asstCtx = () => {
   const req = c => { const A = C[c] || [], price = c === "fawry" ? (SE.fawryPrice || 4900) : 0, done = A.filter(x => x.status === "done"); return { total: A.length, done: done.length, open: A.filter(x => !x.status || x.status === "new" || x.status === "contacted").length, revenue: sum(done, x => x.price || price) }; };
   return {
     snapshot: true,
+    catalog: AS_CAT || { source: "catalog.json", count: 0, note: "القايمة لسه مش محمّلة" },
     meta: { store: "العمدة — إكسسوارات موبايل بالجملة، مرسى مطروح", today: dstr(now), last30: dstr(d30) },
     money: { ship: SE.ship == null ? 40 : SE.ship, freeShip: SE.freeShip || 5000, minOrder: SE.minOrder || 1000, gediaDep: SE.gediaDep || 350, gediaBuy: SE.gediaBuy || 4500, fawryPrice: SE.fawryPrice || 4900, monthlyGoal: SE.goal || 0, paused: !!SE.paused },
     orders: { total: O.length, byStatus: byStatus, last30: { count: o30.length, revenue: Math.round(rev30), avg: o30.length ? Math.round(rev30 / o30.length) : 0 }, prev30: { count: oPrev.length, revenue: Math.round(revPrev) }, growthPct: revPrev ? Math.round((rev30 - revPrev) / revPrev * 1000) / 10 : null },
@@ -1439,6 +1451,7 @@ V.assistant = () => {
     $("asst-file").onchange = asstOnFile;
     if (AS_LOCK) { $("asst-in").disabled = true; $("asst-go").disabled = true; $("asst-lock").innerHTML = ASI("unlock"); }
     asstImgBar();
+    asstCatLoad();
     asstPaint();
   });
 };
