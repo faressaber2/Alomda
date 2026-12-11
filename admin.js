@@ -212,7 +212,7 @@ const moreNav=()=>{MORE=!MORE;navUpd()};
 
 const go=t=>{if(!can(t)){toast("مفيش صلاحية للقسم ده");return}
  if(TAB=="inventory"&&t!="inventory"&&Object.keys(IF.ed).length&&!confirm("فيه تعديلات مخزون لسه ما اتحفظتش. تسيبها؟"))return;
- TAB=t;navUpd();scrollOn();gClose();const sb=$("sbar");if(sb)sb.innerHTML="";closeM();V[t]();setTimeout(subnav,0);$("adm").scrollTop=0};
+ if(TAB=="dash")dashUnlive();TAB=t;navUpd();scrollOn();gClose();const sb=$("sbar");if(sb)sb.innerHTML="";closeM();V[t]();setTimeout(subnav,0);$("adm").scrollTop=0};
 
 
 /* ---------- بحث شامل ---------- */
@@ -249,7 +249,20 @@ const pipe=L=>{const c={new:0,contacted:0,done:0,cancelled:0},k={new:"#7C93FF",c
 const tk=(ic,t,sb,tab,late)=>`<div class="dx-r"><span class="tki">${ICO(ic)}</span><div class="dx-i"><h3>${t}</h3><small>${sb}</small></div>${late?'<span class="dx-t stk-out">متأخر</span>':""}<button class="b2" onclick="ADM.go('${tab}')">افتح</button></div>`;
 const dper=[[1,"اليوم"],[7,"٧ أيام"],[30,"٣٠ يوم"],[90,"٩٠ يوم"],["m","الشهر"]];
 
-V.dash=force=>{if(force)inv("orders","shops","products","returns","expenses","costs","gedia","fawry","settings");vw(["orders","shops","products","returns","expenses","costs","gedia","fawry","settings"],paintDash,force)};
+V.dash=force=>{if(force)inv("orders","shops","products","returns","expenses","costs","gedia","fawry","settings");vw(["orders","shops","products","returns","expenses","costs","gedia","fawry","settings"],()=>{paintDash();dashLive()},force)};
+let DLIVE=null, DLIVEAT=0;
+/* تحديث حيّ: onSnapshot على اللي بيتغير خلال اليوم. مش مؤقت ومش استعلام متكرر،
+   والقراءات بتيجي بس لما حاجة تتغير فعلاً. المنتجات والإعدادات والمحلات بتتحدث من اللوحة نفسها. */
+const dashLive=()=>{
+ if(DLIVE||!DB)return;
+ const cols=["orders","returns","expenses","gedia","fawry"];
+ DLIVE=cols.map(c=>{try{return DB.collection(c).onSnapshot(s=>{
+   const l=[];s.forEach(d=>{const x=d.data();x._id=d.id;l.push(x)});
+   C[c]=l;LT[c]=Date.now();DLIVEAT=Date.now();
+   if(TAB=="dash"){try{paintDash()}catch(e){}}
+ },()=>{})}catch(e){return null}}).filter(Boolean);
+};
+const dashUnlive=()=>{if(DLIVE){DLIVE.forEach(f=>{try{f()}catch(e){}});DLIVE=null}};
 const dPer=v=>{DP=v=="m"?"m":+v;paintDash()};
 const paintDash=()=>{
  const SE=C.settings||{},now=new Date(),p=prange(DP),A=calc(p.st,p.en),B=calc(p.ps,p.pe),O=C.orders||[],SH=C.shops||[],PR=C.products||[];
@@ -282,7 +295,7 @@ const paintDash=()=>{
   al.length?tk("📦",N(al.length)+" صنف محتاج مخزون"+(no?" ("+N(no)+" نفد)":""),"قليل أو نفد","inventory",no>0):"",
   rq.length?tk("🤝",N(rq.length)+" طلب ماكينة جديد","فوري وجيديا","fawry",rq.some(x=>Date.now()-tsd(x)>2*D1)):""].filter(Boolean);
  const pf=(v)=>hasCost()?F(v):"—";
- let H=pb(["orders","returns","expenses"])+`<div class="dx-row1" style="margin:2px 0 4px"><small class="mut" style="flex:1;font-size:12px">${now.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"})} · آخر تحديث ${new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"})}</small><button class="b2" onclick="ADM.dashRef()">تحديث</button></div>`
+ let H=pb(["orders","returns","expenses"])+`<div class="dx-row1" style="margin:2px 0 4px"><small class="mut" style="flex:1;font-size:12px">${now.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"})} · آخر تحديث ${new Date(DLIVEAT||Date.now()).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"})}</small></div>`
  +segH(dper,DP,"dPer")
  +`<div class="dx-qa">${qa("orders","🧾","طلب جديد","ADM.newOrder()")}${qa("returns","↩️","مرتجع جديد","ADM.newRet()")}${qa("inventory","📦","جرد مخزون","ADM.go('inventory')")}${qa("collect","💳","تحصيل","ADM.go('collect')")}${qa("expenses","💸","مصروف","ADM.go('expenses')")}${qa("products","🛍️","المنتجات","ADM.go('products')")}${qa("cust","👥","العملاء","ADM.go('cust')")}${qa("reports","📈","التقارير","ADM.go('reports')")}${qa("","📤","تصدير","ADM.expOrders()")}${qa("","🛍️","المتجر","ADM.close()")}</div><div class="dx-cols">`;
  H+=sec("dx-7","الإيراد وعدد الطلبات",'<span class="dx-lb">— الإيراد  - - الطلبات</span>',`<div class="dx-big">${F(A.rev)}</div><div>${dl(A.rev,B.rev)}</div>${ch2(rv,cn)}<div class="dx-dy"><span>${lb[0]}</span><span>${lb[1]}</span><span>${lb[2]}</span></div>`);
@@ -1015,7 +1028,6 @@ const chPw=()=>{if($("f_nw").value.length<4){toast("كلمة السر لازم �
 const chPh=()=>{const np=$("f_np").value;if(!/^01[0125]\d{8}$/.test(nz(np))){toast("الرقم لازم يكون ١١ رقم");return}reauth($("f_cw2").value).then(u=>u.updateEmail(em(np)).then(()=>DB.doc("admins/"+u.uid).update({phone:nz(np)}))).then(()=>toast("اتغيّر الرقم")).catch(e=>toast(e.code=="auth/operation-not-allowed"?"غيّر الرقم من Firebase Console":"كلمة السر الحالية غلط"))};
 
 /* =====================  الربط مع المتجر  ===================== */
-const dashRef=()=>{V.dash(true)};
 /* =====================  الكوبونات  ===================== */
 const cpnArr=()=>((C.settings&&C.settings.coupons)||[]);
 let CPQ="";
@@ -1052,8 +1064,8 @@ const cpnTog=code=>{const L=cpnArr().map(x=>String(x.code).toUpperCase()==String
 const cpnDel=code=>{if(!confirm("حذف الكوبون "+code+"؟"))return;const L=cpnArr().filter(x=>String(x.code).toUpperCase()!=String(code).toUpperCase());
  DB.doc("settings/main").set({coupons:L},{merge:true}).then(()=>{C.settings=Object.assign(C.settings||{},{coupons:L});alog("coupon","حذف كوبون: "+code);flush();bumpPV();toast("اتحذف");refresh()}).catch(fail)};
 
-window.ADM={tab:()=>TAB,more,open:m=>{ME=m;try{if(window.firebase&&firebase.auth&&!ADMW){ADMW=1;firebase.auth().onAuthStateChanged(function(){try{warnUpd();authGate()}catch(e){}})} }catch(e){}const f=TABS.filter(t=>can(t[0]))[0];TAB=f?f[0]:"me";PQ=[];try{localStorage.removeItem("omda-adm-simple")}catch(e){}window.__admM=document.documentElement.getAttribute("data-m")||"light";document.documentElement.setAttribute("data-m","light");$("adm").hidden=false;draw()},close:()=>{$("adm").hidden=true;document.documentElement.setAttribute("data-m",window.__admM||"light");closeM()},seedIfEmpty,cm:closeM,cpnNew:()=>cpnM(),pfcat,cpLink,dupP,pTools,cpnEdit:c=>cpnM(cpnArr().filter(x=>String(x.code).toUpperCase()==String(c).toUpperCase())[0]),cpnT,cpnGen,cpnSave,cpnTog,cpnDel,
- go,gs,gOrd,gCust,gProd,dashRef,dPer,newOrder,newRet,expOrders,
+window.ADM={tab:()=>TAB,more,open:m=>{ME=m;try{if(window.firebase&&firebase.auth&&!ADMW){ADMW=1;firebase.auth().onAuthStateChanged(function(){try{warnUpd();authGate()}catch(e){}})} }catch(e){}const f=TABS.filter(t=>can(t[0]))[0];TAB=f?f[0]:"me";PQ=[];try{localStorage.removeItem("omda-adm-simple")}catch(e){}window.__admM=document.documentElement.getAttribute("data-m")||"light";document.documentElement.setAttribute("data-m","light");$("adm").hidden=false;draw()},close:()=>{dashUnlive();$("adm").hidden=true;document.documentElement.setAttribute("data-m",window.__admM||"light");closeM()},seedIfEmpty,cm:closeM,cpnNew:()=>cpnM(),pfcat,cpLink,dupP,pTools,cpnEdit:c=>cpnM(cpnArr().filter(x=>String(x.code).toUpperCase()==String(c).toUpperCase())[0]),cpnT,cpnGen,cpnSave,cpnTog,cpnDel,
+ go,gs,gOrd,gCust,gProd,dPer,newOrder,newRet,expOrders,
  oq,of:of_,ost,omore,setO,payM,savePay,delPay,invoice,onote,edAdd,edQ,edP,edDel,saveOrder,cuCh,
  rq,rf,rst,rmore,setR,printRet,expRet,retOrd,retAll,rsnCh,saveRet,
  skFor,skIn,skKey,skWhy,skSave,skUndo,skSt,skFilt,skLog,skPrint,skReorder,expInv,csvLog,
