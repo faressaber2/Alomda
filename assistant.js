@@ -15,10 +15,10 @@
   'use strict';
 
   var QUICK_QUESTIONS = [
-    { id: 'fastest-charger', label: 'عايز أسرع شاحن', prompt: 'عايز أسرع شاحن عندكم، أختار إيه؟' },
-    { id: 'iphone-cable', label: 'أحسن وصلة آيفون', prompt: 'أحسن وصلة آيفون عندكم إيه؟' },
+    { id: 'fastest-charger', label: 'أسرع شاحن', prompt: 'عايز أسرع شاحن عندكم، أختار إيه؟' },
+    { id: 'iphone-cable', label: 'وصلة آيفون', prompt: 'أحسن وصلة آيفون عندكم إيه؟' },
     { id: 'price', label: 'السعر كام؟', prompt: 'السعر كام؟' },
-    { id: 'shipping-time', label: 'الشحن بيوصل امتى؟', prompt: 'الشحن بيوصل امتى؟' },
+    { id: 'shipping-time', label: 'الشحن امتى؟', prompt: 'الشحن بيوصل امتى؟' },
     { id: 'warranty', label: 'في ضمان؟', prompt: 'في ضمان على المنتجات؟' },
     { id: 'in-stock', label: 'متاح ولا لأ؟', prompt: 'متاح ولا لأ؟' },
     { id: 'wholesale', label: 'عايز أطلب بالجملة', prompt: 'عايز أطلب بالجملة، إيه نظام الكميات والأسعار؟' },
