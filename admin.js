@@ -429,7 +429,7 @@ const prodOpts=()=>(C.products||[]).map(p=>`<option value="${p.id}">${E(p.e||"")
 const edTable=add=>`<div class="tw"><table class="tb"><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th></th></tr></thead><tbody id="ed_b"></tbody></table></div>${add?`<div class="tbar" style="margin-top:8px"><select id="ed_p" style="flex:1;margin:0">${prodOpts()}</select><button class="b2" onclick="ADM.edAdd()">+ إضافة صنف</button></div>`:""}`;
 const edDraw=()=>{const b=$("ed_b");if(!b)return;b.innerHTML=ED.lines.length?ED.lines.map((l,i)=>`<tr><td>${E(l.n)}${l.max!=null?`<br><small>المتاح للإرجاع: ${N(l.max)}</small>`:""}</td><td><input class="sk" inputmode="numeric" value="${l.q}" oninput="ADM.edQ(${i},this.value)" aria-label="الكمية"></td><td>${ED.pe?`<input class="sk" inputmode="decimal" value="${l.price}" oninput="ADM.edP(${i},this.value)" aria-label="السعر">`:F(l.price)}</td><td id="ed_t${i}">${F(l.q*l.price)}</td><td>${ED.rm?`<button class="b2 d" onclick="ADM.edDel(${i})" aria-label="حذف">✕</button>`:""}</td></tr>`).join(""):'<tr><td colspan="5" class="e">لسه مفيش أصناف</td></tr>';edSum()};
 const edSum=()=>{ED.lines.forEach((l,i)=>{const t=$("ed_t"+i);if(t)t.textContent=F(l.q*l.price)});if(ED.onSum)ED.onSum()};
-const edQ=(i,v)=>{const n=num(v);ED.lines[i].q=n>=0?Math.floor(n):0;edSum()};
+const edQ=(i,v)=>{const n=num(v);ED.lines[i].q=n>=0?Math.floor(n):0;try{retSum()}catch(e){}edSum()};
 const edP=(i,v)=>{const n=num(v);ED.lines[i].price=n>=0?n:0;edSum()};
 const edDel=i=>{ED.lines.splice(i,1);edDraw()};
 const edAdd=()=>{const s=$("ed_p");if(!s)return;const p=pById(s.value);if(!p)return;const l=ED.lines.find(x=>x.id==p.id);if(l)l.q+=p.m||1;else ED.lines.push({id:p.id,n:p.n,q:p.m||1,price:p.p});edDraw()};
@@ -523,7 +523,9 @@ const rcard=r=>{const s=r.shop||{},cls=r.status=="done"?"ok":r.status=="rejected
  return `<div class="c"><div class="r"><div><b>${E(s.n)}</b> <small>مرتجع ${sid(r._id)}${r.oid?" · من طلب "+sid(r.oid):" · بدون طلب"}</small></div>${bdc(stt,cls)}</div><p>${E(s.p||"")} · ${fdt(+tsd(r))}${r.by?" · بواسطة "+E(r.by):""}</p><ul>${(r.items||[]).map(i=>`<li>${E(i.n)} × ${N(i.q)} <small>= ${F(i.q*i.price)}</small></li>`).join("")}</ul><div class="ot"><span>السبب: ${E(r.reason||"—")}</span><span>${r.method=="cash"?"رد نقدي":"خصم من الحساب"}</span><span>${r.restock?"رجع للمخزون":"مرتجع تالف (بدون مخزون)"}</span><b>القيمة ${F(r.total)}</b></div>${r.note?`<p class="an">📝 ${E(r.note)}</p>`:""}<div class="oa"><select onchange="ADM.setR('${r._id}',this.value)" aria-label="حالة المرتجع">${RS.map(x=>`<option value="${x[0]}"${x[0]==r.status?" selected":""}>${x[1]}</option>`).join("")}</select><button class="b2" onclick="ADM.printRet('${r._id}')">🖨️ إيصال</button><a class="b2" href="${wa(s.p)}" target="_blank" rel="noopener">واتساب</a></div></div>`};
 const rAlready=(oid,itemId)=>(C.returns||[]).filter(r=>r.oid==oid&&r.status!="rejected").reduce((s,r)=>s+(r.items||[]).filter(i=>i.id==itemId).reduce((a,i)=>a+i.q,0),0);
 const retAmt=()=>{const o=ED.ctx.oid?oById(ED.ctx.oid):null,rr=o?drat(o):0,sub=ED.lines.reduce((s,l)=>s+l.q*l.price,0);return r2(sub*(1-rr))};
-const retSum=()=>{if(!ED.ctx.da&&$("f_amt"))$("f_amt").value=retAmt()};
+const retSum=()=>{const f=$("f_amt");if(!f)return;
+ if(ED.ctx.oid){f.value=retAmt();f.readOnly=true;f.setAttribute("aria-readonly","true");ED.ctx.da=0}
+ else{f.readOnly=false;if(!ED.ctx.da)f.value=retAmt()}};
 const retOrd=id=>{ED.ctx.oid=id||"";ED.ctx.da=0;const free=!id,o=id?oById(id):null;
  ED.pe=free?1:0;ED.rm=free?1:0;
  ED.lines=o?(o.items||[]).map(i=>({id:i.id,n:i.n,q:0,price:i.price,max:Math.max(0,i.q-rAlready(id,i.id))})):[];
@@ -535,7 +537,7 @@ const newRet=(oid,cust)=>need(["orders","shops","products","returns"],()=>{
  ED.lines=[];ED.ctx={oid:oid||"",da:0,rt:0};ED.onSum=retSum;
  const os=(C.orders||[]).filter(o=>ok(o)).slice(0,250),sh=(C.shops||[]).filter(x=>x.status!="blocked");
  mdl("مرتجع جديد",`${fs("ro","مرتجع من طلب",[["","— مرتجع بدون طلب (عميل + أصناف) —"]].concat(os.map(o=>[o._id,sid(o._id)+" · "+((o.shop||{}).n||"")+" · "+fd(+tsd(o))+" · "+F(o.total)])),oid||"","ADM.retOrd(this.value)")}<div id="f_free" style="display:none">${fs("cust","العميل",[["","— اختار —"]].concat(sh.map(x=>[x._id,x.name+" · "+(x.phone||"")])),cust||"")}</div><h3 class="sh2">الأصناف المرتجعة</h3><div id="f_ordbox"><button class="b2" onclick="ADM.retAll()" style="margin-bottom:8px">إرجاع كل الأصناف</button></div>${edTable(1)}<div class="g" style="margin-top:10px">${fs("rn","سبب المرتجع",RSN,RSN[0],"ADM.rsnCh()")}${fs("mt","طريقة التسوية",[["deduct","خصم من حساب العميل"],["cash","رد نقدي"]])}${fi("amt","قيمة المرتجع (ج.م)","0","decimal")}${fs("st","الحالة",[["done","تم الاستلام"],["pending","معلّق (لسه ماوصلش)"]],"done")}</div><label class="ck"><input type="checkbox" id="f_rs"> يرجع للمخزون (للأصناف المتتبعة)</label>${fi("nt","ملاحظة","")}<p class="mut" style="font-size:12px;margin:6px 0 0">القيمة بتتحسب بعد خصم الكمية بتاع الطلب، وتقدر تعدّلها. لو الحالة "تم الاستلام" هيتطبق المخزون والتسوية فورًا.</p>`,`<button class="b" onclick="ADM.saveRet()">حفظ المرتجع</button>`,1);
- $("f_amt").addEventListener("input",()=>{ED.ctx.da=1});$("f_rs").addEventListener("change",()=>{ED.ctx.rt=1});
+ $("f_amt").addEventListener("input",()=>{if(!ED.ctx.oid)ED.ctx.da=1});$("f_rs").addEventListener("change",()=>{ED.ctx.rt=1});
  retOrd(oid||"");const eb=$("ed_p");if(eb&&eb.parentNode)eb.parentNode.id="ed_add";const ad=$("ed_add");if(ad)ad.style.display=oid?"none":"";rsnCh()});
 const applyRet=(b,r,sg,key)=>{let p=Promise.resolve(0);
  if(r.restock){const m={};(r.items||[]).forEach(i=>{m[i.id]=(m[i.id]||0)+sg*i.q});p=stockOps(b,m,(sg>0?"مرتجع ":"إلغاء مرتجع ")+key)}
@@ -550,6 +552,9 @@ const saveRet=()=>{const ls=ED.lines.filter(l=>l.q>0);if(!ls.length){toast("اك
  if(method=="cash"&&o&&status=="done"&&amt>(o.paid||0)+.001){toast("الرد النقدي أكبر من المدفوع على الطلب. اختار خصم من الحساب.");return}
  const ref=DB.collection("returns").doc(),r={oid:oid||null,uid,shop:sh,items:ls.map(l=>({id:l.id,n:l.n,q:l.q,price:l.price})),total:r2(amt),reason:gv("rn"),method,restock:$("f_rs").checked,status,ap:false,note:gv("nt"),createdAt:TS(),by:ME.name},b=DB.batch();
  let ch=Promise.resolve(0);if(status=="done"){r.ap=true;ch=applyRet(b,r,1,sid(ref.id))}
+ /* كل صنف رجع بالكامل؟ يبقى الطلب اتقفل. رجع جزء؟ الطلب بيفضل مفتوح بالباقي */
+ const full=o&&status=="done"&&(o.items||[]).every(i=>{const back=rAlready(oid,i.id)+(ls.filter(l=>l.id===i.id).reduce((t,l)=>t+l.q,0));return back>=(i.q||0)});
+ if(full)b.update(DB.doc("orders/"+oid),{status:"cancelled",fullRet:true});
  ch.then(()=>{b.set(ref,r);return b.commit()}).then(()=>{alog("return","مرتجع "+sid(ref.id)+" — "+sh.n+" — "+F(amt)+(status=="done"?"":" (معلّق)"));flush();inv("returns","orders","products");closeM();toast("اتسجّل المرتجع");refresh()}).catch(fail)};
 const setR=(id,v)=>{DB.doc("returns/"+id).get().then(d=>{const r=d.data()||{},want=v=="done",sg=(want&&!r.ap)?1:((!want&&r.ap)?-1:0),b=DB.batch();
  if(sg>0&&r.method=="cash"&&r.oid){const o=oById(r.oid);if(o&&r.total>(o.paid||0)+.001){toast("الرد النقدي أكبر من المدفوع على الطلب");refresh();return}}
