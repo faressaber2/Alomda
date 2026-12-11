@@ -10,8 +10,13 @@
 
 import { askAI } from './_lib/ai.js';
 import { CUSTOMER_SYSTEM_PROMPT } from './_lib/prompts.generated.js';
+import { CUSTOMER_SYSTEM_PROMPT_COMPACT } from './_lib/prompts.compact.js';
 
-const MAX_PRODUCTS = 40; // أول ٤٠ منتج مطابق للسؤال بس — التطبيق بيفلتر قبل ما يبعت
+const MAX_PRODUCTS = 40; // سقف الطلب الواحد قبل أي تصغير
+const GROQ_PRODUCTS = 8; // جروك سقفه ٨٠٠٠ توكن في الدقيقة، فبنسيب مساحة للدستور والتاريخ
+const GEMINI_PRODUCTS = 20;
+const GROQ_TOKEN_BUDGET = 7200; // تحت ٨٠٠٠ بهامش أمان
+const CHARS_PER_TOKEN = 2.9; // تقدير متحفظ للعربي
 const MAX_BODY_CHARS = 120000;
 
 // التطبيق بيخزّن المنتج بمفاتيح قصيرة (n اسم، p سعر، m أقل كمية…)،
@@ -35,8 +40,11 @@ function slimProduct(p) {
   return Object.keys(out).length ? out : null;
 }
 
-function buildSystemPrompt(products, store) {
-  const list = (Array.isArray(products) ? products : []).map(slimProduct).filter(Boolean).slice(0, MAX_PRODUCTS);
+function buildSystemPrompt(products, store, opt) {
+  const o = opt || {};
+  const maxProducts = Math.max(1, +o.maxProducts || MAX_PRODUCTS);
+  const base = o.compact ? CUSTOMER_SYSTEM_PROMPT_COMPACT : CUSTOMER_SYSTEM_PROMPT;
+  const list = (Array.isArray(products) ? products : []).map(slimProduct).filter(Boolean).slice(0, maxProducts);
   const storeInfo = store && typeof store === 'object' ? store : {};
   const context = [
     'بيانات المتجر الحالية (JSON). دي المصدر الوحيد المسموح:',
@@ -48,7 +56,12 @@ function buildSystemPrompt(products, store) {
       : 'مفيش منتجات في البيانات دلوقتي — قول للعميل إنك مش لاقي المنتجات واعرض عليه خدمة العملاء.',
     'الإخراج: JSON بس بالشكل {"reply":"...","products":[ids],"handoff":""} — من غير أي كلام قبله أو بعده.',
   ].join('\n');
-  return `${CUSTOMER_SYSTEM_PROMPT}\n\n---\n\n${context}`;
+  return `${base}\n\n---\n\n${context}`;
+}
+
+// تقدير حجم الطلب بالتوكنز — جروك بيرفض (413 rate_limit_exceeded) لو عدّى سقف الدقيقة
+function estTokens(text) {
+  return Math.ceil(String(text || '').length / CHARS_PER_TOKEN);
 }
 
 // الموديل بيحط في آخر الرد سطر @@PRODUCTS: id1, id2@@ — بنشيله من النص
@@ -129,12 +142,27 @@ export default async function handler(req, res) {
   const estimated = JSON.stringify(body).length;
   if (estimated > MAX_BODY_CHARS) return json(res, 413, { error: 'BODY_TOO_LARGE' });
 
-  const history = Array.isArray(body.history) ? body.history.slice(-10) : [];
-  const system = buildSystemPrompt(body.products, body.store);
+  const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
   const messages = [...history, { role: 'user', content: message }];
 
+  // الدستور الكامل لجيمناي، والمضغوط لجروك (سقف ٨٠٠٠ توكن/دقيقة).
+  // ولو الطلب لسه كبير على جروك بنقلل عدد المنتجات لحد ما يدخل في السقف.
+  const chatChars = messages.reduce((n, m) => n + String(m.content || '').length, 0);
+  const maxTokens = 380;
+  let groqProducts = GROQ_PRODUCTS;
+  let groqSystem = buildSystemPrompt(body.products, body.store, { maxProducts: groqProducts, compact: true });
+  while (groqProducts > 3 && estTokens(groqSystem) + estTokens(chatChars) + maxTokens > GROQ_TOKEN_BUDGET) {
+    groqProducts -= 2;
+    groqSystem = buildSystemPrompt(body.products, body.store, { maxProducts: groqProducts, compact: true });
+  }
+  const systemByProvider = {
+    groq: groqSystem,
+    gemini: buildSystemPrompt(body.products, body.store, { maxProducts: GEMINI_PRODUCTS, compact: false }),
+  };
+  const started = Date.now();
+
   try {
-    const out = await askAI({ system, messages, temperature: 0.35, maxTokens: 450 });
+    const out = await askAI({ system: systemByProvider.gemini, systemByProvider, messages, temperature: 0.35, maxTokens });
     const parsed = parseModelOutput(out.text, body.products);
     return json(res, 200, {
       reply: parsed.reply || 'معلش، مفيش رد واضح. جرب تسأل بطريقة تانية أو كلم خدمة العملاء.',
@@ -142,7 +170,9 @@ export default async function handler(req, res) {
       handoff: parsed.handoff || '',
       provider: out.provider,
       model: out.model,
-      fallback: out.fallback
+      fallback: out.fallback,
+      why: out.fallback && out.errors && out.errors[0] ? String(out.errors[0].error || '').slice(0, 120) : '',
+      ms: Date.now() - started
     });
   } catch (err) {
     console.error('[assistant] provider failure:', String(err?.message || err).slice(0, 500));

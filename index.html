@@ -194,6 +194,10 @@ h1,h2,h3,p{margin:0}
 #ov.clr{background:transparent}
 #sheet{position:fixed;inset-inline:0;bottom:0;margin:0 auto;max-width:560px;background:var(--surf);border-radius:28px 28px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));z-index:31;transform:translateY(105%);transition:transform .3s}
 #sheet.show{transform:none}
+/* زرار قفل الشيت — ثابت فوق في أول الشيت، وبيتضاف تلقائي لأي شيت */
+#sheet .shx{position:sticky;top:0;z-index:7;display:flex;justify-content:flex-end;margin:-12px -12px -8px;padding:2px 2px 0;pointer-events:none}
+#sheet .shx button{pointer-events:auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--ln);background:color-mix(in srgb,var(--surf) 88%,transparent);color:inherit;font:700 17px/1 Alexandria,Tahoma,sans-serif;display:grid;place-items:center;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 10px rgba(0,0,0,.12)}
+#sheet .shx button:active{transform:scale(.93)}
 #sheet .big{height:170px;border-radius:20px;display:grid;place-items:center;font-size:90px;background:linear-gradient(145deg,hsl(var(--h) 90% var(--art)),hsl(calc(var(--h) + 30) 85% var(--art2)))}
 #sheet h2{font-size:20px;margin:14px 0 4px}
 #sheet p{color:var(--mut);margin-bottom:12px}
@@ -370,6 +374,10 @@ body.authing #app{padding:0 18px}
 .au-sub{color:var(--tx2);font-size:13px;margin:2px 0 16px}
 .au-sub b{color:var(--tx);unicode-bidi:isolate}
 .au-f{position:relative;height:58px;margin-bottom:10px;border-radius:17px;background:var(--fld);border:1px solid var(--fldb);transition:border-color .2s,box-shadow .2s}
+/* استثناء فارس: خانة الرقم والباسورد في صفحة الدخول زجاج شفاف ببلور وحدود واضحة */
+.au-f.g{background:color-mix(in srgb,var(--fld) 42%,transparent);border:1px solid color-mix(in srgb,var(--tx) 26%,transparent);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 18px rgba(27,42,92,.08)}
+.au-f.g:focus-within{border-color:#FFB81F}
+:root[data-m="dark"] .au-f.g{border-color:rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 6px 18px rgba(0,0,0,.4)}
 .au-f:focus-within{border-color:#FFB81F;box-shadow:0 0 0 4px rgba(255,201,60,.32)}
 .au-f.bad{border-color:#E5354B;box-shadow:0 0 0 4px rgba(229,53,75,.18)}
 .au-f>.ic{position:absolute;right:15px;top:18px;color:var(--tx2);pointer-events:none}
@@ -1012,6 +1020,8 @@ body.mpage.pg-fw .dock svg,body.mpage.pg-gd .dock svg{stroke:currentColor}
 #adm input[type=date]{appearance:none!important;-webkit-appearance:none!important;min-height:44px}
 /* حقول وعناصر اختيار بتصميمنا في كل التطبيق، مش اللوحة بس */
 input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]):not([type=file]):not([type=submit]):not([type=button]):not(#q):not(.search input),select,textarea{background:#F7F7F4!important;border:1px solid #D6D4CD!important;border-radius:12px;color:#111!important;box-shadow:none!important}
+/* استثناء فارس: خانة الرقم والباسورد في صفحة الدخول زجاج شفاف ببلور، مش صريح */
+body.authing #app #view .au-f.g input{background:transparent!important;border:0!important;border-radius:17px!important;color:var(--tx)!important;box-shadow:none!important;caret-color:var(--tx)}
 input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus{background:#fff!important;border-color:#111!important;outline:none!important}
 select{appearance:none!important;-webkit-appearance:none!important;padding-inline-end:34px!important;background-repeat:no-repeat!important;background-position:left 12px center!important;background-size:16px 16px!important;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>")!important}
 input[type=checkbox],input[type=radio]{appearance:none!important;-webkit-appearance:none!important;width:22px!important;height:22px!important;border:1.5px solid #B9B7AF!important;background:#fff!important;border-radius:6px!important;display:inline-grid;place-items:center;cursor:pointer}
@@ -2167,7 +2177,7 @@ function ACC(){if(!AU||!ME)return '<button class="li" data-authopen="1"><span>ت
 function BN(){if(!ME||AD||ME.s.status!="blocked")return"";return '<div class="bn">الحساب موقوف، كلّمنا من «ابعتلنا رسالة».</div>'}
 var AI={phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',store:'<path d="M5 11.5V20h14v-8.500M3.500 9 5.500 4h13l2 5a2.8 2.8 0 0 1-5.6 0 2.8 2.8 0 0 1-5.8 0 2.8 2.8 0 0 1-5.6 0M10 20v-5h4v5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500a7.500 7.500 0 0 1 15 0"/>',pin:'<path d="M12 21s7-6 7-11.500a7 7 0 0 0-14 0C5 15 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',eye:'<path d="M2 12s3.500-6.500 10-6.500S22 12 22 12s-3.500 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.800 1.800M17.200 17.200 19 19M5 19l1.800-1.800M17.200 6.800 19 5"/>',moon:'<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>',ok:'<path d="M5 12.500 9.500 17 19 7.500"/>'};
 function AIC(n,c){return '<svg class="ic '+(c||"")+'" viewBox="0 0 24 24" aria-hidden="true">'+AI[n]+'</svg>'}
-function AF(id,label,icon,attrs,tail){return '<div class="au-f">'+AIC(icon)+'<input id="'+id+'" placeholder=" " '+attrs+'><label for="'+id+'">'+label+'</label>'+(tail||"")+'</div>'}
+function AF(id,label,icon,attrs,tail){return '<div class="au-f'+(id=="ap"||id=="aw"?" g":"")+'">'+AIC(icon)+'<input id="'+id+'" placeholder=" " '+attrs+'><label for="'+id+'">'+label+'</label>'+(tail||"")+'</div>'}
 function AP(cls,id,emo,name){return '<div class="au-p '+cls+'"><i>'+emo+(PH[id]?'<img src="https://images.unsplash.com/photo-'+PH[id]+'?auto=format&fit=crop&w=240&h=240&q=70" alt="" width="240" height="240" decoding="async">':"")+'</i><b>'+name+'</b></div>'}
 function authPage(){var intro=INTRO&&!NEW;if(intro)INTRO=0;
 var top='<button class="au-mode" data-mode="1" aria-label="تغيير المظهر">'+AIC("sun","sun")+AIC("moon","moon")+'</button>';
@@ -2289,6 +2299,29 @@ addEventListener("online",function(){u();if(PFAIL)loadProducts();if(ME&&!ME.s.na
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-retry]");if(b){b.disabled=true;if(navigator.onLine===false){b.disabled=false;toast("مفيش نت دلوقتي");return}PFAIL=true;loadProducts()}})})();
 </script>
 <script>
+/* ---- زرار X في كل شيت ----
+   الشيت بيتقفل من فوق بزرار واضح، بدل ما العميل يدوّر على مكان يخرج منه. */
+(function(){
+var sh=document.getElementById("sheet");if(!sh)return;
+function h2key(){var h=sh.querySelector("h2");return h?String(h.textContent).replace(/\s+/g," ").trim().slice(0,28):""}
+function snap(){
+ if(!sh.classList.contains("show"))return;
+ try{var c=sh.cloneNode(true),x=c.querySelector("[data-shx]");if(x)x.remove();window.__omdaSheetSnap={k:h2key(),h:c.innerHTML}}catch(e){}
+}
+function add(){
+ snap();
+ if(!sh.classList.contains("show"))return;
+ if(sh.querySelector(".shx"))return;
+ var w=document.createElement("div");w.className="shx";w.setAttribute("data-shx","1");
+ var b=document.createElement("button");b.type="button";b.setAttribute("aria-label","اقفل");b.textContent="✕";
+ b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();try{closeSheet()}catch(err){}});
+ w.appendChild(b);sh.insertBefore(w,sh.firstChild);
+}
+new MutationObserver(add).observe(sh,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+add();
+})();
+</script>
+<script>
 /* ---- زرار الرجوع في الموبايل ----
    كل صفحة أو نافذة بتتفتح بتتسجّل خطوة في تاريخ المتصفح، فزرار الرجوع يرجّعك خطوة جوه التطبيق.
    بنراقب الشاشة نفسها، فمش محتاج تضيف حاجة لو عملت زرار جديد. */
@@ -2302,7 +2335,7 @@ function admOn(){var a=Q("#adm");return !!a&&!a.hidden}
 function read(){
 if(Q("#view .splash"))return null;
 var sh=Q("#sheet.show"),m=null,a=admOn();
-if(sh)m=sh.querySelector(".big")&&sp?"p:"+sp.id:sh.querySelector(".thm")?"themes":sh.querySelector(".cst")?"custom":sh.querySelector("#sn")?"ck":"msg";
+if(sh){var hh=sh.querySelector("h2");m=sh.querySelector(".big")&&sp?"p:"+sp.id:sh.querySelector(".thm")?"themes":sh.querySelector(".cst")?"custom":sh.querySelector("#sn")?"ck":"sh:"+(hh?String(hh.textContent).replace(/\s+/g," ").trim().slice(0,28):"")}
 if(!m&&window.__omdaAsstOpen&&window.__omdaAsstOpen())m="asst";
 return {tab:S.tab,cat:S.cat,sub:S.sub,q:S.q,auth:authOn()?1:0,sheet:m,adm:a?(window.ADM&&ADM.tab?ADM.tab():""):null,mdl:a&&Q("#mdl.show")?1:0,u:ME?1:0,y:0}}
 function key(s){
@@ -2321,7 +2354,7 @@ if(k===t[i]){s.y=old.y;if(JSON.stringify(s)!==JSON.stringify(old))put("replaceSt
 var j=i>0?t.lastIndexOf(k,i-1):-1,closing=over(old)&&!over(s);
 /* قفل نافذة أو رجوع من جوه التطبيق: نرجع في التاريخ بدل ما نزوّد خطوة */
 if(j>-1&&(j===i-1||closing||(j===0&&k==="home"))){wait=setTimeout(function(){wait=0},1000);history.go(j-i);return}
-if(closing||s.sheet==="msg"||(old.u&&!s.u)){t[i]=k;put("replaceState",s,i,t);return}
+if(closing||(old.u&&!s.u)){t[i]=k;put("replaceState",s,i,t);return}
 old.y=Y;put("replaceState",old,i,t);put("pushState",s,i+1,t.concat(k))}
 /* رسم الشاشة المحفوظة */
 function apply(t){
@@ -2334,7 +2367,11 @@ if(t.auth){if(!ME&&!authOn()){AUTHV=true;GUEST=false;render(1)}}
 else{var was=authOn();if(was&&!NEW){AUTHV=false;GUEST=true}
 if(was||S.tab!==t.tab||(t.tab=="cats"&&S.cat!==t.cat)||(t.tab=="home"&&S.q!==t.q)){S.tab=t.tab;S.cat=t.cat;S.sub=t.sub;S.q=t.q;render(1);scrollTo(0,t.y||0)}}
 var m=t.sheet;if(!m){if(window.__omdaAsstClose)window.__omdaAsstClose();return}
-if(m==="themes")openThemes();else if(m==="custom")cuView();else if(m==="asst"){if(window.__omdaAsstOpenSheet)window.__omdaAsstOpenSheet()}else if(m.indexOf("p:")===0&&byId(+m.slice(2)))openSheet(+m.slice(2))}
+if(m==="themes")openThemes();else if(m==="custom")cuView();else if(m==="asst"){if(window.__omdaAsstOpenSheet)window.__omdaAsstOpenSheet()}else if(m.indexOf("p:")===0&&byId(+m.slice(2)))openSheet(+m.slice(2));else if(m.indexOf("sh:")===0)restoreSheet(m.slice(3))}
+/* رجوع لشيت كان مفتوح (الباكدجات، الطلبات…) — بنرجّع آخر محتوى اتقفل */
+function restoreSheet(k){
+var s=window.__omdaSheetSnap,sh=Q("#sheet");if(!s||!s.h||s.k!==k||!sh)return;
+sh.innerHTML=s.h;Q("#ov").classList.add("show");sh.classList.add("show")}
 addEventListener("popstate",function(e){
 var n=e.state;
 if(wait){clearTimeout(wait);wait=0;if(n&&n.omda)H=n;sync();return}
