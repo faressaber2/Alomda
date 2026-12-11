@@ -28,6 +28,7 @@ function slimProduct(p) {
     if (v === undefined || v === null || v === '') continue;
     const key = KEY_MAP[k] || k;
     if (['emoji', 'hue'].includes(key)) continue;
+    if (key === 'description' && typeof v === 'string' && v.length > 90) { out[key] = v.slice(0, 90) + '…'; continue; }
     out[key] = v;
   }
   if (out.name === undefined && out.id === undefined) return null;

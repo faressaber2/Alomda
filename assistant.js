@@ -351,6 +351,20 @@
       input.disabled = v;
     }
 
+    function slimProducts(list) {
+      return (list || []).map(function (p) {
+        var t = String(p.n || '') + ' ' + String(p.d || '');
+        var w = t.match(/(\d{1,3})\s*(?:وات|واط|W)\b/i);
+        var v = t.match(/(\d{1,3})\s*(?:فولت|V)\b/i);
+        var amp = t.match(/(\d(?:\.\d)?)\s*(?:أمبير|امبير|A)\b/i);
+        return {
+          id: p.id, n: p.n, p: p.p, c: p.c, sc: p.sc || null,
+          w: w ? +w[1] : null, v: v ? +v[1] : null, a: amp ? +amp[1] : null,
+          active: p.active !== false
+        };
+      });
+    }
+
     function send(text) {
       text = String(text || '').trim();
       if (!text || busy) return;
@@ -370,7 +384,7 @@
         payload = {
           message: text,
           history: history.slice(-10),
-          products: getProducts() || [],
+          products: slimProducts(getProducts()),
           store: getStore() || {}
         };
       } catch (e) {

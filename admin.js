@@ -1296,7 +1296,7 @@ const asstBody = (text) => {
 const asstPaint = () => {
   const box = $("asst-msgs"); if (!box) return;
   box.innerHTML = AS.msgs.map((m, mi) => {
-    if (m.typing) return '<div class="c" style="margin:8px 0"><span class="mut">بيكتب…</span></div>';
+    if (m.typing) return '<div class="c" style="margin:8px 0"><span class="mut">بيفكر…</span></div>';
     const who = m.role === "user" ? "إنت" : "المساعد";
     const align = m.role === "user" ? "margin-inline-start:auto;background:#111;color:#fff" : "";
     let h = '<div class="c" style="margin:8px 0;max-width:88%;width:fit-content;word-break:break-word;overflow-wrap:anywhere;' + align + '"><div class="r"><b>' + who + '</b></div>';
