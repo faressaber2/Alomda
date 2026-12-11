@@ -1071,6 +1071,7 @@ window.ADM={tab:()=>TAB,more,open:m=>{ME=m;try{if(window.firebase&&firebase.auth
    ============================================================ */
 (function(){
 const ASST_ENDPOINT = "/api/admin-assistant";
+const asstTok = () => Promise.resolve(window.omdaIdToken ? window.omdaIdToken() : (window.AU && AU.currentUser ? AU.currentUser.getIdToken() : "")).catch(() => "");
 const AS = { msgs: [], busy: false };
 
 /* التبويب بيتضاف لقايمة التبويبات (للمالك بس — can() بترجّع false للفرعي) */
@@ -1312,13 +1313,15 @@ const asstSend = () => {
   const confirmAll = /^\s*احذف كل (المنتجات|البيانات)\s*$/.test(text);
   const payload = { message: text, history: asstHist(), context: asstCtx(), confirmDeleteAll: confirmAll };
   if (img) payload.image = { mimeType: img.mimeType, data: img.data };
-  fetch(ASST_ENDPOINT, {
-    method: "POST", headers: { "Content-Type": "application/json" },
+  asstTok().then(t => fetch(ASST_ENDPOINT, {
+    method: "POST",
+    headers: t ? { "Content-Type": "application/json", Authorization: "Bearer " + t } : { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
-  }).then(r => r.json().then(j => ({ ok: r.ok, j: j }))).then(res => {
+  })).then(r => r.json().then(j => ({ ok: r.ok, status: r.status, j: j }))).then(res => {
     AS.msgs.pop();
     if (res.ok && res.j && res.j.reply) AS.msgs.push({ role: "bot", text: res.j.reply, actions: res.j.actions || [], rejected: res.j.rejected || [] });
     else if (res.j && res.j.error === "IMAGE_TOO_LARGE") AS.msgs.push({ role: "bot", text: "الصورة كبيرة على السيرفر. جرب صورة أصغر." });
+    else if (res.status === 401 || res.status === 403) AS.msgs.push({ role: "bot", text: res.j && res.j.reply ? res.j.reply : "لازم تسجّل الدخول بحساب الإدارة الأول." });
     else AS.msgs.push({ role: "bot", text: "معلش، المساعد مش رادّ دلوقتي. جرب تاني بعد شوية." });
   }).catch(() => {
     AS.msgs.pop();

@@ -9,8 +9,14 @@
  * وأي deleteAll من غير تأكيد كتابي (confirmDeleteAll: true).
  */
 
+import crypto from 'node:crypto';
 import { askAI, askGemini } from './_lib/ai.js';
 import { ADMIN_SYSTEM_PROMPT } from './_lib/prompts.generated.js';
+
+const PROJECT = 'yossef-7676e';
+const FIRESTORE = 'https://firestore.googleapis.com/v1';
+const IDENTITY = 'https://identitytoolkit.googleapis.com/v1';
+const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 
 const COLLECTIONS = ['products', 'orders', 'fawry', 'gedia', 'msgs', 'returns', 'expenses'];
 const MAX_ACTIONS = 20;
@@ -43,6 +49,88 @@ function slimDoc(doc) {
     }
   }
   return out;
+}
+
+/* ===== التحقق من صاحب المتجر قبل أي نداء للموديل =====
+   نفس تعريف الأدمن اللي في قواعد Firestore: مستند في admins/<uid> أو meta/owner.uid.
+   من غير توكن أدمن صحيح مفيش أي نداء للموديل ولا أي استهلاك للحصة. */
+function serviceAccount() {
+  const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (!raw) return null;
+  let txt = raw.trim();
+  if (txt[0] !== '{') {
+    try { txt = Buffer.from(txt, 'base64').toString('utf8'); } catch { return null; }
+  }
+  try {
+    const sa = JSON.parse(txt);
+    if (!sa.client_email || !sa.private_key) return null;
+    if (sa.private_key.includes('\\n')) sa.private_key = sa.private_key.replace(/\\n/g, '\n');
+    return sa;
+  } catch { return null; }
+}
+
+async function accessToken(sa) {
+  const now = Math.floor(Date.now() / 1000);
+  const enc = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const head = enc({ alg: 'RS256', typ: 'JWT' });
+  const body = enc({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/cloud-platform', aud: TOKEN_URL, iat: now, exp: now + 3600 });
+  const signer = crypto.createSign('RSA-SHA256');
+  signer.update(`${head}.${body}`);
+  const jwt = `${head}.${body}.${signer.sign(sa.private_key, 'base64url')}`;
+  const r = await fetch(TOKEN_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: jwt }),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.access_token) throw new Error(`sa_token ${r.status}`);
+  return d.access_token;
+}
+
+async function fsGetDoc(token, path) {
+  const url = `${FIRESTORE}/projects/${PROJECT}/databases/(default)/documents/${path}`;
+  const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  if (r.status === 404) return null;
+  if (!r.ok) return null;
+  const d = await r.json().catch(() => ({}));
+  return d.fields || null;
+}
+
+async function verifyIdToken(token, idToken) {
+  const r = await fetch(`${IDENTITY}/projects/${PROJECT}/accounts:lookup`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ idToken }),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) return null;
+  const u = (d.users || [])[0];
+  if (!u || !u.localId) return null;
+  return { uid: u.localId, email: u.email || '' };
+}
+
+async function isAdminUid(token, uid) {
+  try { if (await fsGetDoc(token, `admins/${uid}`)) return true; } catch { /* ignore */ }
+  try {
+    const owner = await fsGetDoc(token, 'meta/owner');
+    if (owner && owner.uid && owner.uid.stringValue === uid) return true;
+  } catch { /* ignore */ }
+  return false;
+}
+
+/** بيرجّع {uid} للأدمن، أو {status, error} للرفض. */
+async function requireAdmin(req) {
+  const sa = serviceAccount();
+  if (!sa) return { status: 501, error: 'NOT_CONFIGURED' };
+  const authz = String(req.headers?.authorization || '');
+  const idToken = authz.startsWith('Bearer ') ? authz.slice(7).trim() : '';
+  if (!idToken) return { status: 401, error: 'NO_TOKEN' };
+  let token;
+  try { token = await accessToken(sa); } catch { return { status: 503, error: 'AUTH_UNAVAILABLE' }; }
+  const who = await verifyIdToken(token, idToken);
+  if (!who) return { status: 401, error: 'BAD_TOKEN' };
+  if (!(await isAdminUid(token, who.uid))) return { status: 403, error: 'NOT_ADMIN' };
+  return { uid: who.uid, email: who.email };
 }
 
 function buildContextBlock(context) {
@@ -227,6 +315,15 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST, OPTIONS');
     return json(res, 405, { error: 'METHOD_NOT_ALLOWED' });
+  }
+
+  // لازم توكن أدمن صحيح قبل أي حاجة — مفيش موديل ولا استهلاك حصة من غير كده
+  const auth = await requireAdmin(req);
+  if (!auth.uid) {
+    return json(res, auth.status, {
+      error: auth.error,
+      reply: auth.error === 'NOT_ADMIN' ? 'الحساب ده مش حساب إدارة.' : 'لازم تسجّل الدخول بحساب الإدارة الأول.',
+    });
   }
 
   let body = req.body;
