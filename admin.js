@@ -360,7 +360,7 @@ const ordOpen=id=>{OD=id;ordDraw()};
 const ordDraw=()=>{const o=oById(OD);if(!o)return ordClose();
  const s=o.shop||{},rv=retVal(o._id),paid=r2(o.paid||0),net=r2((o.total||0)-rv),dv=due(o),R=(C.returns||[]).filter(r=>r.oid==o._id);
  let e=$("ordv");if(!e){e=document.createElement("div");e.id="ordv";$("adm").appendChild(e)}
- const invChip=o.inv?`<span class="odc ${ok(o)?"":"odc-off"}">${invNo(o.inv.no)}</span>`:`<span class="odc odc-off">مفيش فاتورة</span>`;
+ const invChip=o.inv?(String(o.inv.no)===sid(o._id)?`<span class="odc ${ok(o)?"":"odc-off"}">فاتورة = طلب ${sid(o._id)}</span>`:`<span class="odc ${ok(o)?"":"odc-off"}">فاتورة ${invNo(o.inv.no)} · طلب ${sid(o._id)}</span>`):`<span class="odc odc-off">مفيش فاتورة</span>`;
  const retChip=R.length?`<span class="odc ${R.some(r=>r.status=="done")?"odc-ok":"odc-warn"}">مرتجع ${F(rv)}</span>`:`<span class="odc odc-off">مفيش مرتجع</span>`;
  e.innerHTML=`<div class="odh"><button class="ib" onclick="ADM.ordClose()" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl">طلب ${sid(o._id)}</div><span style="width:38px"></span></div>
  <div class="odb">
@@ -468,7 +468,7 @@ const saveOrder=()=>{const ls=ED.lines.filter(l=>l.q>0);if(!ls.length){toast("أ
 /* فاتورة: رقم متسلسل بيتحجز بترانزاكشن عشان ما يتكررش */
 const issueInv=id=>{const ref=DB.doc("orders/"+id),sref=DB.doc("settings/main");let fresh=0;
  return DB.runTransaction(t=>Promise.all([t.get(ref),t.get(sref)]).then(([od,sd])=>{const o=od.data();if(!o)throw new Error("الطلب مش موجود");if(o.inv){fresh=0;return o.inv}
-  const no=(+((sd.exists?sd.data():{}).invNo)||0)+1,iv={no,at:Date.now(),by:ME.name};fresh=1;t.set(sref,{invNo:no},{merge:true});t.update(ref,{inv:iv});return iv}))
+  const no=(+((sd.exists?sd.data():{}).invNo)||0)+1,iv={no:sid(id),at:Date.now(),by:ME.name};fresh=1;t.set(sref,{invNo:no},{merge:true});t.update(ref,{inv:iv});return iv}))
  .then(iv=>{const o=oById(id);if(o)o.inv=iv;if(fresh){alog("order","إصدار فاتورة "+invNo(iv.no)+" لطلب "+sid(id));flush()}return iv})};
 const invData=o=>{const k=ckey(o),prev=(C.orders||[]).filter(x=>x._id!=o._id&&ckey(x)==k&&isRec(x)&&+tsd(x)<+tsd(o)).reduce((s,x)=>s+due(x),0);
  return[Object.assign({},o,{id:o._id}),{ret:retVal(o._id),prev:Math.max(0,r2(prev))}]};
@@ -486,7 +486,7 @@ const IVF={q:"",lim:50};
 const noInv=()=>(C.orders||[]).filter(o=>!o.inv&&isRec(o));
 V.invoices=()=>vw(["orders","returns"],()=>{
  $("v").innerHTML=pb(["orders"])+`<div class="dx-top"><div><h1>الفواتير</h1><small class="mut">الفاتورة بتتعمل تلقائي لما الطلب يتشحن أو يتسلم</small></div><div class="tbar" style="margin:0"><button class="b" onclick="ADM.newInv()">+ فاتورة بيع</button></div></div><div id="ivk"></div><div class="tbar"><input type="search" placeholder="دوّر برقم الفاتورة أو اسم المحل أو الموبايل…" value="${E(IVF.q)}" oninput="ADM.ivq(this.value)"></div><div id="lst"></div>`;invlst()});
-const invList=()=>(C.orders||[]).filter(o=>o.inv).sort((a,b)=>b.inv.no-a.inv.no);
+const invList=()=>(C.orders||[]).filter(o=>o.inv).sort((a,b)=>((b.inv.at||0)-(a.inv.at||0))||((+b.inv.no||0)-(+a.inv.no||0)));
 const invlst=()=>{const el=$("lst");if(!el||!$("ivk"))return;const all=invList(),live=all.filter(ok),q=IVF.q.trim().toLowerCase(),L=q?all.filter(o=>[invNo(o.inv.no),(o.shop||{}).n,(o.shop||{}).p].join(" ").toLowerCase().indexOf(q)>-1):all,miss=noInv();
  $("ivk").innerHTML=`<div class="dx-k8" style="margin-bottom:14px">${kp("📄","عدد الفواتير",N(live.length),"")}${kp("💰","قيمة الفواتير",F(live.reduce((s,o)=>s+(o.total||0)-retVal(o._id),0)),"بعد المرتجع")}${kp("💵","المدفوع",F(live.reduce((s,o)=>s+(o.paid||0),0)),"")}${kp("💳","المتبقي",F(live.reduce((s,o)=>s+Math.max(0,due(o)),0)),"")}</div>${miss.length?`<div class="bn">${N(miss.length)} طلب اتشحن أو اتسلم من غير فاتورة. <button class="b2" onclick="ADM.invAll()">إصدارهم كلهم</button></div>`:""}`;
  el.innerHTML=L.length?L.slice(0,IVF.lim).map(o=>{const s=o.shop||{},dv=due(o);return`<div class="c"><div class="r"><div><b dir="ltr">${invNo(o.inv.no)}</b> <small>${fd(o.inv.at)}</small></div>${!ok(o)?bdc("ملغاة","err"):dv>0.5?bdc("متبقي "+F(dv),"warn"):bdc("خالصة","ok")}</div><p><b>${E(s.n)}</b> · ${E(s.p||"")} · ${N((o.items||[]).length)} صنف · ${F((o.total||0)-retVal(o._id))}</p><div class="oa"><button class="b2" onclick="ADM.invoice('${o._id}')">📄 عرض وطباعة</button>${ok(o)&&dv>0.5?`<button class="b2" onclick="ADM.payM('${o._id}')">💵 دفعة</button>`:""}<a class="b2" href="${E(invWa(o))}" target="_blank" rel="noopener">واتساب</a></div></div>`}).join("")+(L.length>IVF.lim?`<button class="b2" style="width:100%" onclick="ADM.ivmore()">عرض المزيد (${N(L.length-IVF.lim)})</button>`:""):'<p class="e">لسه مفيش فواتير.</p>'};
