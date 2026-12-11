@@ -49,7 +49,11 @@ function buildContextBlock(context) {
   const ctx = context && typeof context === 'object' ? context : {};
   if (ctx.snapshot && (ctx.snapshot === true || typeof ctx.snapshot === 'object')) {
     const ids = Array.isArray(ctx.ids) ? ctx.ids : [];
-    return `لقطة بيانات المتجر (كل الأرقام دي محسوبة من بيانات اللوحة نفسها):\n${JSON.stringify(ctx.snapshot)}\n` +
+    // اللوحة بتبعت snapshot:true والبيانات نفسها على نفس المستوى، مش جوه snapshot
+    const snap = typeof ctx.snapshot === 'object'
+      ? ctx.snapshot
+      : Object.fromEntries(Object.entries(ctx).filter(([k]) => k !== 'snapshot' && k !== 'ids'));
+    return `لقطة بيانات المتجر (كل الأرقام دي محسوبة من بيانات اللوحة نفسها):\n${JSON.stringify(snap)}\n` +
       (ids.length ? `\nالمنتجات (id واسم بس، للعمليات المطلوبة):\n${JSON.stringify(ids)}\n` : '') +
       `\nقواعد الرد:\n` +
       `- رد بالمصري، قصير، الرقم الأول وبعدين سطر شرح لو لازم.\n` +
