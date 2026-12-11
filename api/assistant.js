@@ -176,6 +176,12 @@ export default async function handler(req, res) {
     });
   } catch (err) {
     console.error('[assistant] provider failure:', String(err?.message || err).slice(0, 500));
-    return json(res, 502, { error: 'AI_UNAVAILABLE', reply: 'معلش، فيه مشكلة تقنية دلوقتي. جرب تاني بعد شوية أو كلم خدمة العملاء.' });
+    // كل المزوّدين وقعوا: بدل «المساعد مش راد» بنقول للعميل حاجة ينفع يعملها
+    return json(res, 502, {
+      error: 'AI_UNAVAILABLE',
+      busy: true,
+      reply: 'الخدمة مشغولة دلوقتي. كلّمنا على واتساب ومساعد المتجر يرد عليك هناك على طول — أو جرّب تسأل تاني بعد دقيقة.',
+      wa: String(process.env.WA_NUMBER || '201040986955').replace(/\D/g, '')
+    });
   }
 }

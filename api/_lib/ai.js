@@ -141,6 +141,68 @@ export async function askGemini({ system, messages, temperature = 0.4, maxTokens
   throw lastErr || new Error('GEMINI_ALL_MODELS_FAILED');
 }
 
+// مزوّدين احتياطيين بنفس واجهة OpenAI — بيشتغلوا بس لو المفتاح موجود في البيئة
+async function askOpenAICompat({ label, url, key, model, system, messages, temperature, maxTokens, timeoutMs }) {
+  if (!key) throw new Error(`${label}_KEY_MISSING`);
+  const msgs = normalize(messages);
+  if (!msgs.length) throw new Error('EMPTY_MESSAGES');
+  if (msgs.some((m) => m.image)) throw new Error(`${label}_NO_VISION`);
+  const body = { model, temperature, max_tokens: maxTokens, messages: [{ role: 'system', content: system }, ...msgs] };
+  const abort = makeAbort(timeoutMs);
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+      body: JSON.stringify(body),
+      signal: abort.signal,
+    });
+    const raw = await res.text();
+    if (!res.ok) throw new Error(`${label}_HTTP_${res.status}: ${raw.slice(0, 200)}`);
+    const json = JSON.parse(raw);
+    const text = (json?.choices?.[0]?.message?.content || '').trim();
+    if (!text) throw new Error(`${label}_EMPTY`);
+    return { text, provider: label.toLowerCase(), model };
+  } catch (err) {
+    if (err?.name === 'AbortError') throw new Error(`${label}_TIMEOUT`);
+    throw err;
+  } finally {
+    abort.clear();
+  }
+}
+
+// GitHub Models — مجاني بحساب جيت هاب (توكن بصلاحية models:read)
+export function askGithubModels(o) {
+  return askOpenAICompat({
+    label: 'GITHUB',
+    url: 'https://models.github.ai/inference/chat/completions',
+    key: process.env.GITHUB_MODELS_TOKEN,
+    model: process.env.GITHUB_MODELS_MODEL || 'openai/gpt-4o-mini',
+    ...o,
+  });
+}
+
+// OpenRouter — موديلات :free بحساب مستقل
+export function askOpenRouter(o) {
+  return askOpenAICompat({
+    label: 'OPENROUTER',
+    url: 'https://openrouter.ai/api/v1/chat/completions',
+    key: process.env.OPENROUTER_API_KEY,
+    model: process.env.OPENROUTER_MODEL || 'meta-llama/llama-3.3-70b-instruct:free',
+    ...o,
+  });
+}
+
+// Cerebras — طبقة مجانية سريعة
+export function askCerebras(o) {
+  return askOpenAICompat({
+    label: 'CEREBRAS',
+    url: 'https://api.cerebras.ai/v1/chat/completions',
+    key: process.env.CEREBRAS_API_KEY,
+    model: process.env.CEREBRAS_MODEL || 'llama-3.3-70b',
+    ...o,
+  });
+}
+
 export async function askGroq({ system, messages, temperature = 0.4, maxTokens = 1800, timeoutMs = GROQ_TIMEOUT_MS }) {
   const key = process.env.GROQ_API_KEY;
   if (!key) throw new Error('GROQ_API_KEY_MISSING');
@@ -195,10 +257,18 @@ export async function askAI({ system, messages, temperature, maxTokens, timeoutM
   const errors = [];
   const hasImage = Array.isArray(messages) && messages.some((m) => m && m.image);
   const primary = hasImage ? 'gemini' : 'groq';
-  const backup = primary === 'gemini' ? 'groq' : 'gemini';
-  // محاولتين بس: الأساسي والبديل. المحاولة التالتة كانت بتضاعف أسوأ حالة من غير فايدة.
-  const chain = [primary, backup];
-  const runners = { gemini: askGemini, groq: askGroq };
+  // الترتيب: الأساسي، وبعده البديل، وبعده المزوّدين الاحتياطيين بالترتيب ده.
+  // أي مزوّد مش متسجل مفتاحه بيتشال من السلسلة قبل ما نبدأ (مفيش وقت بيضيع).
+  const configured = {
+    groq: !!process.env.GROQ_API_KEY,
+    gemini: !!process.env.GEMINI_API_KEY,
+    github: !!process.env.GITHUB_MODELS_TOKEN,
+    openrouter: !!process.env.OPENROUTER_API_KEY,
+    cerebras: !!process.env.CEREBRAS_API_KEY,
+  };
+  const order = primary === 'gemini' ? ['gemini', 'groq', 'github', 'openrouter', 'cerebras'] : ['groq', 'gemini', 'github', 'openrouter', 'cerebras'];
+  const chain = order.filter((n) => configured[n] && !(n === 'groq' && hasImage));
+  const runners = { gemini: askGemini, groq: askGroq, github: askGithubModels, openrouter: askOpenRouter, cerebras: askCerebras };
   for (let i = 0; i < chain.length; i++) {
     const name = chain[i];
     if (i > 0 && name === 'groq' && hasImage) continue;

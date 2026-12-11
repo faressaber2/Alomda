@@ -268,7 +268,7 @@
     }
 
     function addError() {
-      var box = el('div', 'msg bot', 'معلش، المساعد مش رادّ دلوقتي. جرب تاني، أو كلم خدمة العملاء.');
+      var box = el('div', 'msg bot', 'الخدمة مشغولة دلوقتي. كلّمنا على واتساب ومساعد المتجر يرد عليك هناك على طول، أو جرّب تسأل تاني بعد دقيقة.');
       if (whatsapp) {
         var a = el('a', 'cta', 'خدمة العملاء على واتساب');
         a.href = 'https://wa.me/' + String(whatsapp).replace(/\D/g, '');
