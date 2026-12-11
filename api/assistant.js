@@ -13,7 +13,7 @@ import { CUSTOMER_SYSTEM_PROMPT } from './_lib/prompts.generated.js';
 import { CUSTOMER_SYSTEM_PROMPT_COMPACT } from './_lib/prompts.compact.js';
 
 const MAX_PRODUCTS = 40; // سقف الطلب الواحد قبل أي تصغير
-const GROQ_PRODUCTS = 6; // جروك سقفه ٨٠٠٠ توكن في الدقيقة، فبنسيب مساحة للدستور والتاريخ
+const GROQ_PRODUCTS = 5; // جروك سقفه ٨٠٠٠ توكن في الدقيقة، فبنسيب مساحة للدستور والتاريخ
 const GEMINI_PRODUCTS = 20;
 const GROQ_TOKEN_BUDGET = 7200; // تحت ٨٠٠٠ بهامش أمان
 const CHARS_PER_TOKEN = 2.9; // تقدير متحفظ للعربي
@@ -179,7 +179,7 @@ export default async function handler(req, res) {
   // الدستور الكامل لجيمناي، والمضغوط لجروك (سقف ٨٠٠٠ توكن/دقيقة).
   // ولو الطلب لسه كبير على جروك بنقلل عدد المنتجات لحد ما يدخل في السقف.
   const chatChars = messages.reduce((n, m) => n + String(m.content || '').length, 0);
-  const maxTokens = 380;
+  const maxTokens = 300;
   let groqProducts = GROQ_PRODUCTS;
   let groqSystem = buildSystemPrompt(body.products, body.store, { maxProducts: groqProducts, compact: true });
   while (groqProducts > 3 && estTokens(groqSystem) + estTokens(chatChars) + maxTokens > GROQ_TOKEN_BUDGET) {

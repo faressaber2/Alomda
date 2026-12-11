@@ -10,7 +10,7 @@
  */
 import { CUSTOMER_SYSTEM_PROMPT } from './prompts.generated.js';
 
-const DROP = ['5', '6', '10', '12', '13', '14', '15', '16'];
+const DROP = ['4', '5', '6', '8', '10', '12', '13', '14', '15', '16'];
 const RULE = '='.repeat(68);
 
 function stripSections(text) {
