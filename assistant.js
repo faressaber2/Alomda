@@ -18,7 +18,7 @@
     { id: 'fastest-charger', label: 'أسرع شاحن', prompt: 'عايز أسرع شاحن عندكم، أختار إيه؟' },
     { id: 'iphone-cable', label: 'وصلة آيفون', prompt: 'أحسن وصلة آيفون عندكم إيه؟' },
     { id: 'price', label: 'السعر كام؟', prompt: 'السعر كام؟' },
-    { id: 'shipping-time', label: 'الشحن امتى؟', prompt: 'الشحن بيوصل امتى؟' },
+    { id: 'shipping-time', label: 'الشحن', prompt: 'الشحن بيوصل امتى؟' },
     { id: 'warranty', label: 'في ضمان؟', prompt: 'في ضمان على المنتجات؟' },
     { id: 'in-stock', label: 'متاح ولا لأ؟', prompt: 'متاح ولا لأ؟' },
     { id: 'wholesale', label: 'عايز أطلب بالجملة', prompt: 'عايز أطلب بالجملة، إيه نظام الكميات والأسعار؟' },
@@ -86,7 +86,7 @@
     '  scrollbar-width:none}',
     '.chips::-webkit-scrollbar{display:none}',
     '.chip{flex:0 0 auto;font-family:inherit;border:1px solid var(--omda-line,#dfe3e8);background:var(--omda-surf,#fff);color:var(--omda-ink2,#14181f);',
-    '  border-radius:13px;padding:7px 9px;font-size:11.5px;font-weight:600;line-height:1.2;cursor:pointer;white-space:nowrap;transition:transform .12s,background .15s,box-shadow .15s;box-shadow:0 1px 2px rgba(15,23,42,.05)}',
+    '  border-radius:14px;padding:7px 7px;font-size:14.5px;font-weight:600;line-height:1.25;cursor:pointer;white-space:nowrap;transition:transform .12s,background .15s,box-shadow .15s;box-shadow:0 1px 2px rgba(15,23,42,.05)}',
     '.chip:active{transform:scale(.96);background:var(--omda-bg,#f7f8fa)}',
     /* ===== كروت المنتجات اللي المساعد بيرشحها ===== */
     '.pcwrap{display:flex;gap:9px;overflow-x:auto;padding:2px 2px 10px;max-width:100%;scrollbar-width:thin;-webkit-overflow-scrolling:touch}',
