@@ -51,7 +51,7 @@ const TABS=[["dash","نظرة عامة",SVG("<path d='M4 20V10M10 20V4M16 20v-8M
 const PERMS=TABS.filter(t=>t[0]!="admins"&&t[0]!="me");
 const ALIAS={invoices:"orders",top:"cust",cats:"settings",returns:"orders",collect:"orders"};
 const GRP={invoices:"orders",returns:"orders",collect:"orders",reports:"orders",cats:"settings",top:"cust",msgs:"cust",shops:"cust",logs:"settings",admins:"settings",me:"settings"};
-const SUBS={orders:[["orders","الطلبات"],["returns","المرتجعات"],["collect","التحصيل"],["reports","التقارير"]],products:[["products","المنتجات"]],cust:[["cust","العملاء"],["top","كبار العملاء"],["msgs","الرسائل"]],settings:[["settings","عام"],["cats","الأقسام"],["logs","السجل"],["admins","المديرين"],["me","حسابي"]]};
+const SUBS={orders:[["orders","الطلبات"],["collect","التحصيل"],["reports","التقارير"]],products:[["products","المنتجات"]],cust:[["cust","العملاء"],["top","كبار العملاء"],["msgs","الرسائل"]],settings:[["settings","عام"],["cats","الأقسام"],["logs","السجل"],["admins","المديرين"],["me","حسابي"]]};
 const scrollOn=()=>{try{setTimeout(()=>{const c=$("dnav")||$("snav");if(!c)return;const a=c.querySelector(".on");if(a&&a.scrollIntoView)try{a.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}catch(e){}},60)}catch(e){}};
 const subnav=()=>{const g=GRP[TAB]||TAB,L=(SUBS[g]||[]).filter(x=>x[0]!="collect"||hasCollect()),v=$("v");if(!L||!v||L.length<2||v.querySelector(".dx-sb"))return;v.insertAdjacentHTML("afterbegin",`<div class="dx-sb">${L.map(([k,l])=>`<button class="${k==TAB?"on":""}" onclick="ADM.go('${k}')">${l}</button>`).join("")}</div>`)};
 const hasCollect=()=>!!((C.settings||{}).collect);
@@ -332,17 +332,17 @@ H+=sec("dx-6","المرتجعات",`<button class="b2" onclick="ADM.go('returns'
  $("v").innerHTML=head+qs+COLS+k4+tsec+keep.join("")+'</div><details class="dx-det"><summary>📊 تفاصيل أكتر (رسوم وتحليلات)</summary>'+COLS+more.join("")+'</div></details>'};
 
 /* =====================  الطلبات  ===================== */
-const OF={q:"",st:"all",pay:"all",per:"all",lim:30,iv:"all"};
+const OF={q:"",st:"all",pay:"all",per:"all",lim:30,iv:"all",ret:"all"};
 const opay=o=>{if(!ok(o))return"x";const d=due(o);return d<0?"cr":d<=0?"paid":(o.paid||0)>0?"part":"unpaid"};
 const PAYN={unpaid:["غير مدفوع","err"],part:["مدفوع جزئيًا","warn"],paid:["مدفوع","ok"],cr:["رصيد للعميل","info"],x:["",""]};
 const perStart=k=>{const n=new Date(),d0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();return k=="today"?d0:k=="7"?d0-6*864e5:k=="30"?d0-29*864e5:k=="m"?new Date(n.getFullYear(),n.getMonth(),1).getTime():0};
 const PERSEL=[["all","كل الوقت"],["today","النهاردة"],["7","آخر ٧ أيام"],["30","آخر ٣٠ يوم"],["m","الشهر ده"]];
 V.orders=()=>vw(["orders","returns","shops","products"],()=>{
- $("v").innerHTML=pb(["orders","returns"])+`<div class="dx-row1"><input id="q_o" type="search" placeholder="ابحث برقم الطلب أو الاسم أو الموبايل" value="${E(OF.q)}" oninput="ADM.oq(this.value)"><button class="b" onclick="ADM.newOrder()">+ طلب يدوي</button></div><div id="chp"></div><div class="dx-row1" style="margin:0 0 8px"><select onchange="ADM.of_('pay',this.value)" aria-label="الدفع">${[["all","كل حالات الدفع"],["unpaid","غير مدفوع"],["part","مدفوع جزئيًا"],["paid","مدفوع"]].map(x=>`<option value="${x[0]}"${OF.pay==x[0]?" selected":""}>${x[1]}</option>`).join("")}</select><select onchange="ADM.of_('per',this.value)" aria-label="الفترة">${PERSEL.map(x=>`<option value="${x[0]}"${OF.per==x[0]?" selected":""}>${x[1]}</option>`).join("")}</select><select onchange="ADM.of_('iv',this.value)" aria-label="الفواتير">${[["all","كل الطلبات"],["has","عليها فاتورة"],["none","من غير فاتورة"]].map(x=>`<option value="${x[0]}"${OF.iv==x[0]?" selected":""}>${x[1]}</option>`).join("")}</select>${SIMPLE?"":''}</div><div id="lst"></div>`;olst()});
+ $("v").innerHTML=pb(["orders","returns"])+`<div class="dx-row1"><input id="q_o" type="search" placeholder="ابحث برقم الطلب أو الاسم أو الموبايل" value="${E(OF.q)}" oninput="ADM.oq(this.value)"><button class="b" onclick="ADM.newOrder()">+ طلب يدوي</button></div><div id="chp"></div><div class="dx-row1" style="margin:0 0 8px"><select onchange="ADM.of_('pay',this.value)" aria-label="الدفع">${[["all","كل حالات الدفع"],["unpaid","غير مدفوع"],["part","مدفوع جزئيًا"],["paid","مدفوع"]].map(x=>`<option value="${x[0]}"${OF.pay==x[0]?" selected":""}>${x[1]}</option>`).join("")}</select><select onchange="ADM.of_('per',this.value)" aria-label="الفترة">${PERSEL.map(x=>`<option value="${x[0]}"${OF.per==x[0]?" selected":""}>${x[1]}</option>`).join("")}</select><select onchange="ADM.of_('iv',this.value)" aria-label="الفواتير">${[["all","كل الطلبات"],["has","عليها فاتورة"],["none","من غير فاتورة"]].map(x=>`<option value="${x[0]}"${OF.iv==x[0]?" selected":""}>${x[1]}</option>`).join("")}</select><select onchange="ADM.of_('ret',this.value)" aria-label="المرتجعات">${[["all","كل الحالات"],["has","عليها مرتجع"],["none","من غير مرتجع"]].map(x=>`<option value="${x[0]}"${OF.ret==x[0]?" selected":""}>${x[1]}</option>`).join("")}</select>${SIMPLE?"":''}</div><div id="lst"></div>`;olst()});
 const oq=v=>{OF.q=v;OF.lim=30;olst()};
 const of_=(k,v)=>{OF[k]=v;OF.lim=30;olst()};
 const olst=()=>{const q=OF.q.trim().toLowerCase(),all=C.orders||[],cnt={all:all.length},ps=perStart(OF.per);all.forEach(o=>{cnt[o.status]=(cnt[o.status]||0)+1});
- const L=all.filter(o=>{if(OF.st!="all"&&o.status!=OF.st)return false;if(OF.pay!="all"&&opay(o)!=OF.pay)return false;if(OF.iv=="has"&&!o.inv)return false;if(OF.iv=="none"&&o.inv)return false;if(ps&&+tsd(o)<ps)return false;
+ const L=all.filter(o=>{if(OF.st!="all"&&o.status!=OF.st)return false;if(OF.pay!="all"&&opay(o)!=OF.pay)return false;if(OF.iv=="has"&&!o.inv)return false;if(OF.iv=="none"&&o.inv)return false;if(OF.ret=="has"&&!(retVal(o._id)>0))return false;if(OF.ret=="none"&&retVal(o._id)>0)return false;if(ps&&+tsd(o)<ps)return false;
   if(q){const s=o.shop||{};if([s.n,s.p,s.c,sid(o._id),o._id,(o.items||[]).map(i=>i.n).join(" "),o.note,o.anote].join(" ").toLowerCase().indexOf(q)<0)return false}return true});
  $("chp").innerHTML=chipsH([["all","الكل",cnt.all]].concat(ST.map(x=>[x[0],x[1],cnt[x[0]]||0])),OF.st,"ost");
  const sum=L.filter(ok).reduce((s,o)=>s+(o.total||0),0),dueT=L.filter(isRec).reduce((s,o)=>s+Math.max(0,due(o)),0);
@@ -354,7 +354,7 @@ const omore=()=>{OF.lim+=30;olst()};
 /* الوضع المبسّط: زر واحد ينقل الطلب للخطوة اللي بعدها */
 const NXT={new:["processing","▶️ ابدأ التجهيز"],processing:["shipped","🚚 تم الشحن"],shipped:["done","✔️ تم التسليم"]};
 const ocard=o=>{const s=o.shop||{},rv=retVal(o._id),paid=r2(o.paid||0),net=r2((o.total||0)-rv),dv=due(o),ps=opay(o),pn=PAYN[ps];
- return `<div class="c oc"><div class="r"><div><b>${E(s.n)}</b> <small>${sid(o._id)}${o.manual?" · يدوي":""}</small></div><span class="dx-t dx-t-${E(o.status)}">${stn(o.status)}</span></div>
+ return `<div class="c oc"><div class="r"><div><b>${E(s.n)}</b> <small>${sid(o._id)}${o.manual?" · يدوي":""}</small></div><span class="dx-t dx-t-${E(o.status)}">${stn(o.status)}</span>${rv>0?`<span class="dx-t" style="background:#FDECEC;color:#B3261E">مرتجع ${F(rv)}</span>`:""}</div>
  <p>${E(s.p)}${s.c?" · "+E(s.c):""} · ${fdt(+tsd(o))}${pn[0]&&!SIMPLE?" · "+bdc(pn[0],pn[1]):""}</p>
  <ul>${(o.items||[]).map(i=>`<li>${E(i.n)} × ${N(i.q)} <small>= ${F(i.q*i.price)}</small></li>`).join("")}</ul>
  ${o.note?`<p>ملاحظة العميل: ${E(o.note)}</p>`:""}${o.anote?`<p class="an">📝 ${E(o.anote)}</p>`:""}
