@@ -1050,7 +1050,7 @@ window.ADM={tab:()=>TAB,more,open:m=>{ME=m;const f=TABS.filter(t=>can(t[0]))[0];
  cuf,cuSt:cust_st,cumore,custM,saveCN,stmt,expCust,setS,
  expM,saveExp,delExp,xf,xmore,expCsv,
  rPer,rRng,repCsv,repPrint,
- sf2,shSt,rqf,gdSt,fwSt,setReq,reqNote,reqCsv,msf,msSt,msgSet,msgNote,msgCsv,
+ rqf,gdSt,fwSt,setReq,reqNote,reqCsv,msf,msSt,msgSet,msgNote,msgCsv,
  lgf,lgK,lgmore,logCsv,
  saveSet,copyRules,backup,delShop,wipeApp,setP,delA,addA,chPw,chPh};
 /* ============================================================
