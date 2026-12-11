@@ -1111,6 +1111,7 @@ const asstCtx = () => {
   const CL = (typeof custList === "function") ? custList() : [];
   const topC = CL.slice().sort((a, b) => b.v - a.v).slice(0, 5).map(u => ({ name: u.x.name || "", orders: u.n, spend: Math.round(u.v), due: Math.round(u.due) }));
   const debt = CL.filter(u => u.due > 0.5);
+  const debtors = debt.slice().sort((a, b) => b.due - a.due).slice(0, 10).map(u => ({ name: u.x.name || "", due: Math.round(u.due), phone: u.x.phone || "" }));
   const retV = sum(R, r => r.total || 0);
   const ex30 = EX.filter(x => (x.d || 0) >= d30), exCat = {};
   ex30.forEach(x => { const k = x.cat || "أخرى"; exCat[k] = (exCat[k] || 0) + (x.amt || 0); });
@@ -1122,7 +1123,7 @@ const asstCtx = () => {
     money: { ship: SE.ship == null ? 40 : SE.ship, freeShip: SE.freeShip || 5000, minOrder: SE.minOrder || 1000, gediaDep: SE.gediaDep || 350, gediaBuy: SE.gediaBuy || 4500, fawryPrice: SE.fawryPrice || 4900, monthlyGoal: SE.goal || 0, paused: !!SE.paused },
     orders: { total: O.length, byStatus: byStatus, last30: { count: o30.length, revenue: Math.round(rev30), avg: o30.length ? Math.round(rev30 / o30.length) : 0 }, prev30: { count: oPrev.length, revenue: Math.round(revPrev) }, growthPct: revPrev ? Math.round((rev30 - revPrev) / revPrev * 1000) / 10 : null },
     products: { count: P.length, active: P.filter(p => p.active !== false).length, hidden: P.filter(p => p.active === false).length, stockTracked: tracked.length, outOfStock: tracked.filter(p => p.s <= 0).length, lowStock: tracked.filter(p => p.s > 0 && p.s <= (p.lw || (p.m || 1) * 2)).length, priceMin: prices.length ? Math.min(...prices) : null, priceMax: prices.length ? Math.max(...prices) : null, avgMarginPct: margin, neverSold: never.length, neverSoldNames: never.slice(0, 8).map(p => p.n), topSold: soldTop },
-    customers: { count: CL.length, withDebt: debt.length, debtTotal: Math.round(sum(debt, u => u.due)), top: topC },
+    customers: { count: CL.length, withDebt: debt.length, debtTotal: Math.round(sum(debt, u => u.due)), top: topC, debtors: debtors },
     returns: { count: R.length, value: Math.round(retV), ratePct: rev30 ? Math.round(retV / rev30 * 1000) / 10 : null },
     expenses: { count: EX.length, last30: Math.round(sum(ex30, x => x.amt || 0)), topCats: Object.keys(exCat).map(k => ({ cat: k, amt: Math.round(exCat[k]) })).sort((a, b) => b.amt - a.amt).slice(0, 5) },
     costs: { withCost: costs.length, missingCost: P.length - costs.length, coveragePct: P.length ? Math.round(costs.length / P.length * 1000) / 10 : null },

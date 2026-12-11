@@ -101,9 +101,10 @@ function extractActions(text) {
   // 3) نشيل كل السياجات اللي فيها actions من النص المعروض (حتى لو مش قادرين نقراها)
   const cleanFences = () => {
     reply = reply.replace(/```[a-zA-Z]*\s*[\s\S]*?```/g, (m) => (/actions/i.test(m) ? '' : m));
-    // سياج مفتوح من غير قفل في آخر الرد
-    reply = reply.replace(/```[a-zA-Z]*\s*\{[\s\S]*$/g, '');
-    reply = reply.replace(/```[a-zA-Z]*\s*\]?\s*$/g, '');
+    // سياج مفتوح من غير قفل في آخر الرد — بنشيله بس لو بتاع actions،
+    // عشان سياج الجدول (```table) يفضل في الرد ويتعرض كجدول
+    reply = reply.replace(/```[a-zA-Z]*\s*\{[\s\S]*$/g, (m) => (/actions/i.test(m) ? '' : m));
+    reply = reply.replace(/```[a-zA-Z]*\s*\]?\s*$/g, (m) => (/actions/i.test(m) ? '' : m));
   };
 
   if (raw === null) {
