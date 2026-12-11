@@ -70,7 +70,7 @@
     '.row.a{align-self:flex-end;max-width:94%}',
     '.wrap{min-width:0;display:flex;flex-direction:column;gap:4px;align-items:flex-start}',
     '.meta{display:flex;align-items:center;gap:6px;min-height:18px;font-size:11px;color:var(--omda-mute,#8a8f98);padding:0 4px}',
-    '.body>:first-child{margin-top:auto}',
+    '.body>.row:first-child{margin-top:0}',
     '.msg{max-width:100%;padding:10px 14px;border-radius:18px;margin:0;white-space:pre-wrap;word-break:break-word;text-align:start;',
     '  font-size:14px;line-height:1.85;animation:omda-in .18s ease-out}',
     '@keyframes omda-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}',
