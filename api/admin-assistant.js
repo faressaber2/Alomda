@@ -469,8 +469,9 @@ export default async function handler(req, res) {
   try {
     // مع صورة بنستخدم جيمناي بس: جروك مش بيقرا صور، والرد النصي من غيره هيخترع المنتج
     const out = image
-      ? { ...(await askGemini({ system, messages: [...history, userMsg], temperature: 0.2, maxTokens: 1200 })), fallback: false }
-      : await askAI({ system, messages: [...history, userMsg], temperature: 0.2, maxTokens: 1200 });
+      // مساعد الإدارة بيرد ردود طويلة (١٢٠٠ توكن)، فمهلته أطول من مساعد العملاء
+      ? { ...(await askGemini({ system, messages: [...history, userMsg], temperature: 0.2, maxTokens: 1200, timeoutMs: 20000 })), fallback: false }
+      : await askAI({ system, messages: [...history, userMsg], temperature: 0.2, maxTokens: 1200, timeoutMs: 20000 });
     const parsed = extractActions(out.text);
     const checked = validateActions(parsed.actions, context, confirmDeleteAll);
 
