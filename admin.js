@@ -577,15 +577,14 @@ const PF={q:"",st:"all",cat:"all",lim:50};
 const marg=p=>{const c=costOf(p.id);return c!=null&&p.p?Math.round((p.p-c)/p.p*100):null};
 V.products=()=>vw(["products","costs"],()=>{
  const P=C.products||[];
- $("v").innerHTML=pb(["products"])+`<div class="dx-row1"><input id="q_p" type="search" placeholder="ابحث عن منتج" value="${E(PF.q)}" oninput="ADM.pf('q',this.value)"><button class="b" onclick="ADM.prodM()">+ منتج جديد</button></div><div id="chpc"></div><div id="chp"></div><div id="lst"></div>`;plst()});
+ $("v").innerHTML=pb(["products"])+`<div class="dx-row1"><input id="q_p" type="search" placeholder="ابحث عن منتج" value="${E(PF.q)}" oninput="ADM.pf('q',this.value)"><select class="selst" onchange="ADM.pst(this.value)" aria-label="فلتر المخزون">${[["all","الكل"],["ok","متوفر"],["low","قليل"],["out","نفد"],["un","غير متتبع"],["hid","مخفي"]].map(x=>`<option value="${x[0]}"${PF.st==x[0]?" selected":""}>${x[1]}</option>`).join("")}</select><button class="icb" onclick="ADM.pTools()" aria-label="أدوات المنتجات"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></button><button class="b" onclick="ADM.prodM()">+ منتج جديد</button></div><div id="chpc"></div><div id="lst"></div>`;plst()});
 const pf=(k,v)=>{PF[k]=v;PF.lim=50;plst()};
 const pst=k=>{PF.st=k;PF.lim=50;plst()};
 const pmore=()=>{PF.lim+=50;plst()};
 const plst=()=>{const q=PF.q.trim().toLowerCase(),P=C.products||[],cnt={all:P.length,hid:P.filter(p=>p.active===false).length};
  P.forEach(p=>{const k=sst(p);cnt[k]=(cnt[k]||0)+1});
  const sold={};(C.orders||[]).forEach(o=>{if(o.status=="cancelled")return;(o.items||[]).forEach(i=>{sold[i.id]=(sold[i.id]||0)+(i.q||0)})});
- $("chpc").innerHTML=chipsH([["all","كل الأقسام",P.length]].concat(CATS.map(c=>[c[0],c[1],P.filter(p=>p.c==c[0]).length])),PF.cat,"pfcat");
- $("chp").innerHTML=chipsH([["all","الكل",cnt.all],["ok","متوفر",cnt.ok||0],["low","قليل",cnt.low||0],["out","نفد",cnt.out||0],["un","غير متتبع",cnt.un||0],["hid","مخفي",cnt.hid],["tools","⋯ أدوات",null]],PF.st,"pst");
+ $("chpc").innerHTML=chipsH([["all","الكل",P.length]].concat(CATS.map(c=>[c[0],c[1],P.filter(p=>p.c==c[0]).length])),PF.cat,"pfcat");
  const L0=P.filter(p=>(PF.cat=="all"||p.c==PF.cat)&&(PF.st=="all"?1:PF.st=="hid"?p.active===false:sst(p)==PF.st)),L=q?SE.run(L0,q,{id:true}).list:L0;
  $("lst").innerHTML=L.length?L.map(p=>{const n=sold[p.id]||0;
   return `<div class="pcard"><div class="ptop"><div class="pimg" style="--h:${p.h||200}">${p.img?`<img src="${E(p.img)}" alt="">`:`<span class="pini">${E((p.n||"?").trim().charAt(0))}</span>`}</div><div class="pinf"><b>العمدة — ${E(p.n)}</b><small>${E(CN[p.c]||"")} · ${F(p.p)}</small><small>${n?("اتباع "+N(n)+" مرة"):"لسه ما اتباعش"}</small></div></div><div class="pacts"><button onclick="ADM.prodM(${p.id})">تعديل</button><button onclick="ADM.togP(${p.id})">${p.active===false?"إظهار":"إخفاء"}</button><button onclick="ADM.cpLink(${p.id})">رابط</button><button onclick="ADM.dupP(${p.id})">نسخ</button><button class="d" onclick="ADM.delP(${p.id})">حذف</button></div></div>`}).join(""):'<div class="c" style="text-align:center;padding:34px 0;color:#8A8A8A;font-weight:600">لا توجد منتجات</div>'};
