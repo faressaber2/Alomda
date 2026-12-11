@@ -1077,7 +1077,6 @@ const ASST_ENDPOINT = "/api/admin-assistant";
 const AS = { msgs: [], busy: false };
 
 /* التبويب بيتضاف لقايمة التبويبات (للمالك بس — can() بترجّع false للفرعي) */
-TABS.unshift(["assistant","الذكاء الاصطناعي","🤖","الرئيسية"]);
 /* في الوضع المبسّط القايمة الرئيسية بتظهر من MAINT — بنحط الذكاء الاصطناعي أولها */
 try { if (typeof MAINT !== "undefined" && MAINT.indexOf("assistant") < 0) MAINT.unshift("assistant"); } catch (e) {}
 
