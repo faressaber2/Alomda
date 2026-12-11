@@ -1285,7 +1285,7 @@ const asstPaint = () => {
   box.innerHTML = AS.msgs.map((m, mi) => {
     if (m.typing) return '<div class="c" style="margin:8px 0"><span class="mut">بيكتب…</span></div>';
     const who = m.role === "user" ? "إنت" : "المساعد";
-    const align = m.role === "user" ? "margin-inline-start:auto;background:var(--ac);color:var(--acink,#fff)" : "";
+    const align = m.role === "user" ? "margin-inline-start:auto;background:#111;color:#fff" : "";
     let h = '<div class="c" style="margin:8px 0;max-width:88%;width:fit-content;word-break:break-word;overflow-wrap:anywhere;' + align + '"><div class="r"><b>' + who + '</b></div>';
     if (m.img) h += '<img src="' + asstEsc(m.img) + '" alt="" style="display:block;max-width:180px;border-radius:10px;margin:6px 0">';
     h += asstBody(m.text);
