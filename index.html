@@ -916,6 +916,17 @@ html:root[data-t="custom"]:not([data-m="dark"]) #adm{--bg:#F3F5FA;--surf:#fff;--
 /* ترتيب أيقونات الهيدر زي الصورة بالظبط: خروج على الشمال، سهم على اليمين */
 #adm .ax-head{direction:ltr}
 #adm .ax-head b{direction:rtl}
+
+/* ===== أعلى اللوحة: نفس ماركب وقيم Vibe Wear (cloths/index.html) ===== */
+#adm .top{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:54px;background:#fff;border-bottom:1px solid #DAD8D2;margin:0 -14px;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+#adm .top .ttl{font-weight:700;font-size:15px;color:#000}
+#adm .top .ib{width:38px;height:38px;display:grid;place-items:center;background:transparent;border:0;border-radius:50%;padding:0;margin:0;box-shadow:none}
+#adm .top .ib svg{width:21px;height:21px;stroke:#000;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#adm .adt{display:flex;gap:6px;overflow-x:auto;padding:12px 14px;background:#fff;border-bottom:1px solid #DAD8D2;position:sticky;top:54px;z-index:20;scrollbar-width:none;margin:0 -14px;border-radius:0;box-shadow:none}
+#adm .adt::-webkit-scrollbar{display:none}
+#adm .adt button{flex:none;height:38px;padding:0 18px;border-radius:19px;background:#EFEEEA;font-size:13px;font-weight:700;border:0;color:#000}
+#adm .adt button.on{background:#000;color:#fff}
+#adm .adt:empty{display:none}
 </style>
 <style id="fx">
 /* ===== حركة وتأثيرات ===== */
@@ -1864,7 +1875,7 @@ DB.doc("shops/"+id).set(rec).then(function(){try{localStorage.removeItem("omda-s
 function leaveNew(){var u=AU.currentUser,fresh=NEW&&NEW.fresh;NEW=null;FRESH=null;if(!u){render(1);return}if(fresh)u.delete().catch(function(){return AU.signOut()});else AU.signOut()}
 function gate(){if(!AU){openCk();return}if(!ME){AUTHV=true;GUEST=false;render(1);scrollTo(0,0);return}if(AD){toast("حساب المدير مش بيبعت طلبات");return}if(PAUSED){toast(PAUSEMSG||"الطلبات متوقفة مؤقتًا");return}if(ME.s.status=="blocked"){toast("الحساب موقوف، كلّمنا");return}if(ME.s.name)S.shop={n:ME.s.name,p:ME.s.phone,c:ME.s.city};openCk()}
 var ADMP=null;
-function loadAdmin(){if(window.ADM)return Promise.resolve();if(ADMP)return ADMP;ADMP=new Promise(function(ok,no){var e=document.createElement("script");e.src="admin.js?v=69";e.onload=function(){if(window.ADM)ok();else{ADMP=null;no(new Error("adm"))}};e.onerror=function(){ADMP=null;no(new Error("adm"))};document.head.appendChild(e)});return ADMP}
+function loadAdmin(){if(window.ADM)return Promise.resolve();if(ADMP)return ADMP;ADMP=new Promise(function(ok,no){var e=document.createElement("script");e.src="admin.js?v=70";e.onload=function(){if(window.ADM)ok();else{ADMP=null;no(new Error("adm"))}};e.onerror=function(){ADMP=null;no(new Error("adm"))};document.head.appendChild(e)});return ADMP}
 function openAdmin(){if(!AD){toast("غير مصرح: الحساب ده مش حساب إدارة");return}toast("بيحمّل لوحة الإدارة…");loadAdmin().then(function(){ADM.open(AD)}).catch(function(){toast("مقدرناش نحمّل لوحة الإدارة، جرّب تاني")})}
 function GC(){return '<button class="gc go" data-tab="gedia"><div><small>وكيل معتمد بمحافظة مطروح</small><h2>مكن جيديا للدفع الإلكتروني</h2><p>تمليك بـ '+fmt(GB)+' أو تأمين بـ '+fmt(GD)+'</p></div><span class="gt2">قدّم دلوقتي</span></button>'}
 function mHero(k,t,d){return '<header class="mp-hd"><img class="mp-logo" src="'+(k=="fw"?LGF:LGG)+'" alt="'+(k=="fw"?"فوري":"جيديا")+'" width="76" height="76"><div><h1>'+t+'</h1><span class="mp-ag">وكيل معتمد بمحافظة مطروح</span></div></header><p class="mp-d">'+d+'</p>'}
