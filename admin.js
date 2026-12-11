@@ -53,7 +53,7 @@ const ALIAS={invoices:"orders",top:"cust",cats:"settings",returns:"orders",colle
 const GRP={invoices:"orders",returns:"orders",collect:"orders",reports:"orders",cats:"settings",top:"cust",msgs:"cust",shops:"cust",logs:"settings",admins:"settings",me:"settings"};
 const SUBS={orders:[["orders","الطلبات"],["invoices","الفواتير"],["returns","المرتجعات"],["collect","التحصيل"],["reports","التقارير"]],products:[["products","المنتجات"]],cust:[["cust","العملاء"],["top","كبار العملاء"],["msgs","الرسائل"]],settings:[["settings","عام"],["cats","الأقسام"],["logs","السجل"],["admins","المديرين"],["me","حسابي"]]};
 const scrollOn=()=>{try{setTimeout(()=>{const c=$("dnav")||$("snav");if(!c)return;const a=c.querySelector(".on");if(a&&a.scrollIntoView)try{a.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}catch(e){}},60)}catch(e){}};
-const subnav=()=>{const g=GRP[TAB]||TAB,L=(SUBS[g]||[]).filter(x=>x[0]!="collect"||hasCollect()),v=$("v");if(!L||!v||!L.length||v.querySelector(".dx-sb"))return;v.insertAdjacentHTML("afterbegin",`<div class="dx-sb">${L.map(([k,l])=>`<button class="${k==TAB?"on":""}" onclick="ADM.go('${k}')">${l}</button>`).join("")}</div>`)};
+const subnav=()=>{const g=GRP[TAB]||TAB,L=(SUBS[g]||[]).filter(x=>x[0]!="collect"||hasCollect()),v=$("v");if(!L||!v||L.length<2||v.querySelector(".dx-sb"))return;v.insertAdjacentHTML("afterbegin",`<div class="dx-sb">${L.map(([k,l])=>`<button class="${k==TAB?"on":""}" onclick="ADM.go('${k}')">${l}</button>`).join("")}</div>`)};
 const hasCollect=()=>!!((C.settings||{}).collect);
 const can=k=>!!ME&&(k=="me"||ME.role=="owner"||(k!="admins"&&!!(ME.perms&&(ME.perms[k]||(ALIAS[k]&&ME.perms[ALIAS[k]])||(k=="nt"&&ME.perms.settings)))));
 
