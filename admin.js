@@ -52,6 +52,7 @@ const PERMS=TABS.filter(t=>t[0]!="admins"&&t[0]!="me");
 const ALIAS={invoices:"orders",top:"cust",cats:"products",inventory:"products",returns:"orders",collect:"orders"};
 const GRP={invoices:"orders",returns:"orders",collect:"orders",expenses:"orders",reports:"orders",inventory:"products",cats:"products",top:"cust",msgs:"cust",shops:"cust",logs:"settings",admins:"settings",me:"settings"};
 const SUBS={orders:[["orders","الطلبات"],["invoices","الفواتير"],["returns","المرتجعات"],["collect","التحصيل"],["expenses","المصروفات"],["reports","التقارير"]],products:[["products","المنتجات"],["inventory","المخزون"],["cats","الأقسام"]],cust:[["cust","العملاء"],["top","كبار العملاء"],["msgs","الرسائل"],["shops","المحلات"]],settings:[["settings","عام"],["logs","السجل"],["admins","المديرين"],["me","حسابي"]]};
+const scrollOn=()=>{try{setTimeout(()=>{const c=$("dnav")||$("snav");if(!c)return;const a=c.querySelector(".on");if(a&&a.scrollIntoView)try{a.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}catch(e){}},60)}catch(e){}};
 const subnav=()=>{const g=GRP[TAB]||TAB,L=SUBS[g],v=$("v");if(!L||!v||!L.length||v.querySelector(".dx-sb"))return;v.insertAdjacentHTML("afterbegin",`<div class="dx-sb">${L.map(([k,l])=>`<button class="${k==TAB?"on":""}" onclick="ADM.go('${k}')">${l}</button>`).join("")}</div>`)};
 const can=k=>!!ME&&(k=="me"||ME.role=="owner"||(k!="admins"&&!!(ME.perms&&(ME.perms[k]||(ALIAS[k]&&ME.perms[ALIAS[k]])||(k=="nt"&&ME.perms.settings)))));
 
@@ -198,7 +199,7 @@ const moreNav=()=>{MORE=!MORE;navUpd()};
 const modeSw=()=>{SIMPLE=!SIMPLE;MORE=false;try{localStorage.setItem("omda-adm-simple",SIMPLE?"1":"0")}catch(e){}draw()};
 const go=t=>{if(!can(t)){toast("مفيش صلاحية للقسم ده");return}
  if(TAB=="inventory"&&t!="inventory"&&Object.keys(IF.ed).length&&!confirm("فيه تعديلات مخزون لسه ما اتحفظتش. تسيبها؟"))return;
- TAB=t;navUpd();gClose();const sb=$("sbar");if(sb)sb.innerHTML="";closeM();V[t]();setTimeout(subnav,0);$("adm").scrollTop=0};
+ TAB=t;navUpd();scrollOn();gClose();const sb=$("sbar");if(sb)sb.innerHTML="";closeM();V[t]();setTimeout(subnav,0);$("adm").scrollTop=0};
 const theme=()=>{const n=document.documentElement.getAttribute("data-m")=="dark"?"light":"dark";if(typeof setM=="function")setM(n,1);else{document.documentElement.setAttribute("data-m",n);try{localStorage.setItem("omda-m",n)}catch(e){}}};
 
 /* ---------- بحث شامل ---------- */
