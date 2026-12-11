@@ -877,7 +877,7 @@ const repPrint=()=>{if(!window._rep)return;const{A,p}=window._rep,r=(l,v,b)=>`<t
 const RQF={gedia:{q:"",st:"all"},fawry:{q:"",st:"all"}};
 const RQT={gedia:"طلبات جيديا",fawry:"طلبات فوري"};
 const reqView=c=>vw([c,"settings"],()=>{const SE=C.settings||{},A=C[c]||[],price=c=="fawry"?(SE.fawryPrice||4900):0,done=A.filter(x=>x.status=="done"),open=A.filter(x=>!x.status||x.status=="new"||x.status=="contacted"),sm=l=>l.reduce((s,x)=>s+(x.price||price),0);
- $("v").innerHTML=pb([c])+`<div class="dx-k8" style="margin-bottom:14px">${kp("🤝","إجمالي الطلبات",N(A.length),"")}${kp("🆕","جديد",N(A.filter(x=>!x.status||x.status=="new").length),"")}${kp("✅","إيراد محقق",F(sm(done)),N(done.length)+" تسليم")}${kp("⏳","إيراد متوقع",F(sm(open)),N(open.length)+" مفتوح")}</div>`;reqLst(c)});
+ $("v").innerHTML=pb([c])+`<div class="dx-row1"><input id="q_${c}" type="search" placeholder="ابحث بالاسم أو الموبايل أو المدينة" value="${E(RQF[c].q)}" oninput="ADM.rqf('${c}','q',this.value)"></div><div class="dx-k8" style="margin-bottom:14px">${kp("🤝","إجمالي الطلبات",N(A.length),"")}${kp("🆕","جديد",N(A.filter(x=>!x.status||x.status=="new").length),"")}${kp("✅","إيراد محقق",F(sm(done)),N(done.length)+" تسليم")}${kp("⏳","إيراد متوقع",F(sm(open)),N(open.length)+" مفتوح")}</div>`;reqLst(c)});
 const reqLst=c=>{const A=C[c]||[],f=RQF[c],q=f.q.trim().toLowerCase(),cnt={all:A.length};A.forEach(x=>{const s=x.status||"new";cnt[s]=(cnt[s]||0)+1});
  $("chp").innerHTML=chipsH([["all","الكل",cnt.all]].concat(GS.map(x=>[x[0],x[1],cnt[x[0]]||0])),f.st,c=="gedia"?"gdSt":"fwSt");
  const L=A.filter(x=>(f.st=="all"||(x.status||"new")==f.st)&&(!q||[x.name,x.phone,x.city].join(" ").toLowerCase().indexOf(q)>-1));
@@ -887,7 +887,7 @@ const rqf=(c,k,v)=>{RQF[c][k]=v;reqLst(c)};
 const gdSt=k=>{RQF.gedia.st=k;reqLst("gedia")};const fwSt=k=>{RQF.fawry.st=k;reqLst("fawry")};
 /* =====================  رسائل العملاء (بتحول من التطبيق على مجموعة msgs)  ===================== */
 const MSG={q:"",st:"all"};
-const msgView=()=>vw(["msgs"],()=>{const A=C.msgs||[];$("v").innerHTML=pb(["msgs"])+`<div class="dx-row1"><span style="flex:1"></span></div><div class="dx-k8" style="margin-bottom:14px">${kp("✉️","إجمالي الرسائل",N(A.length),"")}${kp("🆕","جديد",N(A.filter(x=>!x.status||x.status=="new").length),"")}${kp("💬","تم الرد",N(A.filter(x=>x.status=="contacted").length),"")}${kp("✅","اتقفلت",N(A.filter(x=>x.status=="done").length),"")}</div><div class="tbar"><input type="search" placeholder="دوّر بالاسم أو الموبايل أو نص الرسالة…" value="${E(MSG.q)}" oninput="ADM.msf('q',this.value)"></div><div id="chp"></div><div id="lst"></div>`;msgLst()});
+const msgView=()=>vw(["msgs"],()=>{const A=C.msgs||[];$("v").innerHTML=pb(["msgs"])+`<div class="dx-row1"><input id="q_m" type="search" placeholder="ابحث بالاسم أو الموبايل أو نص الرسالة" value="${E(MSG.q)}" oninput="ADM.msf('q',this.value)"></div><div class="dx-k8" style="margin-bottom:14px">${kp("✉️","إجمالي الرسائل",N(A.length),"")}${kp("🆕","جديد",N(A.filter(x=>!x.status||x.status=="new").length),"")}${kp("💬","تم الرد",N(A.filter(x=>x.status=="contacted").length),"")}${kp("✅","اتقفلت",N(A.filter(x=>x.status=="done").length),"")}</div><div id="chp"></div><div id="lst"></div>`;msgLst()});
 const msgLst=()=>{const A=C.msgs||[],f=MSG,q=f.q.trim().toLowerCase(),cnt={all:A.length};A.forEach(x=>{const s=x.status||"new";cnt[s]=(cnt[s]||0)+1});
  $("chp").innerHTML=chipsH([["all","الكل",cnt.all]].concat(GS.map(x=>[x[0],x[1],cnt[x[0]]||0])),f.st,"msSt");
  const L=A.filter(x=>(f.st=="all"||(x.status||"new")==f.st)&&(!q||[x.name,x.phone,x.msg].join(" ").toLowerCase().indexOf(q)>-1));
@@ -1343,20 +1343,21 @@ const asstCard = (k, ic, t, d) =>
   '</button>';
 let AS_LOCK = false;
 const asstClear = () => { if (!confirm("أمسح المحادثة كلها؟")) return; AS.msgs = []; try { AS.pending = null } catch (e) {} asstPaint(); asstToast("اتمسحت"); };
-const asstLock = () => { AS_LOCK = !AS_LOCK; const i = $("asst-in"), g = $("asst-go"), b = $("asst-lock"); if (i) i.disabled = AS_LOCK; if (g) g.disabled = AS_LOCK; if (b) b.textContent = AS_LOCK ? "🔓" : "🔒"; asstToast(AS_LOCK ? "اتقفلت خانة الكتابة" : "اتفتحت"); };
+const ASI=n=>{const P={trash:"<path d='M4 7h16'/><path d='M9 7V4h6v3'/><path d='M6 7l1 13h10l1-13'/><path d='M10 11v6M14 11v6'/>",lock:"<rect x='4' y='10' width='16' height='10' rx='2'/><path d='M8 10V7a4 4 0 018 0v3'/>",unlock:"<rect x='4' y='10' width='16' height='10' rx='2'/><path d='M8 10V7a4 4 0 017-2.6'/>",spark:"<path d='M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z'/><path d='M18 16l.9 2.1L21 19l-2.1.9L18 22l-.9-2.1L15 19l2.1-.9z'/>",cam:"<path d='M4 8h3l1.5-2h7L17 8h3v11H4z'/><circle cx='12' cy='13' r='3.2'/>",send:"<path d='M4 12l16-8-6 8 6 8z'/>"};return `<svg viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>${P[n]||''}</svg>`};
+const asstLock = () => { AS_LOCK = !AS_LOCK; const i = $("asst-in"), g = $("asst-go"), b = $("asst-lock"); if (i) i.disabled = AS_LOCK; if (g) g.disabled = AS_LOCK; if (b) b.innerHTML = ASI(AS_LOCK ? "unlock" : "lock"); asstToast(AS_LOCK ? "اتقفلت خانة الكتابة" : "اتفتحت"); };
 V.assistant = () => {
   vw(["products", "orders", "msgs"], () => {
     $("v").innerHTML =
       '<div style="max-width:600px;margin:0 auto">' +
       '<div style="background:#f0f2f5;border:1px solid #e6e8eb;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;height:calc(100dvh - 190px);min-height:460px">' +
         '<div style="flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;border-bottom:1px solid #eceff1">' +
-          '<button type="button" onclick="ADM.asstClear()" title="حذف المحادثة" style="flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:0;background:#f4f5f7;color:#33414d;font-size:16px;cursor:pointer">🗑️</button>' +
-          '<button type="button" id="asst-lock" onclick="ADM.asstLock()" title="قفل خانة الكتابة" style="flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:0;background:#f4f5f7;color:#33414d;font-size:16px;cursor:pointer">🔒</button>' +
+          '<button type="button" onclick="ADM.asstClear()" title="حذف المحادثة" style="flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:0;background:#f4f5f7;color:#33414d;font-size:16px;cursor:pointer">' + ASI('trash') + '</button>' +
+          '<button type="button" id="asst-lock" onclick="ADM.asstLock()" title="قفل خانة الكتابة" style="flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:0;background:#f4f5f7;color:#33414d;font-size:16px;cursor:pointer">' + ASI('lock') + '</button>' +
           '<div style="flex:1 1 auto;min-width:0;text-align:right">' +
             '<b style="display:block;font-size:15px;color:#111;line-height:1.4">المساعد الذكي</b>' +
             '<small style="display:flex;align-items:center;gap:5px;font-size:12px;color:#5b6b7a;justify-content:flex-start"><i style="width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block"></i>جاهز للوامر</small>' +
           '</div>' +
-          '<span style="flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-size:19px">✨</span>' +
+          '<span style="flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-size:19px">' + ASI('spark') + '</span>' +
         '</div>' +
         '<div id="asst-msgs" style="flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 12px;background:#f0f2f5;scroll-behavior:smooth"></div>' +
         '<div style="flex:0 0 auto;background:#fff;border-top:1px solid #eceff1">' +
@@ -1364,9 +1365,9 @@ V.assistant = () => {
           '<div id="asst-imgbar" style="display:none;align-items:center;gap:10px;padding:8px 12px"></div>' +
           '<div style="display:flex;gap:8px;align-items:center;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px))">' +
             '<input type="file" id="asst-file" accept="image/*" style="display:none">' +
-            '<button type="button" onclick="ADM.asstPickImg()" title="ارفع صورة منتج" style="flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:0;background:#f0f2f5;font-size:17px;cursor:pointer">📷</button>' +
+            '<button type="button" onclick="ADM.asstPickImg()" title="ارفع صورة منتج" style="flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:0;background:#f0f2f5;font-size:17px;cursor:pointer">' + ASI('cam') + '</button>' +
             '<input id="asst-in" placeholder="اكتب أمرك… مثال: ضيف منتج جديد" style="flex:1 1 auto;min-width:0;font-size:15px;padding:12px 15px;border-radius:22px;border:1px solid #e3e7ea;background:#f0f2f5;color:#111;outline:none;font-family:inherit" autocomplete="off">' +
-            '<button type="button" id="asst-go" title="إرسال" style="flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:0;background:#111;color:#fff;font-size:17px;cursor:pointer">➤</button>' +
+            '<button type="button" id="asst-go" title="إرسال" style="flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:0;background:#111;color:#fff;font-size:17px;cursor:pointer">' + ASI('send') + '</button>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -1375,7 +1376,7 @@ V.assistant = () => {
     $("asst-go").onclick = asstSend;
     $("asst-in").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); asstSend(); } };
     $("asst-file").onchange = asstOnFile;
-    if (AS_LOCK) { $("asst-in").disabled = true; $("asst-go").disabled = true; $("asst-lock").textContent = "🔓"; }
+    if (AS_LOCK) { $("asst-in").disabled = true; $("asst-go").disabled = true; $("asst-lock").innerHTML = ASI("unlock"); }
     asstImgBar();
     asstPaint();
   });
