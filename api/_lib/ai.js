@@ -21,7 +21,7 @@ function normalize(messages) {
     .filter((m) => m && typeof m.content === 'string' && m.content.trim())
     .slice(-8)
     .map((m) => {
-      const out = { role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content.trim().slice(0, 800) };
+      const out = { role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content.trim().slice(0, 600) };
       // صورة مرفقة (base64) — بتتبعت لجيمناي بس، جروك مش بيقرا صور
       if (m.image && typeof m.image === 'object' && typeof m.image.data === 'string' && m.image.data) {
         out.image = { mimeType: String(m.image.mimeType || 'image/jpeg'), data: m.image.data };

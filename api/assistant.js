@@ -13,7 +13,7 @@ import { CUSTOMER_SYSTEM_PROMPT } from './_lib/prompts.generated.js';
 import { CUSTOMER_SYSTEM_PROMPT_COMPACT } from './_lib/prompts.compact.js';
 
 const MAX_PRODUCTS = 40; // سقف الطلب الواحد قبل أي تصغير
-const GROQ_PRODUCTS = 8; // جروك سقفه ٨٠٠٠ توكن في الدقيقة، فبنسيب مساحة للدستور والتاريخ
+const GROQ_PRODUCTS = 6; // جروك سقفه ٨٠٠٠ توكن في الدقيقة، فبنسيب مساحة للدستور والتاريخ
 const GEMINI_PRODUCTS = 20;
 const GROQ_TOKEN_BUDGET = 7200; // تحت ٨٠٠٠ بهامش أمان
 const CHARS_PER_TOKEN = 2.9; // تقدير متحفظ للعربي
@@ -116,6 +116,31 @@ function json(res, status, payload) {
   res.end(JSON.stringify(payload));
 }
 
+// كاش بسيط في الذاكرة: نفس السؤال في آخر ١٠ دقايق بيرجع نفس الرد فورًا
+// (بيوفر حصة جروك للأسئلة الجديدة — بيروح مع إعادة تشغيل الدالة، وده مقبول)
+const CACHE_TTL_MS = 10 * 60 * 1000;
+const CACHE_MAX = 60;
+const cache = new Map();
+
+function cacheKey(message, store) {
+  const norm = String(message || '').toLowerCase().replace(/[\u064B-\u0652]/g, '')
+    .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
+  const st = store && typeof store === 'object' ? JSON.stringify([store.minOrder, store.ship, store.freeShip]) : '';
+  return norm + '|' + st;
+}
+
+function cacheGet(key) {
+  const hit = cache.get(key);
+  if (!hit) return null;
+  if (Date.now() - hit.t > CACHE_TTL_MS) { cache.delete(key); return null; }
+  return hit.payload;
+}
+
+function cacheSet(key, payload) {
+  if (cache.size >= CACHE_MAX) { const first = cache.keys().next().value; cache.delete(first); }
+  cache.set(key, { t: Date.now(), payload });
+}
+
 export default async function handler(req, res) {
   if (req.method === 'OPTIONS') {
     res.setHeader('Allow', 'POST, OPTIONS');
@@ -139,10 +164,16 @@ export default async function handler(req, res) {
   const message = typeof body.message === 'string' ? body.message.trim().slice(0, 2000) : '';
   if (!message) return json(res, 400, { error: 'EMPTY_MESSAGE' });
 
+  const ckey = cacheKey(message, body.store);
+  const hit = cacheGet(ckey);
+  if (hit) {
+    return json(res, 200, { ...hit, cached: true, ms: 0 });
+  }
+
   const estimated = JSON.stringify(body).length;
   if (estimated > MAX_BODY_CHARS) return json(res, 413, { error: 'BODY_TOO_LARGE' });
 
-  const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
+  const history = Array.isArray(body.history) ? body.history.slice(-4) : [];
   const messages = [...history, { role: 'user', content: message }];
 
   // الدستور الكامل لجيمناي، والمضغوط لجروك (سقف ٨٠٠٠ توكن/دقيقة).
@@ -164,7 +195,7 @@ export default async function handler(req, res) {
   try {
     const out = await askAI({ system: systemByProvider.gemini, systemByProvider, messages, temperature: 0.35, maxTokens });
     const parsed = parseModelOutput(out.text, body.products);
-    return json(res, 200, {
+    const payload = {
       reply: parsed.reply || 'معلش، مفيش رد واضح. جرب تسأل بطريقة تانية أو كلم خدمة العملاء.',
       products: parsed.ids,
       handoff: parsed.handoff || '',
@@ -173,7 +204,9 @@ export default async function handler(req, res) {
       fallback: out.fallback,
       why: out.fallback && out.errors && out.errors[0] ? String(out.errors[0].error || '').slice(0, 120) : '',
       ms: Date.now() - started
-    });
+    };
+    if (payload.reply) cacheSet(ckey, payload);
+    return json(res, 200, payload);
   } catch (err) {
     console.error('[assistant] provider failure:', String(err?.message || err).slice(0, 500));
     // كل المزوّدين وقعوا: بدل «المساعد مش راد» بنقول للعميل حاجة ينفع يعملها
