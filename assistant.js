@@ -255,6 +255,10 @@
       var w = el('div', 'msg bot');
       var t = el('span', 'typing');
       t.innerHTML = '<i></i><i></i><i></i>';
+      var lbl = el('span', 'typing-lbl');
+      lbl.textContent = 'بيفكر…';
+      lbl.style.cssText = 'margin-inline-start:6px;color:#9aa3af;font-size:12px';
+      t.appendChild(lbl);
       w.appendChild(t);
       wrap.appendChild(w);
       row.appendChild(wrap);

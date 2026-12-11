@@ -789,7 +789,7 @@ html:root[data-t="custom"]:not([data-m="dark"]) #adm{--bg:#F3F5FA;--surf:#fff;--
 #adm .pcard .pinf small{display:block;font-size:12px;color:#8A8A8A;margin-top:2px}
 #adm .pcard .pacts{display:flex;gap:6px;margin-top:12px}
 #adm .pcard .pacts button{flex:1;border:1px solid #ECECEC;background:#fff;border-radius:999px;padding:9px 0;font:inherit;font-size:12px;font-weight:600;cursor:pointer;color:#111}
-#adm .pcard .pacts button.d{background:#FDECEC;border-color:#FDECEC;color:#E5354B}
+#adm .pcard .pacts button.d{background:#FDECEC;border-color:#FDECEC;color:#E5354B;flex:0 0 auto;padding:9px 14px}
 #adm .ccard{background:#fff;border-radius:18px;padding:14px;margin-bottom:10px}
 #adm .ccard .ctop{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
 #adm .ccard .cav{width:44px;height:44px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex:none}
@@ -980,7 +980,7 @@ html:root[data-t="custom"]:not([data-m="dark"]) #adm{--bg:#F3F5FA;--surf:#fff;--
 #adm .adt button[data-brand="gedia"].on img.tb{filter:brightness(0)}
 
 /* مفيش فراغ فوق الهيدر: البار نفسه بيغطي منطقة النوتش */
-#adm .top{padding-top:env(safe-area-inset-top,0px);height:calc(54px + env(safe-area-inset-top,0px));align-items:flex-end;padding-bottom:0}
+#adm .top{padding-top:0;height:54px;align-items:center;padding-bottom:0}
 #adm .top .ib,#adm .top .ttl{margin-bottom:8px}
 
 /* شريط التنقل السفلي زجاجي على شاشتي تقديم فوري وجيديا بس */
@@ -999,6 +999,28 @@ body.mpage.pg-fw .dock svg,body.mpage.pg-gd .dock svg{stroke:currentColor}
 #adm .adt button:has(.bdg){padding-inline-end:24px}
 #adm .adt .bdg{position:absolute;top:50%;inset-inline-end:4px;transform:translateY(-50%);margin:0;min-width:15px;height:15px;padding:0 3px;border-radius:99px;background:#111;color:#fff;font:800 9.5px/15px 'Cairo','IBM Plex Sans Arabic',Tahoma,sans-serif;text-align:center;box-sizing:border-box}
 #adm .adt button.on .bdg{background:#fff;color:#111}
+#adm input:not([type=checkbox]):not([type=radio]),#adm select,#adm textarea{background:#F7F7F4!important;border:1px solid #D6D4CD!important;border-radius:12px;color:#111!important;box-shadow:none!important}
+#adm input:not([type=checkbox]):not([type=radio]):focus,#adm select:focus,#adm textarea:focus{background:#fff!important;border-color:#111!important;outline:none!important}
+#adm input::placeholder,#adm textarea::placeholder{color:#9A9A93!important}
+#adm select{appearance:none!important;-webkit-appearance:none!important;padding-inline-end:34px!important;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>")!important;background-repeat:no-repeat!important;background-position:left 12px center!important;background-size:16px 16px!important}
+#adm input[type=checkbox],#adm input[type=radio]{appearance:none!important;-webkit-appearance:none!important;width:22px!important;height:22px!important;min-width:22px;padding:0!important;margin:0 0 0 8px;border:1.5px solid #B9B7AF!important;background:#fff!important;border-radius:6px!important;display:inline-grid;place-items:center;vertical-align:middle;cursor:pointer}
+#adm input[type=radio]{border-radius:50%!important}
+#adm input[type=checkbox]:checked,#adm input[type=radio]:checked{background:#111!important;border-color:#111!important}
+#adm input[type=checkbox]:checked::after{content:'';width:11px;height:6px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translateY(-1px)}
+#adm input[type=radio]:checked::after{content:'';width:8px;height:8px;border-radius:50%;background:#fff}
+#adm input[type=checkbox]:focus-visible,#adm input[type=radio]:focus-visible,#adm select:focus-visible,#adm input[type=date]:focus-visible{outline:2px solid #111!important;outline-offset:2px}
+#adm input[type=date]{appearance:none!important;-webkit-appearance:none!important;min-height:44px}
+/* حقول وعناصر اختيار بتصميمنا في كل التطبيق، مش اللوحة بس */
+input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]):not([type=file]):not([type=submit]):not([type=button]),select,textarea{background:#F7F7F4!important;border:1px solid #D6D4CD!important;border-radius:12px;color:#111!important;box-shadow:none!important}
+input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus{background:#fff!important;border-color:#111!important;outline:none!important}
+select{appearance:none!important;-webkit-appearance:none!important;padding-inline-end:34px!important;background-repeat:no-repeat!important;background-position:left 12px center!important;background-size:16px 16px!important;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>")!important}
+input[type=checkbox],input[type=radio]{appearance:none!important;-webkit-appearance:none!important;width:22px!important;height:22px!important;border:1.5px solid #B9B7AF!important;background:#fff!important;border-radius:6px!important;display:inline-grid;place-items:center;cursor:pointer}
+input[type=radio]{border-radius:50%!important}
+input[type=checkbox]:checked,input[type=radio]:checked{background:#111!important;border-color:#111!important}
+input[type=checkbox]:checked::after{content:'';width:11px;height:6px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translateY(-1px)}
+input[type=radio]:checked::after{content:'';width:8px;height:8px;border-radius:50%;background:#fff}
+input[type=checkbox]:focus-visible,input[type=radio]:focus-visible,select:focus-visible{outline:2px solid #111!important;outline-offset:2px}
+input[type=date]{appearance:none!important;-webkit-appearance:none!important;min-height:44px}
 </style>
 <style id="fx">
 /* ===== حركة وتأثيرات ===== */
@@ -1336,7 +1358,7 @@ a.onfinish=function(){d.remove();c.animate([{transform:"scale(1)"},{transform:"s
 document.addEventListener("load",function(e){var t=e.target;if(t&&t.tagName=="IMG")t.classList.add("ld")},true);
 (function(){var io=null,q=0;
 function io0(){if(io||!window.IntersectionObserver)return io;io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var t=e.target;io.unobserve(t);t.style.transitionDelay=(t.__d||0)+"ms";t.classList.add("in")}})},{threshold:.06,rootMargin:"0px 0px -4% 0px"});return io}
-function scan(){q=0;if(fxRM)return;var v=$("#view"),o=io0();if(!v||!o)return;var h=innerHeight,k=0;v.querySelectorAll(".card,.tile,.row,.sec,.mkc,.gc,.list,.sum,.stp>div,.plans>*").forEach(function(e){if(e.__fx)return;e.__fx=1;if(e.getBoundingClientRect().top>h){e.__d=(k++%2)*70;e.classList.add("rv");o.observe(e)}})}
+function scan(){q=0;if(fxRM)return;var v=$("#view"),o=io0();if(!v||!o)return;var h=innerHeight,k=0;v.querySelectorAll(".card,.tile,.row,.sec,.mkc,.gc,.list,.sum,.stp>div,.plans>*").forEach(function(e){if(e.__fx)return;e.__fx=1})}
 function sched(){if(!q){q=1;setTimeout(scan,300)}}
 try{new MutationObserver(sched).observe(document.getElementById("view"),{childList:true,subtree:true})}catch(e){}
 document.addEventListener("pointerdown",function(e){if(fxRM)return;var b=e.target.closest&&e.target.closest(".add,.cta,.wa,.empty button,.gt2,.more,.mbtn");if(!b)return;var r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,s=document.createElement("i");s.className="rip";s.style.cssText="width:"+d+"px;height:"+d+"px;left:"+(e.clientX-r.left-d/2)+"px;top:"+(e.clientY-r.top-d/2)+"px";b.appendChild(s);setTimeout(function(){s.remove()},650)},true);
@@ -1953,7 +1975,7 @@ DB.doc("shops/"+id).set(rec).then(function(){try{localStorage.removeItem("omda-s
 function leaveNew(){var u=AU.currentUser,fresh=NEW&&NEW.fresh;NEW=null;FRESH=null;if(!u){render(1);return}if(fresh)u.delete().catch(function(){return AU.signOut()});else AU.signOut()}
 function gate(){if(!AU){openCk();return}if(!ME){AUTHV=true;GUEST=false;render(1);scrollTo(0,0);return}if(AD){toast("حساب المدير مش بيبعت طلبات");return}if(PAUSED){toast(PAUSEMSG||"الطلبات متوقفة مؤقتًا");return}if(ME.s.status=="blocked"){toast("الحساب موقوف، كلّمنا");return}if(ME.s.name)S.shop={n:ME.s.name,p:ME.s.phone,c:ME.s.city};openCk()}
 var ADMP=null;
-function loadAdmin(){if(window.ADM)return Promise.resolve();if(ADMP)return ADMP;ADMP=new Promise(function(ok,no){var e=document.createElement("script");e.src="admin.js?v=108";e.onload=function(){if(window.ADM)ok();else{ADMP=null;no(new Error("adm"))}};e.onerror=function(){ADMP=null;no(new Error("adm"))};document.head.appendChild(e)});return ADMP}
+function loadAdmin(){if(window.ADM)return Promise.resolve();if(ADMP)return ADMP;ADMP=new Promise(function(ok,no){var e=document.createElement("script");e.src="admin.js?v=109";e.onload=function(){if(window.ADM)ok();else{ADMP=null;no(new Error("adm"))}};e.onerror=function(){ADMP=null;no(new Error("adm"))};document.head.appendChild(e)});return ADMP}
 function openAdmin(){if(!AD){toast("غير مصرح: الحساب ده مش حساب إدارة");return}toast("بيحمّل لوحة الإدارة…");loadAdmin().then(function(){ADM.open(AD)}).catch(function(){toast("مقدرناش نحمّل لوحة الإدارة، جرّب تاني")})}
 function GC(){return '<button class="gc go" data-tab="gedia"><div><small>وكيل معتمد بمحافظة مطروح</small><h2>مكن جيديا للدفع الإلكتروني</h2><p>تمليك بـ '+fmt(GB)+' أو تأمين بـ '+fmt(GD)+'</p></div><span class="gt2">قدّم دلوقتي</span></button>'}
 function mHero(k,t,d){return '<header class="mp-hd"><img class="mp-logo" src="'+(k=="fw"?LGF:LGG)+'" alt="'+(k=="fw"?"فوري":"جيديا")+'" width="76" height="76"><div><h1>'+t+'</h1><span class="mp-ag">وكيل معتمد بمحافظة مطروح</span></div></header><p class="mp-d">'+d+'</p>'}
