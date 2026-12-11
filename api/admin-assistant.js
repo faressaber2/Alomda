@@ -47,6 +47,18 @@ function slimDoc(doc) {
 
 function buildContextBlock(context) {
   const ctx = context && typeof context === 'object' ? context : {};
+  if (ctx.snapshot && typeof ctx.snapshot === 'object') {
+    const ids = Array.isArray(ctx.ids) ? ctx.ids : [];
+    return `لقطة بيانات المتجر (كل الأرقام دي محسوبة من بيانات اللوحة نفسها):\n${JSON.stringify(ctx.snapshot)}\n` +
+      (ids.length ? `\nالمنتجات (id واسم بس، للعمليات المطلوبة):\n${JSON.stringify(ids)}\n` : '') +
+      `\nقواعد الرد:\n` +
+      `- رد بالمصري، قصير، الرقم الأول وبعدين سطر شرح لو لازم.\n` +
+      `- استخدم أرقام اللقطة دي بس. ممنوع تخترع رقم مش موجود فيها.\n` +
+      `- التقارير الجاهزة في reports (today / thisMonth / lastMonth / last7) هي نفس أرقام الشاشة — استخدمها زي ما هي.\n` +
+      `- أي سؤال ملهوش تقرير جاهز: احسبه إنت من أرقام اللقطة وقول الرقم. لو البيانات مش كفاية قول صريح «البيانات مش كفاية» واذكر الناقص.\n` +
+      `- أسئلة «لو» (زي لو الشحن زاد ١٠ جنيه) احسب الفرق بالجنيه من money والأرقام وقول النتيجة.\n` +
+      `- إنت بتجاوب بس. مفيش تعديل بيانات ومفيش تنفيذ من سؤال تحليلي.`;
+  }
   const packed = {};
   for (const c of COLLECTIONS) {
     const arr = Array.isArray(ctx[c]) ? ctx[c] : [];
@@ -112,7 +124,7 @@ function validateActions(actions, context, confirmDeleteAll) {
   const clean = [];
   const idsByCollection = {};
   for (const c of COLLECTIONS) {
-    const arr = Array.isArray(context?.[c]) ? context[c] : [];
+    const arr = Array.isArray(context?.[c]) ? context[c] : (c === 'products' && Array.isArray(context?.ids) ? context.ids : []);
     idsByCollection[c] = new Set(arr.map((d) => d && (d.id || d._id)).filter(Boolean));
   }
 

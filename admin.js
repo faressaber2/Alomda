@@ -1082,24 +1082,43 @@ const asstToast = m => { try { if (typeof toast === "function") toast(m); } catc
 
 /* ---------- سياق البيانات اللي بيتبعت للمساعد ---------- */
 const asstCtx = () => {
-  const prods = (C.products || []).map(p => ({
-    id: p._id, name: p.n, price: p.p, oldPrice: p.o, category: ((window.CN || {})[p.c] || p.c),
-    stock: p.s, moq: p.m, active: p.active !== false, desc: p.d
-  }));
-  const ords = (C.orders || []).slice(0, 60).map(o => {
-    const t = tsd(o), s = o.shop || {};
-    return { id: o._id, total: o.total, status: stn(o.status), shop: s.n || "", city: s.c || "",
-      date: t.toISOString().slice(0, 10), items: (o.items || []).length };
-  });
-  const short = (n, f) => (C[n] || []).slice(0, 25).map(f);
+  const P = C.products || [], O = C.orders || [], R = C.returns || [], EX = C.expenses || [], SE = C.settings || {};
+  const now = Date.now(), d30 = now - 30 * 864e5, d60 = now - 60 * 864e5;
+  const when = o => +tsd(o) || 0;
+  const sum = (a, f) => a.reduce((t, x) => t + (f ? f(x) : 0), 0);
+  const live = O.filter(o => o.status !== "cancelled");
+  const o30 = live.filter(o => when(o) >= d30), oPrev = live.filter(o => when(o) >= d60 && when(o) < d30);
+  const rev30 = sum(o30, o => o.total || 0), revPrev = sum(oPrev, o => o.total || 0);
+  const byStatus = {}; O.forEach(o => { const k = stn(o.status); byStatus[k] = (byStatus[k] || 0) + 1; });
+  const sold = {}; live.forEach(o => (o.items || []).forEach(i => { sold[i.id] = (sold[i.id] || 0) + (i.q || 0); }));
+  const soldTop = Object.keys(sold).map(id => ({ id: +id, q: sold[id] })).sort((a, b) => b.q - a.q).slice(0, 8)
+    .map(x => ({ name: (pById(x.id) || {}).n || ("#" + x.id), qty: x.q, price: (pById(x.id) || {}).p || null }));
+  const never = P.filter(p => !sold[p.id]);
+  const tracked = P.filter(p => typeof p.s === "number");
+  const prices = P.map(p => p.p).filter(x => typeof x === "number");
+  const costs = P.filter(p => costOf(p.id) != null);
+  const margin = costs.length ? Math.round(costs.reduce((t, p) => t + (p.p - costOf(p.id)) / (p.p || 1), 0) / costs.length * 1000) / 10 : null;
+  const CL = (typeof custList === "function") ? custList() : [];
+  const topC = CL.slice().sort((a, b) => b.v - a.v).slice(0, 5).map(u => ({ name: u.x.name || "", orders: u.n, spend: Math.round(u.v), due: Math.round(u.due) }));
+  const debt = CL.filter(u => u.due > 0.5);
+  const retV = sum(R, r => r.total || 0);
+  const ex30 = EX.filter(x => (x.d || 0) >= d30), exCat = {};
+  ex30.forEach(x => { const k = x.cat || "أخرى"; exCat[k] = (exCat[k] || 0) + (x.amt || 0); });
+  const st = k => { const w = prange(k), a = calc(w.st, w.en); return { rev: Math.round(a.rev), exp: Math.round(a.exp), net: Math.round(a.net), orders: (C.orders || []).filter(o => when(o) >= w.st && when(o) <= w.en && o.status !== "cancelled").length }; };
+  const req = c => { const A = C[c] || [], price = c === "fawry" ? (SE.fawryPrice || 4900) : 0, done = A.filter(x => x.status === "done"); return { total: A.length, done: done.length, open: A.filter(x => !x.status || x.status === "new" || x.status === "contacted").length, revenue: sum(done, x => x.price || price) }; };
   return {
-    products: prods, orders: ords,
-    fawry: short("fawry", d => ({ id: d._id, name: d.name, phone: d.phone, city: d.city, price: d.price, status: d.status })),
-    gedia: short("gedia", d => ({ id: d._id, name: d.name, phone: d.phone, city: d.city, price: d.price, status: d.status })),
-    msgs: short("msgs", d => ({ id: d._id, name: d.name, phone: d.phone, text: d.text || d.msg || "", status: d.status })),
-    returns: short("returns", d => ({ id: d._id, total: d.total, status: d.status, reason: d.reason })),
-    expenses: short("expenses", d => ({ id: d._id, amt: d.amt, cat: d.cat, date: d.d })),
-    meta: { store: "العمدة — إكسسوارات موبايل بالجملة، مرسى مطروح", today: dstr(Date.now()) }
+    snapshot: true,
+    meta: { store: "العمدة — إكسسوارات موبايل بالجملة، مرسى مطروح", today: dstr(now), last30: dstr(d30) },
+    money: { ship: SE.ship == null ? 40 : SE.ship, freeShip: SE.freeShip || 5000, minOrder: SE.minOrder || 1000, gediaDep: SE.gediaDep || 350, gediaBuy: SE.gediaBuy || 4500, fawryPrice: SE.fawryPrice || 4900, monthlyGoal: SE.goal || 0, paused: !!SE.paused },
+    orders: { total: O.length, byStatus: byStatus, last30: { count: o30.length, revenue: Math.round(rev30), avg: o30.length ? Math.round(rev30 / o30.length) : 0 }, prev30: { count: oPrev.length, revenue: Math.round(revPrev) }, growthPct: revPrev ? Math.round((rev30 - revPrev) / revPrev * 1000) / 10 : null },
+    products: { count: P.length, active: P.filter(p => p.active !== false).length, hidden: P.filter(p => p.active === false).length, stockTracked: tracked.length, outOfStock: tracked.filter(p => p.s <= 0).length, lowStock: tracked.filter(p => p.s > 0 && p.s <= (p.lw || (p.m || 1) * 2)).length, priceMin: prices.length ? Math.min(...prices) : null, priceMax: prices.length ? Math.max(...prices) : null, avgMarginPct: margin, neverSold: never.length, neverSoldNames: never.slice(0, 8).map(p => p.n), topSold: soldTop },
+    customers: { count: CL.length, withDebt: debt.length, debtTotal: Math.round(sum(debt, u => u.due)), top: topC },
+    returns: { count: R.length, value: Math.round(retV), ratePct: rev30 ? Math.round(retV / rev30 * 1000) / 10 : null },
+    expenses: { count: EX.length, last30: Math.round(sum(ex30, x => x.amt || 0)), topCats: Object.keys(exCat).map(k => ({ cat: k, amt: Math.round(exCat[k]) })).sort((a, b) => b.amt - a.amt).slice(0, 5) },
+    costs: { withCost: costs.length, missingCost: P.length - costs.length, coveragePct: P.length ? Math.round(costs.length / P.length * 1000) / 10 : null },
+    gedia: req("gedia"), fawry: req("fawry"),
+    reports: { today: st("d"), thisMonth: st("m"), lastMonth: st("pm"), last7: st("w") },
+    ids: P.slice(0, 120).map(p => ({ id: p.id, name: p.n }))
   };
 };
 
