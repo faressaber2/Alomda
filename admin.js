@@ -49,9 +49,9 @@ const LK={order:["🧾","طلبات"],payment:["💵","دفعات"],return:["↩
 const SVG=p=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const TABS=[["dash","نظرة عامة",SVG("<path d='M4 20V10M10 20V4M16 20v-8M22 20H2'/>"),"الرئيسية"],["orders","الطلبات",SVG("<rect x='4' y='3' width='16' height='18' rx='2'/><path d='M8 8h8M8 12h8M8 16h5'/>"),"المبيعات"],["coupons","الكوبونات",SVG("<path d='M3 12l9-9h8v8l-9 9-8-8z'/><circle cx='16' cy='8' r='1.4'/>"),"المبيعات"],["products","المنتجات",SVG("<path d='M5 8h14l-1 12H6L5 8z'/><path d='M9 8V6a3 3 0 016 0v2'/>"),"المنتجات"],["cust","العملاء",SVG("<circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 4-6 8-6s8 2 8 6'/>"),"المبيعات"],["gedia","جيديا","<img class='tb' src='logos/geidea-logo.svg' alt='جيديا'>","الخدمات"],["fawry","فوري","<img class='tb' src='logos/fawry-logo.png' alt='فوري'>","الخدمات"],["settings","الإعدادات",SVG("<circle cx='12' cy='12' r='3'/><path d='M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'/>"),"النظام"],["nt","إشعارات",SVG("<path d='M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7z'/><path d='M10 20a2 2 0 004 0'/>"),"النظام"],["assistant","المساعد الذكي",SVG("<path d='M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z'/>"),"الرئيسية"]];
 const PERMS=TABS.filter(t=>t[0]!="admins"&&t[0]!="me");
-const ALIAS={invoices:"orders",top:"cust",cats:"settings",returns:"orders",collect:"orders"};
-const GRP={invoices:"orders",returns:"orders",collect:"orders",reports:"orders",cats:"settings",top:"cust",msgs:"cust",shops:"cust",logs:"settings",admins:"settings",me:"settings"};
-const SUBS={orders:[["orders","الطلبات"],["collect","التحصيل"]],products:[["products","المنتجات"]],cust:[["cust","العملاء"],["top","كبار العملاء"],["msgs","الرسائل"]],settings:[["settings","عام"],["cats","الأقسام"],["logs","السجل"],["admins","المديرين"],["me","حسابي"]]};
+const ALIAS={invoices:"orders",top:"cust",pts:"cust",cats:"settings",returns:"orders",collect:"orders"};
+const GRP={invoices:"orders",returns:"orders",collect:"orders",reports:"orders",cats:"settings",top:"cust",msgs:"cust",pts:"cust",shops:"cust",logs:"settings",admins:"settings",me:"settings"};
+const SUBS={orders:[["orders","الطلبات"],["collect","التحصيل"]],products:[["products","المنتجات"]],cust:[["cust","العملاء"],["top","كبار العملاء"],["msgs","الرسائل"],["pts","النقاط"]],settings:[["settings","عام"],["cats","الأقسام"],["logs","السجل"],["admins","المديرين"],["me","حسابي"]]};
 const scrollOn=()=>{try{setTimeout(()=>{const c=$("dnav")||$("snav");if(!c)return;const a=c.querySelector(".on");if(a&&a.scrollIntoView)try{a.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}catch(e){}},60)}catch(e){}};
 const subnav=()=>{const g=GRP[TAB]||TAB,L=(SUBS[g]||[]).filter(x=>x[0]!="collect"||hasCollect()),v=$("v");if(!L||!v||L.length<2||v.querySelector(".dx-sb"))return;v.insertAdjacentHTML("afterbegin",`<div class="dx-sb">${L.map(([k,l])=>`<button class="${k==TAB?"on":""}" onclick="ADM.go('${k}')">${l}</button>`).join("")}</div>`)};
 const hasCollect=()=>!!((C.settings||{}).collect);
@@ -476,9 +476,26 @@ const invSweep=()=>{const L=(C.orders||[]).filter(o=>!o.inv&&ok(o)).slice(0,30);
 const invData=o=>{const k=ckey(o),prev=(C.orders||[]).filter(x=>x._id!=o._id&&ckey(x)==k&&isRec(x)&&+tsd(x)<+tsd(o)).reduce((s,x)=>s+due(x),0);
  return[Object.assign({},o,{id:o._id}),{ret:retVal(o._id),prev:Math.max(0,r2(prev))}]};
 const invWa=o=>{const rv=retVal(o._id);return wa((o.shop||{}).p,"فاتورة "+invNo(o.inv.no)+" من العمدة\nالمحل: "+((o.shop||{}).n||"")+"\n\n"+(o.items||[]).map(i=>i.n+" × "+i.q+" = "+F(i.q*i.price)).join("\n")+"\n\n"+(o.disc?"الخصم: "+F(o.disc)+"\n":"")+(o.ship?"الشحن: "+F(o.ship)+"\n":"")+(rv?"المرتجعات: "+F(rv)+"\n":"")+"الإجمالي: "+F((o.total||0)-rv)+"\nالمدفوع: "+F(o.paid||0)+"\nالمتبقي: "+F(Math.max(0,due(o))))};
+/* ---------- فاتورة فل سكرين ---------- */
+const invFsCss=()=>{if($("invfsCss"))return;const st=document.createElement("style");st.id="invfsCss";
+ st.textContent="#invfs{position:fixed;inset:0;z-index:2147482000;background:#fff;display:none;flex-direction:column}"
+ +"#invfs.on{display:flex}"
+ +"#invfs .ifb{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;border-bottom:1px solid var(--ln,#E6E8EC);background:#fff}"
+ +"#invfs .ifb b{flex:1 1 auto;min-width:0;font-size:14px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"
+ +"#invfs .ifb button,#invfs .ifb a{font:inherit;font-size:13px;font-weight:700;line-height:1;border:1px solid #E6E8EC;border-radius:12px;padding:9px 12px;background:#fff;color:#14182B;text-decoration:none;display:inline-flex;align-items:center;gap:5px;cursor:pointer}"
+ +"#invfs .ifb button.b{background:#14182B;color:#fff;border-color:transparent}"
+ +"#invfs iframe{flex:1 1 auto;width:100%;height:100%;border:0;background:#fff;display:block}"
+ +"body.invfs-open{overflow:hidden}";
+ document.head.appendChild(st)};
+const invClose=()=>{const e=$("invfs");if(e)e.classList.remove("on");document.body.classList.remove("invfs-open")};
+const invFs=id=>{const o=oById(id);if(!o)return;invFsCss();let e=$("invfs");
+ if(!e){e=document.createElement("div");e.id="invfs";document.body.appendChild(e)}
+ e.innerHTML=`<div class="ifb"><button class="b2" onclick="ADM.invClose()" aria-label="إغلاق">✕</button><b>فاتورة ${E(invNo(o.inv.no))}</b><a class="b2" href="${E(invWa(o))}" target="_blank" rel="noopener">واتساب</a><button class="b" onclick="ADM.invP('${id}')">🖨️ طباعة</button></div><iframe id="invf" title="الفاتورة"></iframe>`;
+ e.classList.add("on");document.body.classList.add("invfs-open");
+ const d=invData(o);
+ $("invf").srcdoc='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+INVCSS+'</style><body>'+invBody(d[0],d[1])};
 const invoice=id=>need(["orders","returns"],()=>{const o=oById(id);if(!o)return;
- const show=()=>{const d=invData(o);mdl("فاتورة "+invNo(o.inv.no),`<iframe title="معاينة الفاتورة" id="invf" style="width:100%;height:60vh;border:1px solid var(--ln);border-radius:12px;background:#fff"></iframe>`,`<button class="b" onclick="ADM.invP('${id}')">🖨️ طباعة / PDF</button><a class="b2" href="${E(invWa(o))}" target="_blank" rel="noopener">إرسال واتساب</a>`,1);
-  $("invf").srcdoc='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><style>'+INVCSS+'</style><body>'+invBody(d[0],d[1])};
+ const show=()=>invFs(id);
  if(o.inv){show();return}
  if(!ok(o)){toast("الطلب ملغي، مينفعش تتعمل له فاتورة");return}
  issueInv(id).then(()=>{show();if(TAB=="orders")olst();else if(TAB=="invoices")invlst()}).catch(fail)});
@@ -809,6 +826,21 @@ const printDebt=()=>{const L=custList().filter(u=>u.due>0.5).sort((a,b)=>b.due-a
 
 /* =====================  العملاء  ===================== */
 const CuF={q:"",st:"all",so:"spend",lim:40};
+/* ---------- النقاط ---------- */
+const PTSR=()=>{const p=(C.settings||{}).pts||{};return {per:+p.per||10,val:+p.val||1,max:+p.max||50}};
+V.pts=()=>vw(["shops","orders"],()=>{
+ const R=PTSR(),OS=(C.orders||[]).filter(o=>o.status!="cancelled"),by={};
+ OS.forEach(o=>{const k=ckey(o);by[k]=by[k]||{e:0,u:0,n:0};by[k].e+=+o.ptsE||0;by[k].u+=+o.ptsU||0;by[k].n++});
+ const rows=(C.shops||[]).map(sh=>{const k=sh._id,b=by[k]||{e:0,u:0,n:0};
+   return {sh,stored:Math.max(0,+sh.pts||0),earned:b.e,used:b.u,orders:b.n,fromOrders:Math.max(0,b.e-b.u)};
+ }).filter(r=>r.stored||r.fromOrders);
+ rows.sort((a,b)=>b.stored-a.stored);
+ const tot=rows.reduce((x,r)=>x+r.stored,0),earned=rows.reduce((x,r)=>x+r.earned,0),used=rows.reduce((x,r)=>x+r.used,0);
+ $("v").innerHTML=pb(["shops","orders"])
+  +`<div class="dx-top"><div><h1>⭐ النقاط</h1><small class="mut">نقطة لكل ${N(R.per)} ج.م · النقطة = ${N(R.val)} ج.م خصم · بحد أقصى ${N(R.max)}٪ من الطلب</small></div></div>`
+  +`<div class="dx-k8" style="margin-bottom:14px">${kp("⭐","رصيد العملاء",N(tot),"متاح للاستخدام")}${kp("➕","نقاط مكتسبة",N(earned),"من الطلبات")}${kp("➖","نقاط مستخدمة",N(used),"خصم اتحسب")}</div>`
+  +(rows.length?rows.map(r=>`<div class="c"><div class="r"><div><b>${E(r.sh.name||"?")}</b> <small>${E(r.sh.phone||"")}</small></div>${bdc(N(r.stored)+" نقطة","ok")}</div><p>${N(r.orders)} طلب · اكتسب ${N(r.earned)} · استخدم ${N(r.used)}${r.stored!==r.fromOrders?` · سجل الطلبات يقول ${N(r.fromOrders)}`:""}</p></div>`).join(""):'<div class="c"><p>مفيش عملاء عندهم نقاط لسه — النقاط بتتسجل مع أول طلب.</p></div>');
+});
 V.cust=()=>vw(["shops","orders","returns"],()=>{
  $("v").innerHTML=pb(["shops","orders"])+`<div class="dx-row1"><input id="q_c" type="search" placeholder="ابحث بالاسم أو الموبايل" value="${E(CuF.q)}" oninput="ADM.cuf('q',this.value)"></div><div id="chp"></div><div id="lst"></div>`;culst()});
 const cuf=(k,v)=>{CuF[k]=v;CuF.lim=40;culst()};
@@ -1105,7 +1137,7 @@ window.ADM={dashRep,tab:()=>TAB,more,open:m=>{ME=m;try{if(window.firebase&&fireb
  oq,of:of_,ost,omore,setO,payM,savePay,delPay,invoice,onote,edAdd,edQ,edP,edDel,saveOrder,cuCh,
  rq,rf,rst,rmore,setR,printRet,expRet,retOrd,retAll,rsnCh,saveRet,
  skFor,skIn,skKey,skWhy,skSave,skUndo,skSt,skFilt,skLog,skPrint,skReorder,expInv,csvLog,
- invP,ivq,ivmore,invAll,newInv,expInvs,topP,expTop,catM,catPut,catMove,catDel,catDelOk,subM,subAdd,subDel,scRef,scCh,moreNav,prodM,saveProd,upImg,upImg2,imgXR,imgXDel,togP,delP,seed,applyDescs,addDemo,delDemo,wipeOrders,wipeAll,autoBest,pf,pst,pmore,expProd,
+ invP,invClose,ivq,ivmore,invAll,newInv,expInvs,topP,expTop,catM,catPut,catMove,catDel,catDelOk,subM,subAdd,subDel,scRef,scCh,moreNav,prodM,saveProd,upImg,upImg2,imgXR,imgXDel,togP,delP,seed,applyDescs,addDemo,delDemo,wipeOrders,wipeAll,autoBest,pf,pst,pmore,expProd,
  cf,collectM,saveCollect,expDebt,printDebt,
  cuf,cuSt:cust_st,cumore,custM,saveCN,stmt,expCust,setS,
  expM,saveExp,delExp,xf,xmore,expCsv,
@@ -1120,7 +1152,15 @@ window.ADM={dashRep,tab:()=>TAB,more,open:m=>{ME=m;try{if(window.firebase&&fireb
 (function(){
 const ASST_ENDPOINT = "/api/admin-assistant";
 const asstTok = () => Promise.resolve(window.omdaIdToken ? window.omdaIdToken() : (window.AU && AU.currentUser ? AU.currentUser.getIdToken() : "")).catch(() => "");
-const AS = { msgs: [], busy: false };
+const AS = { msgs: [], busy: false, pending: null };
+/* معرّف المحادثة: التأكيد لازم يجي من نفس المحادثة اللي اتعمل فيها الاقتراح */
+const asstNewCid = () => "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+let AS_CID = asstNewCid();
+const asstPost = payload => asstTok().then(t => fetch(ASST_ENDPOINT, {
+  method: "POST",
+  headers: t ? { "Content-Type": "application/json", Authorization: "Bearer " + t } : { "Content-Type": "application/json" },
+  body: JSON.stringify(payload)
+}).then(r => r.json().then(j => ({ ok: r.ok, status: r.status, j: j }))));
 let AS_CAT = null, AS_CAT_LOADING = false;
 const asstCatLoad = () => {
   if (AS_CAT || AS_CAT_LOADING) return;
@@ -1190,7 +1230,8 @@ const asstCtx = () => {
     costs: { withCost: costs.length, missingCost: P.length - costs.length, coveragePct: P.length ? Math.round(costs.length / P.length * 1000) / 10 : null },
     gedia: req("gedia"), fawry: req("fawry"),
     reports: { today: st("d"), thisMonth: st("m"), lastMonth: st("pm"), last7: st("w") },
-    ids: P.slice(0, 120).map(p => ({ id: p.id, name: p.n }))
+    ids: P.slice(0, 120).map(p => ({ id: p.id, name: p.n })),
+    custIds: CL.slice(0, 60).map(u => ({ id: u.id, name: u.x.name || "", phone: u.x.phone || "" }))
   };
 };
 
@@ -1304,10 +1345,73 @@ const asstPaint = () => {
     h += asstBody(m.text);
     (m.rejected || []).forEach(r => { h += '<p class="dx-dn" style="margin:6px 0 0">⚠️ ' + asstEsc(r) + "</p>"; });
     (m.actions || []).forEach((a, ai) => { h += asstActCard(a, mi, ai); });
+    if (m.proposal) h += asstPropCard(m.proposal, mi);
     return h + "</div>";
   }).join("") || asstWelcome();
   box.scrollTop = box.scrollHeight;
   box.scrollTop = box.scrollHeight;
+};
+
+/* ---------- عرض الاقتراح وتأكيده ---------- */
+const asstPropCard = (p, mi) => {
+  const st = p.state || "pending";
+  const badge = st === "done" ? '<b class="bd ok">اتنفذ</b>' : st === "canceled" ? '<b class="bd">اتلغى</b>' :
+    st === "failed" ? '<b class="bd warn">ما اتنفذش</b>' :
+    (p.busy ? '<b class="bd warn">بيتنفذ…</b>' : '<b class="bd warn">مستني تأكيدك</b>');
+  const lines = (p.summary || []).map(s => '<div style="font-size:13px;line-height:1.7">• ' + asstEsc(s) + '</div>').join("");
+  const btns = st === "pending" && !p.busy
+    ? '<span style="display:flex;gap:6px;margin-top:9px"><button class="b" onclick="ADM.asstConfirm(' + mi + ')">تأكيد التنفيذ</button><button class="b2" onclick="ADM.asstCancelProp(' + mi + ')">إلغاء</button></span>'
+    : "";
+  const note = st === "pending" && !p.busy
+    ? '<small class="mut" style="display:block;margin-top:7px;line-height:1.6">لسه محصلش أي تغيير. الكتابة بعد تأكيدك بس، والطلب بيموت بعد ١٥ دقيقة.</small>'
+    : "";
+  return '<div class="c" style="margin:8px 0;border-color:var(--ac)"><div class="r"><b>تعديل مقترح</b>' + badge + '</div>' + lines + note + btns + '</div>';
+};
+
+/* بعد أي تنفيذ أو إلغاء: نقفل الاقتراح ونحدّث البيانات المعروضة */
+const asstAfterWrite = j => {
+  const pid = j && j.proposalId;
+  AS.pending = null;
+  AS.msgs.forEach(m => {
+    if (m.proposal && m.proposal.id === pid) m.proposal.state = j.executed ? "done" : (j.canceled ? "canceled" : "failed");
+  });
+  if (j && j.executed) { try { inv("products", "shops", "settings", "logs"); refresh(); } catch (e) {} }
+};
+
+const asstConfirm = mi => {
+  const m = AS.msgs[mi], p = m && m.proposal;
+  if (!p || p.state !== "pending" || p.busy) return;
+  p.busy = true; asstPaint();
+  asstPost({ action: "confirm", proposalId: p.id, conversationId: AS_CID }).then(res => {
+    p.busy = false;
+    const j = (res && res.j) || {};
+    if (res.ok && j.ok) p.state = "done"; else p.state = "failed";
+    asstAfterWrite(j);
+    AS.msgs.push({ role: "bot", text: j.reply || "التنفيذ ما تمّش." });
+    asstPaint();
+  }).catch(() => {
+    p.busy = false;
+    AS.msgs.push({ role: "bot", text: "مفيش اتصال بالسيرفر. مفيش أي تغيير اتعمل." });
+    asstPaint();
+  });
+};
+
+const asstCancelProp = mi => {
+  const m = AS.msgs[mi], p = m && m.proposal;
+  if (!p || p.state !== "pending" || p.busy) return;
+  p.busy = true; asstPaint();
+  asstPost({ action: "cancel", proposalId: p.id, conversationId: AS_CID }).then(res => {
+    p.busy = false;
+    const j = (res && res.j) || {};
+    p.state = (res.ok && j.ok) ? "canceled" : "failed";
+    asstAfterWrite(j);
+    AS.msgs.push({ role: "bot", text: j.reply || "اتلغى." });
+    asstPaint();
+  }).catch(() => {
+    p.busy = false;
+    AS.msgs.push({ role: "bot", text: "مفيش اتصال بالسيرفر. مفيش أي تغيير اتعمل." });
+    asstPaint();
+  });
 };
 
 /* ---------- الصور ---------- */
@@ -1371,15 +1475,17 @@ const asstSend = () => {
   AS.msgs.push({ role: "bot", text: "", typing: true });
   AS.busy = true; AS_IMG = null; asstImgBar(); asstPaint();
   const confirmAll = /^\s*احذف كل (المنتجات|البيانات)\s*$/.test(text);
-  const payload = { message: text, history: asstHist(), context: asstCtx(), confirmDeleteAll: confirmAll };
+  const payload = { message: text, history: asstHist(), context: asstCtx(), confirmDeleteAll: confirmAll, conversationId: AS_CID };
+  if (AS.pending) payload.pendingProposalId = AS.pending.id;
   if (img) payload.image = { mimeType: img.mimeType, data: img.data };
-  asstTok().then(t => fetch(ASST_ENDPOINT, {
-    method: "POST",
-    headers: t ? { "Content-Type": "application/json", Authorization: "Bearer " + t } : { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  })).then(r => r.json().then(j => ({ ok: r.ok, status: r.status, j: j }))).then(res => {
+  asstPost(payload).then(res => {
     AS.msgs.pop();
-    if (res.ok && res.j && res.j.reply) AS.msgs.push({ role: "bot", text: res.j.reply, actions: res.j.actions || [], rejected: res.j.rejected || [] });
+    const j = (res && res.j) || {};
+    if (res.ok && j.reply) {
+      if (j.proposalId) asstAfterWrite(j);
+      if (j.proposal && j.proposal.id) AS.pending = { id: j.proposal.id };
+      AS.msgs.push({ role: "bot", text: j.reply, actions: j.actions || [], rejected: j.rejected || [], proposal: j.proposal || null });
+    }
     else if (res.j && res.j.error === "IMAGE_TOO_LARGE") AS.msgs.push({ role: "bot", text: "الصورة كبيرة على السيرفر. جرب صورة أصغر." });
     else if (res.status === 401 || res.status === 403) AS.msgs.push({ role: "bot", text: res.j && res.j.reply ? res.j.reply : "لازم تسجّل الدخول بحساب الإدارة الأول." });
     else AS.msgs.push({ role: "bot", text: "معلش، المساعد مش رادّ دلوقتي. جرب تاني بعد شوية." });
@@ -1416,7 +1522,7 @@ const asstCard = (k, ic, t, d) =>
     '<small style="display:block;font-size:11.5px;color:#7a8794;line-height:1.5">' + d + '</small></span>' +
   '</button>';
 let AS_LOCK = false;
-const asstClear = () => { if (!confirm("أمسح المحادثة كلها؟")) return; AS.msgs = []; try { AS.pending = null } catch (e) {} asstPaint(); asstToast("اتمسحت"); };
+const asstClear = () => { if (!confirm("أمسح المحادثة كلها؟")) return; AS.msgs = []; AS.pending = null; AS_CID = asstNewCid(); asstPaint(); asstToast("اتمسحت"); };
 const ASI=n=>{const P={trash:"<path d='M4 7h16'/><path d='M9 7V4h6v3'/><path d='M6 7l1 13h10l1-13'/><path d='M10 11v6M14 11v6'/>",lock:"<rect x='4' y='10' width='16' height='10' rx='2'/><path d='M8 10V7a4 4 0 018 0v3'/>",unlock:"<rect x='4' y='10' width='16' height='10' rx='2'/><path d='M8 10V7a4 4 0 017-2.6'/>",spark:"<path d='M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z'/><path d='M18 16l.9 2.1L21 19l-2.1.9L18 22l-.9-2.1L15 19l2.1-.9z'/>",cam:"<path d='M4 8h3l1.5-2h7L17 8h3v11H4z'/><circle cx='12' cy='13' r='3.2'/>",send:"<path d='M4 12l16-8-6 8 6 8z'/>"};return `<svg viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>${P[n]||''}</svg>`};
 const asstLock = () => { AS_LOCK = !AS_LOCK; const i = $("asst-in"), g = $("asst-go"), b = $("asst-lock"); if (i) i.disabled = AS_LOCK; if (g) g.disabled = AS_LOCK; if (b) b.innerHTML = ASI(AS_LOCK ? "unlock" : "lock"); asstToast(AS_LOCK ? "اتقفلت خانة الكتابة" : "اتفتحت"); };
 V.assistant = () => {
@@ -1604,7 +1710,7 @@ window.ADM.seedDel = () => {
 
 Object.assign(window.ADM, { seedAsk: window.ADM.seedAsk, seedGo: window.ADM.seedGo, seedDel: window.ADM.seedDel, seedCancel: window.ADM.seedCancel, seedOne: window.ADM.seedOne });
 
-Object.assign(window.ADM, { asstClear: asstClear, asstLock: asstLock, asstSend: asstSend, asstQuick: asstQuick, asstApply: asstApply, asstSkip: asstSkip, asstCtx: asstCtx, asstPickImg: asstPickImg, asstImgClear: asstImgClear, asstOnFile: asstOnFile });
+Object.assign(window.ADM, { asstClear: asstClear, asstLock: asstLock, asstSend: asstSend, asstQuick: asstQuick, asstApply: asstApply, asstSkip: asstSkip, asstConfirm: asstConfirm, asstCancelProp: asstCancelProp, asstCtx: asstCtx, asstPickImg: asstPickImg, asstImgClear: asstImgClear, asstOnFile: asstOnFile });
 })();
 
 })();

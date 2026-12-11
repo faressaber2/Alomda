@@ -11,7 +11,7 @@
 import { askAI } from './_lib/ai.js';
 import { CUSTOMER_SYSTEM_PROMPT } from './_lib/prompts.generated.js';
 
-const MAX_PRODUCTS = 300;
+const MAX_PRODUCTS = 40; // أول ٤٠ منتج مطابق للسؤال بس — التطبيق بيفلتر قبل ما يبعت
 const MAX_BODY_CHARS = 120000;
 
 // التطبيق بيخزّن المنتج بمفاتيح قصيرة (n اسم، p سعر، m أقل كمية…)،
@@ -28,7 +28,7 @@ function slimProduct(p) {
     if (v === undefined || v === null || v === '') continue;
     const key = KEY_MAP[k] || k;
     if (['emoji', 'hue'].includes(key)) continue;
-    if (key === 'description' && typeof v === 'string' && v.length > 90) { out[key] = v.slice(0, 90) + '…'; continue; }
+    if (key === 'description' && typeof v === 'string' && v.length > 60) { out[key] = v.slice(0, 60) + '…'; continue; }
     out[key] = v;
   }
   if (out.name === undefined && out.id === undefined) return null;
@@ -134,7 +134,7 @@ export default async function handler(req, res) {
   const messages = [...history, { role: 'user', content: message }];
 
   try {
-    const out = await askAI({ system, messages, temperature: 0.35, maxTokens: 800 });
+    const out = await askAI({ system, messages, temperature: 0.35, maxTokens: 450 });
     const parsed = parseModelOutput(out.text, body.products);
     return json(res, 200, {
       reply: parsed.reply || 'معلش، مفيش رد واضح. جرب تسأل بطريقة تانية أو كلم خدمة العملاء.',

@@ -1,17 +1,29 @@
 /**
  * /api/admin-assistant — مساعد لوحة الإدارة.
  *
+ * وضع القراءة (زي الأول، مفيش تغيير):
  * POST { message, history?, context:{ products, orders, fawry, gedia, msgs, returns, expenses, meta? }, confirmDeleteAll? }
- *  -> { reply, actions, provider, fallback }
+ *  -> { reply, actions, rejected, parseError, provider, model, fallback, proposal? }
  *
  * المساعد بيرجّع "طلبات تعديل" (actions) واللوحة هي اللي بتنفذها بعد موافقة الأدمن.
  * السيرفر بيرفض أي عملية مش في القايمة، وأي id مش موجود في البيانات اللي جت مع الطلب،
  * وأي deleteAll من غير تأكيد كتابي (confirmDeleteAll: true).
+ *
+ * وضع الكتابة المحدود (جديد):
+ * الموديل بيقترح بلوك write (سعر/مخزون/ظهور منتج، كوبون جديد، اسم/تليفون عميل).
+ * السيرفر بيتحقق منه ويحفظه "طلب معلّق" في assistantProposals وبس — مفيش أي كتابة.
+ * الكتابة بتحصل بعد كده بأمرين واحد منهم بس، والاتنين بيتأكدوا على السيرفر:
+ *   POST { action:"confirm", proposalId, conversationId }  -> تنفيذ + سجل في audit
+ *   POST { action:"cancel",  proposalId, conversationId }  -> إلغاء
+ *   أو رسالة تأكيد صريحة: POST { message:"أكد", pendingProposalId, conversationId }
+ * نفس الـuid + نفس المحادثة + الطلب لسه معلّق + أقل من ١٥ دقيقة، وإلا مفيش تنفيذ.
+ * مفيش حذف في المسار ده خالص.
  */
 
 import crypto from 'node:crypto';
 import { askAI, askGemini } from './_lib/ai.js';
 import { ADMIN_SYSTEM_PROMPT } from './_lib/prompts.generated.js';
+import { validateWrites, createProposal, executeProposal, cancelProposal, isConfirmation } from './_lib/admin-write.js';
 
 const PROJECT = 'yossef-7676e';
 const FIRESTORE = 'https://firestore.googleapis.com/v1';
@@ -118,7 +130,8 @@ async function isAdminUid(token, uid) {
   return false;
 }
 
-/** بيرجّع {uid} للأدمن، أو {status, error} للرفض. */
+/** بيرجّع {uid, email, token} للأدمن، أو {status, error} للرفض.
+    الـtoken بيرجع كمان لأن الكتابة المحدودة بتتنفذ بيه بنفس صلاحية السيرفر. */
 async function requireAdmin(req) {
   const sa = serviceAccount();
   if (!sa) return { status: 501, error: 'NOT_CONFIGURED' };
@@ -130,8 +143,34 @@ async function requireAdmin(req) {
   const who = await verifyIdToken(token, idToken);
   if (!who) return { status: 401, error: 'BAD_TOKEN' };
   if (!(await isAdminUid(token, who.uid))) return { status: 403, error: 'NOT_ADMIN' };
-  return { uid: who.uid, email: who.email };
+  return { uid: who.uid, email: who.email, token };
 }
+
+/* ===== عقد بلوك الكتابة اللي بيتضاف لدستور المساعد =====
+   دستور المساعد نفسه (prompts.generated.js) ملف متولّد، فالقواعد الجديدة بتتضاف
+   من هنا عشان تفضل في مكان واحد مع كود التنفيذ. */
+const WRITE_RULES = [
+  '',
+  'تعديلات قاعدة البيانات (بلوك write):',
+  '- خمسة أنواع تعديل بس بتتنفذ على قاعدة البيانات: سعر منتج، مخزون منتج، إخفاء/إظهار منتج، كوبون جديد، اسم/تليفون عميل.',
+  '- الخمسة دول بيتكتبوا في بلوك write، وممنوع تحطهم في بلوك actions. قواعد actions القديمة بتفضل للي مش في الخمسة (زي إضافة منتج جديد أو تغيير حالة طلب).',
+  '- شكل البلوك:',
+  '```write',
+  '{"ops":[{"op":"product.price","id":123,"price":399}]}',
+  '```',
+  '- الأنواع وحقولها:',
+  '  product.price: id (رقم المنتج من ids)، price، oldPrice اختياري.',
+  '  product.stock: id، stock.',
+  '  product.visibility: id، active (true يظهر / false يخفي).',
+  '  coupon.create: code، type (pct أو fixed أو ship)، val، min اختياري، max اختياري، exp اختياري بالشكل YYYY-MM-DD، first، once.',
+  '  customer.update: id من custIds، name و/أو phone.',
+  '- قبل البلوك اكتب سطر واحد: إيه اللي هيتغير، من كام لكام.',
+  '- بعد البلوك سطر واحد: «مستني تأكيدك» — التنفيذ مش بيحصل غير لما صاحب المتجر يأكد بنفسه.',
+  '- ممنوع تقول «اتعمل» أو «اتنفذ» أو «اتغير» قبل التأكيد. إنت بتقترح بس.',
+  '- ممنوع تخترع id مش في اللقطة. لو مش لاقي المنتج أو العميل، اسأل.',
+  '- مفيش حذف في بلوك write خالص، ولا تعديل على طلبات أو مصروفات.',
+  '- بلوك write واحد في الرد، وبحد أقصى ١٠ تعديلات جواه.',
+].join('\n');
 
 function buildContextBlock(context) {
   const ctx = context && typeof context === 'object' ? context : {};
@@ -216,6 +255,34 @@ function extractActions(text) {
   const list = Array.isArray(parsed?.actions) ? parsed.actions : [];
   if (!list.length) return { reply: reply.trim(), actions: [], parseError: false };
   return { reply: reply.trim(), actions: list, parseError: false };
+}
+
+/** يستخرج بلوك write ويشيله من النص. البلوك ده اقتراح بس — مفيش تنفيذ هنا. */
+function extractWriteBlock(text) {
+  let reply = String(text || '');
+  let raw = null;
+  const fences = [...reply.matchAll(/```[a-zA-Z]*\s*([\s\S]*?)```/g)];
+  for (const f of fences) {
+    const body = f[1] || '';
+    if (!/"ops"\s*:/.test(body)) continue;
+    const obj = body.match(/\{[\s\S]*\}/);
+    if (obj) { raw = obj[0]; break; }
+  }
+  if (raw === null) {
+    const loose = reply.match(/\{"ops"\s*:\s*\[[\s\S]*?\]\s*\}/);
+    if (loose) raw = loose[0];
+  }
+  if (raw === null) return { reply: reply.trim(), ops: [], parseError: false };
+
+  let parsed = null;
+  try { parsed = JSON.parse(raw); } catch { parsed = null; }
+  reply = reply.replace(raw, '');
+  reply = reply.replace(/```[a-zA-Z]*\s*```/g, '');      // سياج فاضي بعد ما شلنا الـJSON
+  reply = reply.replace(/```[a-zA-Z]*\s*$/, '');        // سياج مفتوح من غير قفل
+
+  if (!parsed) return { reply: reply.trim(), ops: [], parseError: true };
+  const list = Array.isArray(parsed.ops) ? parsed.ops : [];
+  return { reply: reply.trim(), ops: list, parseError: false };
 }
 
 function validateActions(actions, context, confirmDeleteAll) {
@@ -342,6 +409,40 @@ export default async function handler(req, res) {
 
   let message = typeof body.message === 'string' ? body.message.trim().slice(0, 2000) : '';
 
+  /* ===== تأكيد أو إلغاء طلب كتابة معلّق =====
+     مسار مستقل عن الموديل: مفيش أي نداء للذكاء الاصطناعي هنا، والسيرفر هو اللي
+     بيتأكد من الطلب نفسه (نفس الأدمن، نفس المحادثة، لسه معلّق، جوه الـ15 دقيقة). */
+  const conversationId = typeof body.conversationId === 'string' ? body.conversationId.trim().slice(0, 120) : '';
+  const cid = conversationId || 'nocid';
+  const writeAction = typeof body.action === 'string' ? body.action.trim().toLowerCase() : '';
+  const pendingId = typeof body.pendingProposalId === 'string' ? body.pendingProposalId.trim() : '';
+
+  if (writeAction === 'confirm' || writeAction === 'cancel' || (pendingId && isConfirmation(message))) {
+    const proposalId = writeAction ? (typeof body.proposalId === 'string' ? body.proposalId.trim() : '') : pendingId;
+    if (!proposalId) return json(res, 400, { error: 'NO_PROPOSAL_ID', reply: 'مفيش طلب معلّق أأكده.' });
+    try {
+      const out = writeAction === 'cancel'
+        ? await cancelProposal({ token: auth.token, project: PROJECT, uid: auth.uid, cid, proposalId })
+        : await executeProposal({ token: auth.token, project: PROJECT, uid: auth.uid, cid, proposalId });
+      const canceled = !!out.ok && writeAction === 'cancel';
+      return json(res, 200, {
+        ok: !!out.ok,
+        executed: !!out.ok && !canceled,
+        canceled,
+        code: out.code,
+        proposalId,
+        auditId: out.auditId || null,
+        changes: out.changes || [],
+        reply: out.reply,
+        provider: 'server',
+        fallback: false,
+      });
+    } catch (err) {
+      console.error('[admin-assistant] write failed:', String(err?.message || err).slice(0, 500));
+      return json(res, 502, { ok: false, error: 'WRITE_FAILED', reply: 'معلش، التنفيذ وقع على السيرفر. مفيش تغيير اتأكد — جرب تاني.' });
+    }
+  }
+
   // صورة من الأدمن (base64 من غير المقدمة data:image/...)
   const rawImg = body.image && typeof body.image === 'object' ? body.image : null;
   let image = null;
@@ -361,7 +462,7 @@ export default async function handler(req, res) {
   const context = body.context && typeof body.context === 'object' ? body.context : {};
   const confirmDeleteAll = body.confirmDeleteAll === true;
   const history = Array.isArray(body.history) ? body.history.slice(-10) : [];
-  const system = `${ADMIN_SYSTEM_PROMPT}\n\n---\n\n${buildContextBlock(context)}`;
+  const system = `${ADMIN_SYSTEM_PROMPT}\n\n---\n\n${buildContextBlock(context)}${WRITE_RULES}`;
 
   const userMsg = image ? { role: 'user', content: message, image } : { role: 'user', content: message };
 
@@ -370,13 +471,29 @@ export default async function handler(req, res) {
     const out = image
       ? { ...(await askGemini({ system, messages: [...history, userMsg], temperature: 0.2, maxTokens: 1200 })), fallback: false }
       : await askAI({ system, messages: [...history, userMsg], temperature: 0.2, maxTokens: 1200 });
-    const { reply, actions, parseError } = extractActions(out.text);
-    const checked = validateActions(actions, context, confirmDeleteAll);
+    const parsed = extractActions(out.text);
+    const checked = validateActions(parsed.actions, context, confirmDeleteAll);
+
+    /* بلوك الكتابة المحدودة: اقتراح بس — بيتحفظ معلّق ومفيش أي كتابة على قاعدة البيانات هنا */
+    const w = extractWriteBlock(parsed.reply);
+    const rejected = checked.problems.slice();
+    let proposal = null;
+    if (w.parseError) {
+      rejected.push('فيه بلوك تعديل مش مفهوم، اترفض. جرب تطلب التغيير تاني بصيغة أوضح.');
+    } else if (w.ops.length) {
+      const v = await validateWrites({ token: auth.token, project: PROJECT, rawOps: w.ops });
+      v.problems.forEach((p) => rejected.push(p));
+      if (v.ops.length) {
+        proposal = await createProposal({ token: auth.token, project: PROJECT, uid: auth.uid, email: auth.email, cid, ops: v.ops, summary: v.summary });
+      }
+    }
+
     return json(res, 200, {
-      reply,
+      reply: w.reply,
       actions: checked.actions,
-      rejected: checked.problems,
-      parseError,
+      rejected,
+      proposal,
+      parseError: parsed.parseError || w.parseError,
       provider: out.provider,
       model: out.model,
       fallback: out.fallback,

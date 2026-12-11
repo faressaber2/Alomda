@@ -303,7 +303,7 @@
         c.appendChild(el('b', 'pn', p.name || ''));
         var price = window.omdaFmt ? window.omdaFmt(p.price) : String(p.price == null ? '' : p.price);
         c.appendChild(el('span', 'pp', price));
-        var btn = el('button', 'padd', 'أضف للسلة');
+        var btn = el('button', 'padd', 'اطلب');
         btn.type = 'button';
         btn.setAttribute('data-pid', id);
         btn.addEventListener('click', function () {
@@ -311,10 +311,10 @@
           if (ok) {
             btn.textContent = 'تمت الإضافة ✓';
             btn.classList.add('done');
-            setTimeout(function () { btn.textContent = 'أضف للسلة'; btn.classList.remove('done'); }, 1800);
+            setTimeout(function () { btn.textContent = 'اطلب'; btn.classList.remove('done'); }, 1800);
           } else {
             btn.textContent = 'مش متاح دلوقتي';
-            setTimeout(function () { btn.textContent = 'أضف للسلة'; }, 1800);
+            setTimeout(function () { btn.textContent = 'اطلب'; }, 1800);
           }
         });
         c.appendChild(btn);
@@ -351,18 +351,94 @@
       input.disabled = v;
     }
 
+    /* ===== فلترة المنتجات بكلمات السؤال =====
+       التطبيق عنده ٤١٣ منتج. بعتهم كلهم للموديل بيخلي الطلب تقيل (١٥٢ كيلو قبل،
+       و٤٥ كيلو بعد التخفيف) والرد بيتأخر. فبنبعت بس أول ٣٦ منتج مطابق للسؤال. */
+    var MAX_SEND = 36;
+
+    function norm(s) {
+      return String(s == null ? '' : s).toLowerCase()
+        .replace(/[\u064B-\u0652\u0640]/g, '')
+        .replace(/[\u0623\u0625\u0622]/g, '\u0627')
+        .replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647')
+        .replace(/[^\u0600-\u06FFa-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ').trim();
+    }
+
+    function words(text) {
+      var out = [], seen = {};
+      norm(text).split(' ').forEach(function (w) {
+        if (w.length < 2) return;
+        if (seen[w]) return;
+        seen[w] = 1;
+        out.push(w);
+      });
+      return out.slice(0, 24);
+    }
+
+    function hayOf(p) {
+      return norm([p.name || p.n, p.description || p.d, p.category || p.c, p.sub || p.sc].join(' '));
+    }
+
+    function score(p, ws) {
+      var hay = hayOf(p), name = norm(p.name || p.n), cat = norm(p.category || p.c), sc = 0;
+      for (var i = 0; i < ws.length; i++) {
+        var w = ws[i], hit = false;
+        if (cat.indexOf(w) > -1) { sc += 5; hit = true; }
+        else if (name.indexOf(w) > -1) { sc += 4; hit = true; }
+        else if (hay.indexOf(w) > -1) { sc += 2; hit = true; }
+        else if (w.length >= 4 && (cat.indexOf(w.slice(0, -1)) > -1 || hay.indexOf(w.slice(0, -1)) > -1 || hay.indexOf(w.slice(0, 4)) > -1)) { sc += 1; hit = true; }
+        if (hit && p.stock === 0) sc -= 1;
+      }
+      return sc;
+    }
+
+    /* بيرجّع أول n منتج مطابق، ولو المطابق قليل بيكمّل بمنتجات من أقسام مختلفة
+       عشان الموديل يبقى عنده بدائل يرشحها. */
+    function pickRelevant(list, text, n) {
+      list = (list || []).filter(function (p) { return p && p.active !== false; });
+      n = n || MAX_SEND;
+      if (!list.length) return [];
+      var ws = words(text);
+      if (!ws.length) return list.slice(0, n);
+      var scored = list.map(function (p) { return { p: p, s: score(p, ws) }; });
+      var hit = scored.filter(function (x) { return x.s > 0; })
+        .sort(function (a, b) { return b.s - a.s; })
+        .slice(0, n).map(function (x) { return x.p; });
+      if (hit.length >= Math.min(12, n)) return hit;
+      var seen = {}, extra = [];
+      list.forEach(function (p) {
+        var k = String(p.category || p.c || '') + '|' + String(p.sub || p.sc || '');
+        if (seen[k]) return;
+        seen[k] = 1;
+        if (hit.indexOf(p) < 0) extra.push(p);
+      });
+      return hit.concat(extra).slice(0, n);
+    }
+
+    /* التطبيق بيسلّم المنتج بأسماء طويلة (name/price/category) والسيرفر مستني
+       الأسماء القصيرة (n/p/c)، فبنقبل الاتنين — قبل كده كان الاسم والسعر بيتوهوا
+       والفلتر مايلاقيش حاجة. */
+    function pick2(p, a, b) { var v = p[a]; return v === undefined || v === null || v === '' ? p[b] : v; }
+
     function slimProducts(list) {
       return (list || []).map(function (p) {
-        var t = String(p.n || '') + ' ' + String(p.d || '');
+        if (!p) return null;
+        var nm = pick2(p, 'n', 'name'), ds = pick2(p, 'd', 'description');
+        var pr = pick2(p, 'p', 'price'), ct = pick2(p, 'c', 'category');
+        var sb = pick2(p, 'sc', 'sub'), st = pick2(p, 's', 'stock');
+        var t = String(nm || '') + ' ' + String(ds || '');
         var w = t.match(/(\d{1,3})\s*(?:وات|واط|W)\b/i);
         var v = t.match(/(\d{1,3})\s*(?:فولت|V)\b/i);
         var amp = t.match(/(\d(?:\.\d)?)\s*(?:أمبير|امبير|A)\b/i);
-        return {
-          id: p.id, n: p.n, p: p.p, c: p.c, sc: p.sc || null,
+        var out = {
+          id: p.id, n: nm, p: pr, c: ct, sc: sb || null,
           w: w ? +w[1] : null, v: v ? +v[1] : null, a: amp ? +amp[1] : null,
           active: p.active !== false
         };
-      });
+        if (typeof st === 'number') out.s = st;
+        return out;
+      }).filter(Boolean);
     }
 
     function send(text) {
@@ -381,10 +457,11 @@
 
       var payload;
       try {
+        var askText = text + ' ' + (history.length > 1 ? history[history.length - 2].content : '');
         payload = {
           message: text,
           history: history.slice(-10),
-          products: slimProducts(getProducts()),
+          products: pickRelevant(slimProducts(getProducts()), askText, MAX_SEND),
           store: getStore() || {}
         };
       } catch (e) {
@@ -408,6 +485,9 @@
             addMsg('bot', shown || reply);
             history.push({ role: 'assistant', content: shown || reply });
             var ids = res.json && Array.isArray(res.json.products) ? res.json.products : [];
+            if (!ids.length) {
+              try { ids = pickRelevant(slimProducts(getProducts()), text, 2).map(function (p) { return p.id; }); } catch (e) { ids = []; }
+            }
             if (ids.length) addProductCards(ids);
             var hand = res.json && typeof res.json.handoff === 'string' ? res.json.handoff.trim() : '';
             if (hand) addHandoffCard(hand, text);
@@ -427,13 +507,56 @@
         });
     }
 
-    quick.forEach(function (q) {
-      var b = el('button', 'chip', q.label);
-      b.type = 'button';
-      b.setAttribute('data-qid', q.id);
-      b.addEventListener('click', function () { send(q.prompt); });
-      chips.appendChild(b);
-    });
+    /* أزرار الأسئلة بتتولّد من أقسام الكتالوج الفعلي (مش قايمة ثابتة) */
+    function catName(c) {
+      try { if (window.omdaCatName) return window.omdaCatName(c); } catch (e) {}
+      return String(c == null ? '' : c);
+    }
+
+    function catalogCats() {
+      var list = [];
+      try { list = getProducts() || []; } catch (e) { list = []; }
+      var count = {}, order = [];
+      list.forEach(function (p) {
+        if (!p || p.active === false) return;
+        var c = p.category || p.c;
+        if (!c) return;
+        if (!count[c]) { count[c] = 0; order.push(c); }
+        count[c]++;
+      });
+      order.sort(function (a, b) { return count[b] - count[a]; });
+      return order.slice(0, 8).map(function (c) {
+        var label = catName(c);
+        return { id: 'cat:' + c, label: label, prompt: 'عايز ' + label + ' — إيه أحسن اختيار عندكم وسعره كام؟', cat: c };
+      });
+    }
+
+    function quickList() {
+      if (Array.isArray(opts.quickQuestions) && opts.quickQuestions.length) return opts.quickQuestions.slice(0, 8);
+      var fromCatalog = catalogCats();
+      return fromCatalog.length ? fromCatalog : quick;
+    }
+
+    function renderChips() {
+      var qs = quickList();
+      chips.innerHTML = '';
+      qs.forEach(function (q) {
+        var b = el('button', 'chip', q.label);
+        b.type = 'button';
+        b.setAttribute('data-qid', q.id);
+        b.addEventListener('click', function () { send(q.prompt); });
+        chips.appendChild(b);
+      });
+    }
+    renderChips();
+
+    /* المنتجات بتوصل بعد ما الودجت يتركب، فبنعيد بناء الأزرار أول ما عددها يتغير */
+    var lastCatCount = -1;
+    setInterval(function () {
+      var n = 0;
+      try { n = (getProducts() || []).length; } catch (e) { n = 0; }
+      if (n !== lastCatCount) { lastCatCount = n; renderChips(); }
+    }, 1500);
 
     // الدايرة بتظهر بعد الدخول بس (مش على شاشة التسجيل ولا شاشة التحميل)
     function loggedIn() {
@@ -464,6 +587,7 @@
     }
     function open() {
       applyTheme();
+      try { renderChips(); } catch (e) {}
       panel.classList.add('open');
       scrim.classList.add('on');
       fab.style.display = 'none';
