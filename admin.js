@@ -1019,7 +1019,16 @@ match /returns/{id}  { allow read, write: if request.auth != null && exists(/dat
 match /expenses/{id} { allow read, write: if request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
 match /costs/{id}    { allow read, write: if request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
 match /logs/{id}     { allow read, create: if request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
-match /stockLog/{id} { allow read, create: if request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }`;
+match /stockLog/{id} { allow read, create: if request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+// إلغاء وتعديل الطلب من العميل (لازم الطلب يبقى «جديد»)
+match /orders/{id} {
+  allow read: if request.auth != null && (resource.data.uid == request.auth.uid || exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+  allow create: if request.auth != null;
+  allow update: if request.auth != null && resource.data.uid == request.auth.uid && resource.data.status == 'new'
+    && request.resource.data.status in ['new','cancelled']
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','items','sub','disc','cds','ship','total','editedAt','editedBy','canceledAt','canceledBy']);
+  allow delete: if request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+}`;
 V.settings=()=>vw(["settings"],()=>{const x=C.settings||{};
  $("v").innerHTML=pb(["settings"])+``+
 `<div class="c" style="padding:12px 14px;margin-bottom:10px"><b style="display:block;font-size:15px;margin-bottom:4px">توليد 200 منتج</b>`+
