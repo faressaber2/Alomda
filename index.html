@@ -1271,7 +1271,7 @@ try{var _bc=localStorage.getItem("omda-bs");if(_bc){var _bo=JSON.parse(_bc)||{};
 function loadProducts(pv){if(!DB)return;if(PFAIL){PFAIL=false;PLOAD=true;render()}
 var _sd=false,_wd=setTimeout(function(){if(!_sd&&!CACHED)snapFallback(pv)},4000);
 DB.collection("products").where("active","==",true).get().then(function(q){_sd=true;clearTimeout(_wd);var a=[];q.forEach(function(d){var p=d.data();p.m=p.m||1;catFix(p);a.push(p)});PFAIL=false;PLOAD=false;if(!a.length){snapFallback(pv);return}
-a.sort(function(x,y){return x.id-y.id});P=a;CACHED=true;writeCatCache(a,pv);try{localStorage.setItem("omda-pc",JSON.stringify(a))}catch(x){}fixCart();render();loadBest()}).catch(function(){_sd=true;clearTimeout(_wd);snapFallback(pv)});}
+a.sort(function(x,y){return x.id-y.id});P=a;CACHED=true;writeCatCache(a,pv);try{localStorage.removeItem("omda-pc")}catch(x){}fixCart();render();loadBest()}).catch(function(){_sd=true;clearTimeout(_wd);snapFallback(pv)});}
 /* ===== كاش الكتالوج: بنقرا المنتجات مرة واحدة بس، وبنعرف إنها اتغيرت من نسخة صغيرة في settings/main ===== */
 var CAT_TTL=12*3600*1000,BS_TTL=10*60*1000,SH_TTL=10*60*1000;
 function readCatCache(){try{localStorage.removeItem("omda-pc2");localStorage.removeItem("omda-pc")}catch(e){}return null}
@@ -1292,7 +1292,7 @@ function skGrid(){return '<div class="grid" aria-busy="true" aria-label="بيح�
 function skPage(){var c="";for(var i=0;i<6;i++)c+='<i class="sk sk-a"></i>';return '<div class="skp" role="status" aria-label="بيحمّل"><i class="sk sk-h"></i><i class="sk sk-s"></i><div class="skb"><i class="sk sk-a"></i><i class="sk sk-a"></i></div><div class="skg">'+c+'</div><div class="grid">'+skCards(2)+'</div></div>'}
 var P=[];
 P.forEach(function(p){p.m=MOQ[p.id]||1;catFix(p)});
-var CACHED=false;try{var pc0=JSON.parse(localStorage.getItem("omda-pc")||"null");if(pc0&&pc0.length){pc0.forEach(function(p){p.m=p.m||1;catFix(p)});P=pc0;CACHED=true}}catch(e){}
+var CACHED=false;try{localStorage.removeItem("omda-pc");localStorage.removeItem("omda-pc2")}catch(e){}
 var S={cart:{},favs:[],shop:{},last:null,hist:[],cat:"all",sub:"",q:"",tab:"home"};
 /* ===== هوك للمساعد: بيانات المتجر اللي المساعد بيقرا منها ===== */
 window.omdaProducts=function(){return P};
