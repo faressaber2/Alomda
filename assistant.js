@@ -574,11 +574,30 @@
       var s = document.getElementById('sheet');
       return !!(s && s.classList.contains('show'));
     }
+    /* أي طبقة كاملة الشاشة مفتوحة (أوفرلاي الشيت، الفاتورة، الطباعة) — الزرار العايم يختفي ووقتها */
+    function layerOpen() {
+      var ov = document.getElementById('ov');
+      if (ov && ov.classList.contains('show')) return true;
+      var ids = ['invov', 'prnov'];
+      for (var i = 0; i < ids.length; i++) {
+        var e = document.getElementById(ids[i]);
+        if (!e || e.hidden) continue;
+        var st = getComputedStyle(e);
+        if (st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0') continue;
+        return true;
+      }
+      return false;
+    }
     function syncFab() {
-      var on = loggedIn() && !adminOpen() && !sheetOpen() && !panel.classList.contains('open');
+      var on = loggedIn() && !adminOpen() && !sheetOpen() && !layerOpen() && !panel.classList.contains('open');
       fab.style.display = on ? '' : 'none';
     }
-    setInterval(syncFab, 1000);
+    setInterval(syncFab, 400);
+    try {
+      new MutationObserver(syncFab).observe(document.body, {
+        attributes: true, attributeFilter: ['class', 'style', 'hidden'], subtree: true
+      });
+    } catch (e) {}
 
     /* بنبلّغ راوتر التطبيق إن الشات اتفتح/اتقفل، فيسجّل خطوة في التاريخ
        فزرار الرجوع يقفل الشات ويرجع لنفس الصفحة من غير ما يطلع بره التطبيق */
