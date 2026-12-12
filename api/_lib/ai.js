@@ -219,6 +219,21 @@ export function askOpenRouter(o) {
   });
 }
 
+// Cloudflare Workers AI — طبقة مستقلة بحساب Cloudflare (مجاني)
+// واجهة متوافقة مع OpenAI: accounts/{id}/ai/v1/chat/completions
+export function askCloudflare(o) {
+  const account = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const key = process.env.CLOUDFLARE_AI_TOKEN;
+  if (!account || !key) throw new Error('CLOUDFLARE_KEY_MISSING');
+  return askOpenAICompat({
+    label: 'CLOUDFLARE',
+    url: `https://api.cloudflare.com/client/v4/accounts/${account}/ai/v1/chat/completions`,
+    key,
+    model: process.env.CLOUDFLARE_AI_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+    ...o,
+  });
+}
+
 // Cerebras — طبقة مجانية سريعة
 export function askCerebras(o) {
   return askOpenAICompat({
@@ -230,48 +245,67 @@ export function askCerebras(o) {
   });
 }
 
+// حد جروك المجاني (٨٠٠٠ توكن/دقيقة) بيتحسب لكل موديل لوحده، مش لكل مفتاح.
+// فبنلف على أكتر من موديل: كل واحد بياخد سقفه المستقل، والطاقة بتتضاعف من غير أي حساب جديد.
+const GROQ_MODELS = ['openai/gpt-oss-120b', 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'openai/gpt-oss-20b'];
+
+function groqChain() {
+  const chain = [];
+  if (process.env.GROQ_MODEL) chain.push(process.env.GROQ_MODEL);
+  for (const m of GROQ_MODELS) if (!chain.includes(m)) chain.push(m);
+  return chain;
+}
+
 export async function askGroq({ system, messages, temperature = 0.4, maxTokens = 1800, timeoutMs = GROQ_TIMEOUT_MS }) {
   const key = process.env.GROQ_API_KEY;
   if (!key) throw new Error('GROQ_API_KEY_MISSING');
-  const model = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
   const url = 'https://api.groq.com/openai/v1/chat/completions';
 
   const msgs = normalize(messages);
   if (!msgs.length) throw new Error('EMPTY_MESSAGES');
   if (msgs.some((m) => m.image)) throw new Error('GROQ_NO_VISION');
 
-  const body = {
-    model,
-    temperature,
-    max_tokens: maxTokens,
-    messages: [{ role: 'system', content: system }, ...msgs],
-  };
-
-  const abort = makeAbort(timeoutMs);
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-      body: JSON.stringify(body),
-      signal: abort.signal,
-    });
-    const raw = await res.text();
-    if (!res.ok) throw new Error(`GROQ_HTTP_${res.status}: ${raw.slice(0, 300)}`);
-    let json;
+  let lastErr = null;
+  for (const model of groqChain()) {
+    const body = {
+      model,
+      temperature,
+      max_tokens: maxTokens,
+      messages: [{ role: 'system', content: system }, ...msgs],
+    };
+    const abort = makeAbort(timeoutMs);
     try {
-      json = JSON.parse(raw);
-    } catch {
-      throw new Error('GROQ_BAD_JSON');
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+        body: JSON.stringify(body),
+        signal: abort.signal,
+      });
+      const raw = await res.text();
+      if (!res.ok) {
+        const err = new Error(`GROQ_${model}_HTTP_${res.status}: ${raw.slice(0, 200)}`);
+        // حد المعدل (429) أو موديل مقفول (400/404) أو ضغط (5xx): نجرب الموديل اللي بعده
+        if ([400, 404, 429, 500, 503].includes(res.status)) { lastErr = err; continue; }
+        throw err;
+      }
+      let json;
+      try {
+        json = JSON.parse(raw);
+      } catch {
+        lastErr = new Error(`GROQ_${model}_BAD_JSON`);
+        continue;
+      }
+      const text = (json?.choices?.[0]?.message?.content || '').trim();
+      if (!text) { lastErr = new Error(`GROQ_${model}_EMPTY`); continue; }
+      return { text, provider: 'groq', model };
+    } catch (err) {
+      if (err?.name === 'AbortError') { lastErr = new Error(`GROQ_${model}_TIMEOUT`); continue; }
+      throw err;
+    } finally {
+      abort.clear();
     }
-    const text = (json?.choices?.[0]?.message?.content || '').trim();
-    if (!text) throw new Error('GROQ_EMPTY');
-    return { text, provider: 'groq', model };
-  } catch (err) {
-    if (err?.name === 'AbortError') throw new Error('GROQ_TIMEOUT');
-    throw err;
-  } finally {
-    abort.clear();
   }
+  throw lastErr || new Error('GROQ_ALL_MODELS_FAILED');
 }
 
 /**
@@ -293,13 +327,14 @@ export async function askAI({ system, messages, temperature, maxTokens, timeoutM
     mistral: !!process.env.MISTRAL_API_KEY,
     github: !!process.env.GITHUB_MODELS_TOKEN,
     openrouter: !!process.env.OPENROUTER_API_KEY,
+    cloudflare: !!(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_AI_TOKEN),
   };
   // الترتيب المتفق عليه: جروك → جيمناي → Cerebras → Mistral، وبعدهم أي مزود تاني متسجل
   const order = primary === 'gemini'
-    ? ['gemini', 'groq', 'cerebras', 'mistral', 'github', 'openrouter']
-    : ['groq', 'gemini', 'cerebras', 'mistral', 'github', 'openrouter'];
+    ? ['gemini', 'groq', 'cerebras', 'mistral', 'cloudflare', 'github', 'openrouter']
+    : ['groq', 'gemini', 'cerebras', 'mistral', 'cloudflare', 'github', 'openrouter'];
   const chain = order.filter((n) => configured[n] && !(n === 'groq' && hasImage));
-  const runners = { gemini: askGemini, groq: askGroq, cerebras: askCerebras, mistral: askMistral, github: askGithubModels, openrouter: askOpenRouter };
+  const runners = { gemini: askGemini, groq: askGroq, cerebras: askCerebras, mistral: askMistral, cloudflare: askCloudflare, github: askGithubModels, openrouter: askOpenRouter };
   for (let i = 0; i < chain.length; i++) {
     const name = chain[i];
     if (i > 0 && name === 'groq' && hasImage) continue;
