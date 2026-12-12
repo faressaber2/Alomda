@@ -126,7 +126,9 @@ function cacheKey(message, store) {
   const norm = String(message || '').toLowerCase().replace(/[\u064B-\u0652]/g, '')
     .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
   const st = store && typeof store === 'object' ? JSON.stringify([store.minOrder, store.ship, store.freeShip]) : '';
-  return norm + '|' + st;
+  // بيانات العميل بتدخل المفتاح: الرد ممكن يكون فيه آخر طلب بتاعه، فمينفعش عميل ياخد رد عميل تاني
+  const own = store && typeof store === 'object' && store.lastOrder ? JSON.stringify(store.lastOrder) : '';
+  return norm + '|' + st + '|' + own;
 }
 
 function cacheGet(key) {
