@@ -174,8 +174,12 @@ async function askOpenAICompat({ label, url, key, model, system, messages, tempe
     });
     const raw = await res.text();
     if (!res.ok) throw new Error(`${label}_HTTP_${res.status}: ${raw.slice(0, 200)}`);
+    if (!/^\s*[{[]/.test(raw)) throw new Error(`${label}_NOT_JSON: ${raw.slice(0, 120)}`);
     const json = JSON.parse(raw);
-    const text = (json?.choices?.[0]?.message?.content || '').trim();
+    const msg = json?.choices?.[0]?.message || {};
+    const flat = (v) => (typeof v === 'string' ? v : Array.isArray(v) ? v.map((x) => (typeof x === 'string' ? x : x?.text || '')).join('') : '');
+    // بعض موديلات OpenRouter المجانية بتحط الإجابة في reasoning وسيب content فاضي
+    const text = (flat(msg.content) || flat(msg.reasoning) || flat(msg.reasoning_content) || '').trim();
     if (!text) throw new Error(`${label}_EMPTY`);
     return { text, provider: label.toLowerCase(), model };
   } catch (err) {
