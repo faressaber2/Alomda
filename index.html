@@ -135,10 +135,10 @@ body.mpage #app#app .mp-cn:disabled{opacity:.6}
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="العمدة">
+<meta name="apple-mobile-web-app-title" content="العمدة ستور">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="application-name" content="العمدة">
-<title>العمدة | اكسسوارات موبايل بالجملة</title>
+<meta name="application-name" content="العمدة ستور">
+<title>العمدة ستور | لأكسسوارات المحمول جملة الجملة</title>
 <meta name="description" content="متجر العمدة — اكسسوارات موبايل بالجملة: شواحن وكابلات وسماعات وباور بانك وإسكرينات، أسعار جملة وتوصيل داخل مطروح.">
 <link rel="preconnect" href="https://www.gstatic.com"><link rel="preconnect" href="https://res.cloudinary.com"><link rel="preconnect" href="https://images.unsplash.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Alexandria:wght@800&display=swap" media="print" onload="this.media=&quot;all&quot;"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&display=swap" rel="stylesheet"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap"></noscript>
 <script>try{var m0=localStorage.getItem("omda-m");if(m0!="dark"&&m0!="light")m0=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.setAttribute("data-m",m0)}catch(e){document.documentElement.setAttribute("data-m","light")}
@@ -1791,9 +1791,9 @@ function noRes(q){
 var HL=8;
 function bsList(){if(BSIDS&&BSIDS.length){var m={},o=[];P.forEach(function(p){m[p.id]=p});BSIDS.forEach(function(id){var p=m[id];if(p&&!sold(p))o.push(p)});if(o.length)return o}var a=P.filter(function(p){return p.bs&&!sold(p)});return a.length?a:P.filter(function(p){return !sold(p)}).slice(0,8)}
 function homeGrid(){var q=S.q.trim();if(!q)return "";if(PLOAD)return skGrid();if(PFAIL)return retryBox();var r=search();if(!r.length)return noRes(q);var lim=HL+16;return snote(r,q)+grid(r.slice(0,lim))+(r.length>lim?'<button class="more" data-more="1">عرض المزيد ('+(r.length-lim).toLocaleString("ar-EG")+' نتيجة)</button>':"")}
-function home(){if(!PLOAD&&!PFAIL&&!P.length&&!S.q.trim())return '<header class="top"><div><small>اكسسوارات موبايل بالجملة</small><h1>العمدة</h1></div><div style="display:flex;gap:8px;align-items:center"><span class="pill">توصيل سريع</span>'+TB()+MB()+'</div></header>'+BN()+'<div class="empty" style="margin:26px 0"><div style="font-size:46px">\uD83D\uDCE6</div><b>مفيش منتجات لسه</b>المتجر بيتجهز، وكل الأصناف هتنزل هنا أول ما تتضاف.</div>';
+function home(){if(!PLOAD&&!PFAIL&&!P.length&&!S.q.trim())return '<header class="top"><div><small>لأكسسوارات المحمول جملة الجملة</small><h1>العمدة ستور</h1></div><div style="display:flex;gap:8px;align-items:center"><span class="pill">توصيل سريع</span>'+TB()+MB()+'</div></header>'+BN()+'<div class="empty" style="margin:26px 0"><div style="font-size:46px">\uD83D\uDCE6</div><b>مفيش منتجات لسه</b>المتجر بيتجهز، وكل الأصناف هتنزل هنا أول ما تتضاف.</div>';
  var d=byId(1)||P[0],off=d&&d.o?Math.round((d.o-d.p)/d.o*100):0,f=function(n){return n.toLocaleString("ar-EG")},hid=S.q.trim()?"none":"";
-return '<header class="top"><div><small>اكسسوارات موبايل بالجملة</small><h1>العمدة</h1></div><div style="display:flex;gap:8px;align-items:center"><span class="pill">توصيل سريع</span>'+TB()+MB()+'</div></header>'+BN()+'<label class="search"><input id="q" type="search" placeholder="دوّر على شاحن، جراب، أو اكتب موديل جهازك…" value="'+esc(S.q)+'"><div class="sug" id="sug"></div></label>'
+return '<header class="top"><div><small>لأكسسوارات المحمول جملة الجملة</small><h1>العمدة ستور</h1></div><div style="display:flex;gap:8px;align-items:center"><span class="pill">توصيل سريع</span>'+TB()+MB()+'</div></header>'+BN()+'<label class="search"><input id="q" type="search" placeholder="دوّر على شاحن، جراب، أو اكتب موديل جهازك…" value="'+esc(S.q)+'"><div class="sug" id="sug"></div></label>'
 +'<button class="more" data-pkgs="1" style="margin:2px 0 6px">🎁 باكدجات جاهزة أو على ميزانيتك</button>'
 +'<div id="hs" style="display:'+hid+'">'+bigCats()+'<div class="cstrip">'+smallCats().filter(function(c){return !P.length||inCat(c[0]).length>0}).map(function(c){return '<button data-cat="'+c[0]+'">'+cimg(c)+'<b>'+c[1]+'</b></button>'}).join("")+'</div><button class="more" data-tab="cats">كل الأقسام</button>'
 +(PFAIL?retryBox():'<div class="sec"><h2>🔥 الأكثر مبيعًا</h2><span>اسحب ←</span></div><div class="hs">'+(PLOAD?skCards(3):bsList().slice(0,12).map(card).join(""))+'</div>')
@@ -1913,10 +1913,10 @@ document.addEventListener("click",function(e){var t=e.target.closest&&e.target.c
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-themes]");if(a){e.preventDefault();openThemes();return}var b=e.target.closest&&e.target.closest("[data-theme]");if(b){var tn=b.getAttribute("data-theme");setT(tn,true);if(tn=="custom"){cuView();var sm0=document.querySelector(".li[data-themes] small");if(sm0)sm0.textContent=themeOf(curT())[1];return}var ks=document.querySelectorAll(".thm button");for(var i=0;i<ks.length;i++)ks[i].classList.toggle("on",ks[i]===b);var sm=document.querySelector(".li[data-themes] small");if(sm)sm.textContent=themeOf(curT())[1]}});
 function meta(){var o=COL.filter(function(x){return x[0]==cc})[0]||COL[0],m=document.querySelector('meta[name="theme-color"]');
  try{var mdsc=document.querySelector('meta[name="description"]'),code=S&&S.cat,cx=code&&CSEO[code],cn=(CATS.filter(function(x){return x[0]==code})[0]||[])[1];
-  var ti="العمدة | اكسسوارات موبايل بالجملة",de="متجر العمدة — اكسسوارات موبايل بالجملة: شواحن وكابلات وسماعات وباور بانك وإسكرينات، أسعار جملة وتوصيل داخل مطروح.";
+  var ti="العمدة ستور | لأكسسوارات المحمول جملة الجملة",de="متجر العمدة — اكسسوارات موبايل بالجملة: شواحن وكابلات وسماعات وباور بانك وإسكرينات، أسعار جملة وتوصيل داخل مطروح.";
   var q=(S&&S.q?String(S.q).trim():"");
-  if(S&&S.tab=="cats"&&code&&code!="all"){if(cx){ti=cx.t;de=cx.d}else if(cn){ti=cn+" | متجر العمدة";de="قسم "+cn+" في متجر العمدة — إكسسوارات موبايل بالجملة، أسعار جملة وتوصيل داخل مطروح."}}
-  else if(q){ti="بحث: "+q+" | العمدة";de="نتايج البحث عن «"+q+"» في متجر العمدة — اكسسوارات موبايل بالجملة."}
+  if(S&&S.tab=="cats"&&code&&code!="all"){if(cx){ti=cx.t;de=cx.d}else if(cn){ti=cn+" | العمدة ستور";de="قسم "+cn+" في متجر العمدة — إكسسوارات موبايل بالجملة، أسعار جملة وتوصيل داخل مطروح."}}
+  else if(q){ti="بحث: "+q+" | العمدة ستور";de="نتايج البحث عن «"+q+"» في متجر العمدة — اكسسوارات موبايل بالجملة."}
   document.title=ti;if(mdsc)mdsc.setAttribute("content",de)}catch(e){}
 var pg=document.body&&document.body.dataset.pg;if(m)m.setAttribute("content",pg?(pg=="fw"?"#FFD200":"#FA4D09"):md=="dark"?mix(o[2],.62,0):themeOf(curT())[2])}
 function setM(m,keep){md=m;document.documentElement.setAttribute("data-m",m);meta();if(keep)try{localStorage.setItem("omda-m",m)}catch(e){}}
