@@ -86,7 +86,17 @@ const SSC={ok:"ok",low:"warn",out:"err",un:""};
 const beep=()=>{try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.08;o.start();setTimeout(()=>{o.stop();a.close()},220)}catch(e){}};
 const csv=(name,rows)=>{const c="﻿"+rows.map(r=>r.map(x=>'"'+String(x==null?"":x).replace(/"/g,'""')+'"').join(",")).join("\r\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:"text/csv;charset=utf-8"}));a.download=name+"-"+dstr(Date.now())+".csv";document.body.appendChild(a);a.click();a.remove();toast("اتصدّر "+N(rows.length-1)+" صف")};
 const copyTxt=t=>{try{navigator.clipboard.writeText(t).then(()=>toast("اتنسخ"),()=>toast("النسخ مش مدعوم"))}catch(e){toast("النسخ مش مدعوم")}};
-const printDoc=(title,body)=>{const w=window.open("","_blank");if(!w){toast("المتصفح منع النافذة، اسمح بالنوافذ المنبثقة");return}w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+E(title)+'</title><style>'+PCSS+'</style></head><body>'+body+'<script>setTimeout(function(){window.print()},400)<\/script></body></html>');w.document.close()};
+const printDoc=(title,body)=>{const html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=430"><title>'+E(title)+'</title><style>'+PCSS+'</style></head><body>'+body+'</body></html>';
+ /* الطباعة بتفتح جوه التطبيق (شيت كامل) بدل تاب جديد، عشان ما نخرجش العميل من الـPWA */
+ const old=document.getElementById("prnov");if(old)old.remove();
+ const d=document.createElement("div");d.id="prnov";
+ d.innerHTML='<div class="prnbar"><button id="prnpdf" type="button">🖨️ حفظ PDF</button><button id="prnback" type="button">✕ رجوع</button></div><iframe id="prnfr" title="'+E(title)+'"></iframe>';
+ document.body.appendChild(d);document.body.classList.add("invopen");
+ const fr=d.querySelector("#prnfr");fr.srcdoc=html;
+ const shut=()=>{try{d.remove()}catch(e){}document.body.classList.remove("invopen")};
+ d.querySelector("#prnback").onclick=shut;
+ d.querySelector("#prnpdf").onclick=()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){toast("الطباعة مش متاحة هنا، جرّب من متصفح تاني")}};
+};
 const PCSS="*{box-sizing:border-box}body{font:14px/1.7 Tahoma,Arial,sans-serif;color:#14182B;margin:0;padding:24px;max-width:780px;margin:0 auto}h1{margin:0;font-size:26px}h2{font-size:18px;margin:16px 0 6px}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid #cfd4e6;padding:7px 10px;text-align:right}th{background:#eef1fa}.top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #1B2A5C;padding-bottom:12px;margin-bottom:12px}.mut{color:#666D88}.tot td{font-weight:700;background:#f6f8fd}.sg{display:flex;justify-content:space-between;margin-top:50px}.sg div{border-top:1px solid #999;padding-top:6px;width:40%;text-align:center}@media print{body{padding:0}}";
 
 /* ---------- تحميل البيانات ---------- */

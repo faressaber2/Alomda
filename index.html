@@ -1015,13 +1015,13 @@ body.mpage.pg-fw .dock svg,body.mpage.pg-gd .dock svg{stroke:currentColor}
 #adm .asmsg{background:#fff;color:#111;border-radius:16px;padding:10px 12px;box-shadow:inset 0 0 0 1px #DAD8D2;font-size:14px;line-height:1.8}
 #adm .asmsg.me{background:#111;color:#fff;box-shadow:none}
 #adm .asmsg .r b{color:inherit;font-size:12.5px;opacity:.85}
-#invov{position:fixed;inset:0;z-index:80;background:#fff;display:flex;flex-direction:column}
-#invov .invbar{flex:0 0 auto;display:flex;gap:8px;align-items:center;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top,0px));border-bottom:1px solid #E7E7E7;background:#fff}
-#invov .invbar button{flex:1;height:44px;border:0;border-radius:14px;font:800 14px Alexandria,Tahoma,sans-serif;cursor:pointer;background:#1B2A5C;color:#fff}
-#invov .invbar #invback{flex:0 0 auto;padding:0 16px;background:#F1F2F6;color:#14182B}
-#invov iframe{flex:1;width:100%;border:0;background:#fff}
+#invov,#prnov{position:fixed;inset:0;z-index:80;background:#fff;display:flex;flex-direction:column}
+#invov .invbar,#prnov .prnbar{flex:0 0 auto;display:flex;gap:8px;align-items:center;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top,0px));border-bottom:1px solid #E7E7E7;background:#fff}
+#invov .invbar button,#prnov .prnbar button{flex:1;height:44px;border:0;border-radius:14px;font:800 14px Alexandria,Tahoma,sans-serif;cursor:pointer;background:#1B2A5C;color:#fff}
+#invov .invbar #invback,#prnov .prnbar #prnback{flex:0 0 auto;padding:0 16px;background:#F1F2F6;color:#14182B}
+#invov iframe,#prnov iframe{flex:1;width:100%;border:0;background:#fff}
 body.invopen{overflow:hidden}
-@media print{body>*:not(#invov){display:none!important}#invov .invbar{display:none!important}#invov{position:static}}
+@media print{body>*:not(#invov):not(#prnov){display:none!important}#invov .invbar,#prnov .prnbar{display:none!important}#invov,#prnov{position:static}}
 #adm input:not([type=checkbox]):not([type=radio]),#adm select,#adm textarea{background:#F7F7F4!important;border:1px solid #D6D4CD!important;border-radius:12px;color:#111!important;box-shadow:none!important}
 #adm input:not([type=checkbox]):not([type=radio]):focus,#adm select:focus,#adm textarea:focus{background:#fff!important;border-color:#111!important;outline:none!important}
 #adm input::placeholder,#adm textarea::placeholder{color:#9A9A93!important}
