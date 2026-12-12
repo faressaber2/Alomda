@@ -2332,7 +2332,7 @@ var AI={phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11
 function AIC(n,c){return '<svg class="ic '+(c||"")+'" viewBox="0 0 24 24" aria-hidden="true">'+AI[n]+'</svg>'}
 function AF(id,label,icon,attrs,tail){return '<div class="au-f'+(["ap","aw","an","ao","ac"].indexOf(id)>-1?" g":"")+'">'+AIC(icon)+'<input id="'+id+'" placeholder=" " '+attrs+'><label for="'+id+'">'+label+'</label>'+(tail||"")+'</div>'}
 function defLC(){return [{id:2,emo:"\uD83D\uDD0C",label:"شواحن"},{id:1,emo:"\uD83C\uDFA7",label:"سماعات"},{id:3,emo:"\uD83D\uDD0B",label:"باور بانك"}]}
-function loginCards(){var a=(typeof LCARDS!=="undefined"&&LCARDS&&LCARDS.length==3)?LCARDS:defLC();return a}
+function loginCards(){var d=defLC(),a=(typeof LCARDS!=="undefined"&&LCARDS&&LCARDS.length==3)?LCARDS:[];return [0,1,2].map(function(i){var c=a[i]||{};return {id:d[i].id,emo:c.emo||d[i].emo,label:c.label||d[i].label,img:c.img||""}})}
 function AP(cls,c){c=c||{};var src=c.img||(c.id!=null&&PH[c.id]?"https://images.unsplash.com/photo-"+PH[c.id]+"?auto=format&fit=crop&w=240&h=240&q=70":"");return '<div class="au-p '+cls+'"><i>'+esc(c.emo||"")+(src?'<img src="'+esc(src)+'" alt="" width="240" height="240" decoding="async">':"")+'</i><b>'+esc(c.label||"")+'</b></div>'}
 function authPage(){var intro=INTRO&&!NEW;if(intro)INTRO=0;var LC=loginCards();
 var top='<button class="au-mode" data-mode="1" aria-label="تغيير المظهر">'+AIC("sun","sun")+AIC("moon","moon")+'</button>';
