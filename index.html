@@ -1973,6 +1973,7 @@ function pkgSetList(set){
  return out;
 }
 function pkgs(){
+ PKGQ={};
  var avail=pkgCats();
  var sets=PKGSETS.map(function(st){
   var l=pkgSetList(st);
@@ -2004,12 +2005,13 @@ function pkgScale(list,budget){
  }
  return tot;
 }
+function pkgCost(p){return (+p.p||0)*pkgMoq(p)}
 function pkgBudgetPlan(budget){
  var cats=pkgCats(),cheapest=cats.map(pkgCheapestIn).filter(Boolean);
- var coverCost=pkgTotal(cheapest),out=[],covered=[],missed=[],spend=0;
+ var coverCost=cheapest.reduce(function(t,p){return t+pkgCost(p)},0),out=[],covered=[],missed=[],spend=0;
  if(budget<coverCost){
   cheapest.slice().sort(function(a,b){return a.p-b.p}).forEach(function(p){
-   if(spend+p.p<=budget){out.push(p);covered.push(p.c);spend+=p.p}else missed.push(p.c);
+   if(spend+pkgCost(p)<=budget){out.push(p);covered.push(p.c);spend+=pkgCost(p)}else missed.push(p.c);
   });
   spend=pkgScale(out,budget);
   return {list:out,covered:covered,missed:missed,coverCost:coverCost,spend:spend,short:true};
@@ -2020,7 +2022,9 @@ function pkgBudgetPlan(budget){
   var p=pkgBestIn(c,Math.max(per,ch.p))||ch;
   if(usedName[pkgKey(p)])p=ch;
   if(usedName[pkgKey(p)])return;
-  usedName[pkgKey(p)]=1;out.push(p);covered.push(c);spend+=p.p;
+  if(spend+pkgCost(p)>budget)p=ch;
+  if(spend+pkgCost(p)>budget){missed.push(c);return}
+  usedName[pkgKey(p)]=1;out.push(p);covered.push(c);spend+=pkgCost(p);
  });
  /* بعد التغطية: نكمّل بأحسن المنتجات (الأكثر طلبًا وبعده الأعلى قيمة) — بحد أقصى صنفين من كل قسم
     وبحد أقصى ١٤ صنف في الباكدج، عشان تفضل باكدج مش دُفعة منتجات */
@@ -2032,7 +2036,7 @@ function pkgBudgetPlan(budget){
    if(out.length>=cap)return;
    if((perCat[p.c]||0)>=2)return;
    if(usedName[pkgKey(p)])return;
-   if(spend+p.p<=Math.max(budget*0.55,coverCost)){out.push(p);usedName[pkgKey(p)]=1;perCat[p.c]=(perCat[p.c]||0)+1;spend+=p.p}
+   if(spend+pkgCost(p)<=Math.max(budget*0.55,coverCost)){out.push(p);usedName[pkgKey(p)]=1;perCat[p.c]=(perCat[p.c]||0)+1;spend+=pkgCost(p)}
   });
  spend=pkgScale(out,budget);
  return {list:out,covered:covered,missed:[],coverCost:coverCost,spend:spend,short:false};
