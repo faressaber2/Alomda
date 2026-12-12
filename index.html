@@ -2451,7 +2451,8 @@ function pendAdd(o){var a=pendList().filter(function(x){return x.id!==o.id});a.p
 function pendDel(id){pendSave(pendList().filter(function(x){return x.id!==id}))}
 var PENDBUSY=0,PENDTRIES={};
 function pendSend(x){var pl=Object.assign({},x.payload,{createdAt:firebase.firestore.FieldValue.serverTimestamp()});
- return DB.doc("orders/"+x.id).set(pl).then(function(){
+ var w=DB.doc("orders/"+x.id).set(pl),tm=new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},15000)});
+ return Promise.race([w,tm]).then(function(){
   if(x.payload&&x.payload.ptsU&&!x.ptsDone){try{ptsMove(-x.payload.ptsU)}catch(e){}}
   PENDTRIES[x.id]=0;pendDel(x.id);try{loadHist()}catch(e){}
  }).catch(function(e){var n=(PENDTRIES[x.id]||0)+1;PENDTRIES[x.id]=n;if(n===3){try{toast("الطلب لسه بيرفع للسيرفر — هنحاول تاني لحد ما يوصل")}catch(_){}}throw e})}
