@@ -397,19 +397,33 @@ let OD=null;
 const ordClose=()=>{const e=$("ordv");if(e)e.remove();OD=null};
 const ordOpen=id=>{OD=id;ordDraw()};
 const ordDraw=()=>{const o=oById(OD);if(!o)return ordClose();
- const s=o.shop||{},rv=retVal(o._id),paid=r2(o.paid||0),net=r2((o.total||0)-rv),dv=due(o),R=(C.returns||[]).filter(r=>r.oid==o._id);
+ const s=o.shop||{},rv=retVal(o._id),paid=r2(o.paid||0),net=r2((o.total||0)-rv),dv=due(o),R=(C.returns||[]).filter(r=>r.oid==o._id),ps=opay(o),pn=PAYN[ps];
  let e=$("ordv");if(!e){e=document.createElement("div");e.id="ordv";$("adm").appendChild(e)}
  const invChip=o.inv?(String(o.inv.no)===sid(o._id)?`<span class="odc ${ok(o)?"":"odc-off"}">فاتورة = طلب ${sid(o._id)}</span>`:`<span class="odc ${ok(o)?"":"odc-off"}">فاتورة ${invNo(o.inv.no)} · طلب ${sid(o._id)}</span>`):`<span class="odc odc-off">مفيش فاتورة</span>`;
  const retChip=R.length?`<span class="odc ${R.some(r=>r.status=="done")?"odc-ok":"odc-warn"}">مرتجع ${F(rv)}</span>`:`<span class="odc odc-off">مفيش مرتجع</span>`;
+ const kv=(k,v)=>`<div class="od-kv"><span>${k}</span><b>${v}</b></div>`;
+ const items=(o.items||[]).map(i=>{const u=oliImg(i);const p=(C.products||[]).filter(x=>x.id==i.id)[0]||{};
+  return `<li class="oli"><span class="oli-th">${u?`<img src="${u}" alt="" loading="lazy">`:`<i>${p.e||"📦"}</i>`}</span><span class="oli-n">${E(i.n)}<small>${N(i.q)} × ${F(i.price)}</small></span><b>${F(i.q*i.price)}</b></li>`}).join("");
+ const cnt=(o.items||[]).reduce((a,i)=>a+(+i.q||0),0);
  e.innerHTML=`<div class="odh"><button class="ib" onclick="ADM.ordClose()" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl">طلب ${sid(o._id)}</div><span style="width:38px"></span></div>
  <div class="odb">
-  <div class="c od-main"><div class="r"><div><b>${E(s.n||"")}</b><small>${E(s.p||"")}${s.c?" · "+E(s.c):""}</small></div><span class="dx-t dx-t-${E(o.status)}">${stn(o.status)}</span></div>
-   <p>${fdt(+tsd(o))}${o.manual?" · يدوي":""}${o.note?" · ملاحظة العميل: "+E(o.note):""}</p>
-   <ul class="odl">${(o.items||[]).map(i=>{const u=oliImg(i);const p=(C.products||[]).filter(x=>x.id==i.id)[0]||{};return `<li class="oli"><span class="oli-th">${u?`<img src="${u}" alt="" loading="lazy">`:`<i>${p.e||"📦"}</i>`}</span><span class="oli-n">${E(i.n)}<small>${N(i.q)} × ${F(i.price)}</small></span><b>${F(i.q*i.price)}</b></li>`}).join("")}</ul></div>
-  <div class="c od-money"><div class="odm"><small>الإجمالي</small><b>${F(net)}</b></div><div class="odm"><small>مرتجع</small><b>${rv?F(rv):"—"}</b></div><div class="odm"><small>مدفوع</small><b>${F(paid)}</b></div><div class="odm odm-big"><small>المتبقي</small><b class="${dv>0?"dx-dn":"dx-up"}">${dv>0?F(dv):dv<0?"رصيد "+F(-dv):"خالص"}</b></div></div>
+  <div class="c od-hd"><div class="r"><div><b>${E(s.n||"طلب")}</b><small>${fdt(+tsd(o))}${o.manual?" · يدوي":""}</small></div><span class="dx-t dx-t-${E(o.status)}">${stn(o.status)}</span></div></div>
+  <div class="c"><h4 class="od-h">العميل والمحل</h4>
+   ${kv("المحل",E(s.n||"—"))}${kv("صاحب المحل",E(s.o||"—"))}
+   ${kv("الموبايل",s.p?`<span dir="ltr"><a href="${tel(s.p)}">${E(s.p)}</a> · <a href="${wa(s.p)}" target="_blank" rel="noopener">واتساب</a></span>`:"—")}
+   ${kv("العنوان",E(s.c||"—"))}
+   ${o.note?`<p class="an">📝 ملاحظة العميل: ${E(o.note)}</p>`:""}</div>
+  <div class="c"><h4 class="od-h">المنتجات · ${N((o.items||[]).length)} صنف · ${N(cnt)} قطعة</h4><ul class="odl">${items}</ul></div>
+  <div class="c"><h4 class="od-h">الملخص</h4>
+   ${kv("المجموع",F(o.sub))}${o.disc?kv("الخصم","−"+F(o.disc)):""}${kv("الشحن",o.ship?F(o.ship):"مجاني")}${rv?kv("مرتجع","−"+F(rv)):""}
+   <div class="od-kv od-kv-t"><span>الإجمالي</span><b>${F(net)}</b></div>
+   ${kv("المدفوع",F(paid))}<div class="od-kv"><span>المتبقي</span><b class="${dv>0?"dx-dn":"dx-up"}">${dv>0?F(dv):dv<0?"رصيد "+F(-dv):"خالص"}</b></div>
+   ${kv("طريقة الدفع",pn&&pn[0]?pn[0]:"—")}</div>
+  <div class="c"><h4 class="od-h">تحديث الحالة</h4>
+   <div class="oa od-actions">${NXT[o.status]?`<button class="b stx" onclick="ADM.setO('${o._id}','${NXT[o.status][0]}')">${NXT[o.status][1]}</button>`:`<span class="mut" style="font-size:13px">مفيش خطوة جاية${o.status=="cancelled"?" (الطلب ملغي)":""}</span>`}${dv>0?`<button class="b2" onclick="ADM.payM('${o._id}')">💵 دفعة</button>`:""}<button class="b2" onclick="ADM.invoice('${o._id}')">📄 ${o.inv?"الفاتورة":"إصدار فاتورة"}</button><button class="b2" onclick="ADM.newRet('${o._id}')">↩️ مرتجع</button><button class="b2" onclick="ADM.onote('${o._id}')">📝 ملاحظة</button><a class="b2" href="${wa(s.p)}" target="_blank" rel="noopener">واتساب</a><a class="b2" href="${tel(s.p)}">📞</a>
+    <details class="adv2"><summary class="b2">⋯ المزيد</summary>${ok(o)?`<button class="b2 d" onclick="ADM.ordCancel('${o._id}')">✖️ إلغاء الطلب</button>`:""}</details></div></div>
   <button class="od-row" onclick="ADM.invoice('${o._id}')"><span>الفاتورة</span>${invChip}<span class="od-ar">›</span></button>
   <button class="od-row" onclick="ADM.ordRet('${o._id}')"><span>المرتجع</span>${retChip}<span class="od-ar">›</span></button>
-  <div class="oa od-actions">${dv>0?`<button class="b" onclick="ADM.payM('${o._id}')">دفعة</button>`:`<button class="b" onclick="ADM.invoice('${o._id}')">${o.inv?"عرض الفاتورة":"إصدار فاتورة"}</button>`}<button class="b2" onclick="ADM.invoice('${o._id}')">${o.inv?"الفاتورة":"إصدار فاتورة"}</button><button class="b2" onclick="ADM.newRet('${o._id}')">مرتجع</button><button class="b2" onclick="ADM.onote('${o._id}')">ملاحظة</button>${NXT[o.status]?`<button class="b stx" onclick="ADM.setO('${o._id}','${NXT[o.status][0]}')">${NXT[o.status][1]}</button>`:""}<details class="adv2"><summary class="b2">⋯ المزيد</summary><button class="b2 d" onclick="ADM.ordCancel('${o._id}')">✖️ إلغاء الطلب</button></details></div>
  </div>`;
 };
 const oliImg=i=>{try{return (window.omdaImgUrl&&window.omdaImgUrl(i.id,140))||""}catch(e){return ""}};
