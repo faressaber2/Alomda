@@ -212,17 +212,40 @@ export function askGithubModels(o) {
   });
 }
 
-// OpenRouter — موديلات :free بحساب مستقل
-export function askOpenRouter(o) {
-  return askOpenAICompat({
-    label: 'OPENROUTER',
-    url: 'https://openrouter.ai/api/v1/chat/completions',
-    key: process.env.OPENROUTER_API_KEY,
-    model: process.env.OPENROUTER_MODEL || 'google/gemma-4-31b-it:free',
-    // من غير كده موديلات كتير بترجّع نص تفكيرها بدل الإجابة
-    extraBody: { reasoning: { exclude: true } },
-    ...o,
-  });
+// OpenRouter — موديلات :free بحساب مستقل. الموديلات المجانية بتتزنق بسرعة (429 upstream)،
+// فبنلف على كام موديل تعليمات قبل ما نستسلم.
+const OPENROUTER_MODELS = [
+  'google/gemma-4-31b-it:free',
+  'google/gemma-4-26b-a4b-it:free',
+  'meta/muse-ember-1.1:free',
+  'liquid/lfm-3-1.7b:free',
+];
+
+export async function askOpenRouter(o) {
+  const chain = [];
+  if (process.env.OPENROUTER_MODEL) chain.push(process.env.OPENROUTER_MODEL);
+  for (const m of OPENROUTER_MODELS) if (!chain.includes(m)) chain.push(m);
+  let lastErr = null;
+  for (const model of chain) {
+    try {
+      return await askOpenAICompat({
+        label: 'OPENROUTER',
+        url: 'https://openrouter.ai/api/v1/chat/completions',
+        key: process.env.OPENROUTER_API_KEY,
+        // من غير كده موديلات كتير بترجّع نص تفكيرها بدل الإجابة
+        extraBody: { reasoning: { exclude: true } },
+        ...o,
+        model,
+      });
+    } catch (err) {
+      const msg = String(err?.message || err);
+      lastErr = new Error(`${msg} [${model}]`);
+      // مفتاح ناقص = مفيش فايدة من اللف
+      if (msg.includes('KEY_MISSING')) throw lastErr;
+      continue;
+    }
+  }
+  throw lastErr || new Error('OPENROUTER_ALL_MODELS_FAILED');
 }
 
 // Cloudflare Workers AI — طبقة مستقلة بحساب Cloudflare (مجاني)
