@@ -250,17 +250,38 @@ export async function askOpenRouter(o) {
 
 // Cloudflare Workers AI — طبقة مستقلة بحساب Cloudflare (مجاني)
 // واجهة متوافقة مع OpenAI: accounts/{id}/ai/v1/chat/completions
-export function askCloudflare(o) {
+const CF_MODELS = ['@cf/meta/llama-3.1-8b-instruct-fast', '@cf/meta/llama-3.1-8b-instruct', '@cf/meta/llama-3.3-70b-instruct-fp8-fast'];
+
+export async function askCloudflare(o) {
   const account = process.env.CLOUDFLARE_ACCOUNT_ID;
   const key = process.env.CLOUDFLARE_AI_TOKEN;
   if (!account || !key) throw new Error('CLOUDFLARE_KEY_MISSING');
-  return askOpenAICompat({
-    label: 'CLOUDFLARE',
-    url: `https://api.cloudflare.com/client/v4/accounts/${account}/ai/v1/chat/completions`,
-    key,
-    model: process.env.CLOUDFLARE_AI_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
-    ...o,
-  });
+  const chain = [];
+  if (process.env.CLOUDFLARE_AI_MODEL) chain.push(process.env.CLOUDFLARE_AI_MODEL);
+  for (const m of CF_MODELS) if (!chain.includes(m)) chain.push(m);
+  let lastErr = null;
+  for (const model of chain) {
+    try {
+      const out = await askOpenAICompat({
+        label: 'CLOUDFLARE',
+        url: `https://api.cloudflare.com/v1/../client/v4/accounts/${account}/ai/v1/chat/completions`.replace('/v1/../client', '/client'),
+        key,
+        ...o,
+        model,
+      });
+      // رد قصير أوي مش إجابة كاملة — نجرب الموديل اللي بعده (الأكبر)
+      if (String(out.text || '').replace(/\s+/g, ' ').trim().length < 40) {
+        lastErr = new Error(`CLOUDFLARE_SHORT: ${model}`);
+        continue;
+      }
+      return out;
+    } catch (err) {
+      lastErr = new Error(`${String(err?.message || err)} [${model}]`);
+      if (String(err?.message || '').includes('KEY_MISSING')) throw lastErr;
+      continue;
+    }
+  }
+  throw lastErr || new Error('CLOUDFLARE_ALL_MODELS_FAILED');
 }
 
 // Cerebras — طبقة مجانية سريعة
@@ -369,7 +390,11 @@ export async function askAI({ system, messages, temperature, maxTokens, timeoutM
     if (i > 0 && name === 'groq' && hasImage) continue;
     const sys = (systemByProvider && systemByProvider[name]) || system;
     try {
-      const out = await runners[name]({ system: sys, messages, temperature, maxTokens, timeoutMs });
+      // أي مزود ياخد أكتر من ١٢ ثانية يتلغى ونروح للي بعده — العميل مش هيفضل مستني
+      const out = await Promise.race([
+        runners[name]({ system: sys, messages, temperature, maxTokens, timeoutMs }),
+        new Promise((_, rej) => setTimeout(() => rej(new Error(`${name.toUpperCase()}_PROVIDER_BUDGET_12S`)), 12000)),
+      ]);
       // رد زي «OK» أو نص قصير جدًا مش إجابة — بنحسبه فشل ونروح للمزوّد اللي بعده
       const clean = String(out.text || '').replace(/\s+/g, ' ').trim();
       // بعض الموديلات المجانية بترجع نص التفكير بدل الإجابة — ده مش رد يتبعت لعميل
