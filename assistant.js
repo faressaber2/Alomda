@@ -30,7 +30,7 @@
   ];
 
   var STYLE = [
-    ':host{all:initial;direction:rtl;font-family:"IBM Plex Sans Arabic",Alexandria,Tahoma,system-ui,sans-serif;font-size:15px;line-height:1.6;color:var(--omda-ink2,#14181f)}',
+    ':host{all:initial;direction:rtl;font-family:"Cairo","IBM Plex Sans Arabic",Alexandria,Tahoma,system-ui,sans-serif;font-size:15px;line-height:1.6;color:var(--omda-ink2,#14181f)}',
     '*{box-sizing:border-box;margin:0;padding:0}',
     /* ===== الزرار الدائري العايم تحت على اليمين ===== */
     '.fab{position:fixed;right:18px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:2147483000;',
@@ -110,6 +110,7 @@
     '.composer{flex:0 0 auto;display:flex;gap:8px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));',
     '  background:var(--omda-surf,#fff);border-top:1px solid var(--omda-line,#eef0f3)}',
     '.composer input{flex:1;min-width:0;border:0;background:var(--omda-bg,#f7f8fa);height:44px;',
+    '  font-family:"Cairo","IBM Plex Sans Arabic",Alexandria,Tahoma,system-ui,sans-serif;font-size:15px;font-weight:500;',
     '  color:var(--omda-ink2,#14181f);border-radius:22px;padding:0 16px;font:500 15px/1.6 inherit;outline:none;',
     '  box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .15s,background .15s}',
     '.composer input:focus{background:var(--omda-surf,#fff);box-shadow:inset 0 0 0 1.5px var(--omda-accent,#0f2740)}',
@@ -281,6 +282,28 @@
       scroll();
     }
 
+    // صورة بديلة لو المنتج مالوش صورة في بيانات المتجر (أيقونة المنتج على خلفية هادية)
+    function fallbackImg(p) {
+      var em = String((p && (p.e || p.emoji)) || '📦');
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="124" height="124"><rect width="124" height="124" rx="18" fill="#EEF1F8"/><text x="62" y="78" font-size="52" text-anchor="middle">' + em + '</text></svg>';
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+    // أسماء المنتجات اللي الرد ذكرها — عشان نرفق صورها في نفس الرد
+    function idsFromText(txt, list) {
+      var out = [], t = String(txt || '').replace(/\s+/g, ' ');
+      if (!t) return out;
+      (list || []).forEach(function (p) {
+        var nm = String((p && (p.n || p.name)) || '').trim();
+        if (!nm || nm.length < 6) return;
+        if (t.indexOf(nm) > -1 && out.indexOf(p.id) < 0) out.push(p.id);
+      });
+      return out.slice(0, 3);
+    }
+    function mergeIds(a, b) {
+      var o = (a || []).slice();
+      (b || []).forEach(function (x) { if (o.indexOf(x) < 0) o.push(x); });
+      return o.slice(0, 3);
+    }
     // كروت المنتجات: بتترسم من بيانات التطبيق نفسها (صورة واسم وسعر حقيقي) — مفيش اختراع
     function addProductCards(ids) {
       var list = [];
@@ -292,6 +315,7 @@
         if (!p) return;
         var c = el('div', 'pcard');
         var url = window.omdaImgUrl ? window.omdaImgUrl(id, 300) : '';
+        if (!url) url = fallbackImg(p);
         if (url) {
           var img = document.createElement('img');
           img.src = url;
@@ -488,6 +512,7 @@
             if (!ids.length) {
               try { ids = pickRelevant(slimProducts(getProducts()), text, 2).map(function (p) { return p.id; }); } catch (e) { ids = []; }
             }
+            try { ids = mergeIds(ids, idsFromText(shown, getProducts())); } catch (e) {}
             if (ids.length) addProductCards(ids);
             var hand = res.json && typeof res.json.handoff === 'string' ? res.json.handoff.trim() : '';
             if (hand) addHandoffCard(hand, text);
