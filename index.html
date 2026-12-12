@@ -2299,6 +2299,7 @@ function send(){var b=$("[data-send]");if(b&&b.disabled)return;var n=$("#sn").va
 if(!DB){var _s0=Object.keys(S.cart).map(function(id){var p=byId(id);return{id:p.id,n:p.n,q:S.cart[id],price:p.p}});S.shop={n:n,p:ph,c:c};save();waOrder(n,ph,c,nt,_s0,tot());return}
 if(!ME){toast("سجّل دخولك الأول عشان الطلب يوصل للإدارة");return}
 S.shop={n:n,p:ph,c:c};S.last=JSON.parse(JSON.stringify(S.cart));save();var t=tot(),done=false,snap=Object.keys(S.cart).map(function(id){var p=byId(id);return{id:p.id,n:p.n,q:S.cart[id],price:p.p}});
+if(S.cpn&&!t.cpn){var wy=cpnWhy(t.sub);if(b){b.disabled=false;b.textContent="أرسل الطلب"}toast(wy||"الكوبون مش هيتطبق على الطلب ده");S.cpn="";try{save()}catch(e){}try{closeSheet();render()}catch(e){}return}
 if(b){b.disabled=true;b.textContent="جاري الإرسال…"}
 function doSend(){var ref=DB.collection("orders").doc(),pl=orderPayload(ref,t,nt);
  pendAdd({id:ref.id,uid:ME.uid,at:Date.now(),payload:pl});
