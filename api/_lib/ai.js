@@ -31,8 +31,9 @@ function normalize(messages) {
 }
 
 export async function askGemini({ system, messages, temperature = 0.4, maxTokens = 1800, timeoutMs = GEMINI_TIMEOUT_MS }) {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) throw new Error('GEMINI_API_KEY_MISSING');
+  // أكتر من مفتاح جيمناي: الحصة المجانية بتتحسب لكل مشروع، فبنلف على المفاتيح لو واحد خلص
+  const keys = [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_2, process.env.GEMINI_API_KEY_3].filter(Boolean);
+  if (!keys.length) throw new Error('GEMINI_API_KEY_MISSING');
 
   const contents = normalize(messages).map((m) => {
     const parts = [{ text: m.content }];
@@ -65,7 +66,9 @@ export async function askGemini({ system, messages, temperature = 0.4, maxTokens
   if (process.env.GEMINI_MODEL && !chain.includes(process.env.GEMINI_MODEL)) chain.push(process.env.GEMINI_MODEL);
 
   let lastErr = null;
+  let keyIdx = 0;
   for (const model of chain) {
+    const key = keys[Math.min(keyIdx, keys.length - 1)];
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
     const abort = makeAbort(timeoutMs);
     try {
@@ -94,7 +97,11 @@ export async function askGemini({ system, messages, temperature = 0.4, maxTokens
       if (!res.ok) {
         const err = new Error(`GEMINI_HTTP_${res.status}: ${raw.slice(0, 300)}`);
         // 404 (موديل مقفول) أو 503 (ضغط) أو 429 (حد) أو 400 → جرّب اللي بعده
-        if ([400, 404, 429, 503].includes(res.status)) { lastErr = err; continue; }
+        if ([400, 404, 429, 503].includes(res.status)) {
+          lastErr = err;
+          if (res.status === 429 && keyIdx < keys.length - 1) keyIdx += 1; // جرب المفتاح اللي بعده
+          continue;
+        }
         throw err;
       }
       let json;
@@ -272,7 +279,7 @@ export async function askAI({ system, messages, temperature, maxTokens, timeoutM
   // أي مزوّد مش متسجل مفتاحه بيتشال من السلسلة قبل ما نبدأ (مفيش وقت بيضيع).
   const configured = {
     groq: !!process.env.GROQ_API_KEY,
-    gemini: !!process.env.GEMINI_API_KEY,
+    gemini: !!(process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY_2 || process.env.GEMINI_API_KEY_3),
     cerebras: !!process.env.CEREBRAS_API_KEY,
     mistral: !!process.env.MISTRAL_API_KEY,
     github: !!process.env.GITHUB_MODELS_TOKEN,
