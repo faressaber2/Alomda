@@ -137,6 +137,12 @@ const skAdm=()=>`<div role="status" aria-label="بيحمّل"><i class="sk sk-h"
 /* ---------- سجل النشاط والمخزون (بيتكتب بعد نجاح العملية الأساسية) ---------- */
 const plog=(coll,doc)=>{doc.by=ME?ME.name:"";doc.createdAt=TS();PQ.push([coll,doc])};
 /* نسخة الكتالوج: أي تعديل من لوحة الإدارة بيزوّد الرقم ده، فالتطبيقات بتعرف تقرا المنتجات من الكاش */
+const ptsSave=()=>{const ppk=num(gv("ppk")),val=num(gv("pv1")),mx=num(gv("pmx"));
+ if(!(ppk>0)){toast("اكتب رقم أكبر من صفر للنقاط لكل ١٠٠٠ ج.م");return}
+ if(!(val>0)){toast("اكتب قيمة النقطة أكبر من صفر");return}
+ if(!(mx>=0&&mx<=100)){toast("سقف الخصم لازم يكون بين ٠ و١٠٠");return}
+ const per=Math.max(1,Math.round((1000/ppk)*100)/100),d={pts:{ppk:ppk,per:per,val:val,max:mx}};
+ DB.doc("settings/main").set(d,{merge:true}).then(()=>{C.settings=Object.assign(C.settings||{},d);alog("settings","إعدادات النقاط: "+ppk+" نقطة/١٠٠٠ ج.م · النقطة "+val+" ج.م · سقف "+mx+"٪");flush();bumpPV();toast("اتحفظت إعدادات النقاط");refresh()}).catch(fail)};
 const bumpPV=()=>{try{DB.doc("settings/main").set({pv:Date.now()},{merge:true}).catch(()=>{})}catch(e){}};
 /* ===== النقاط: تتضاف مرة واحدة لما الطلب يوصل «تم التسليم»، وتتخصم مرة واحدة لو الطلب اتلغى أو اترجع ===== */
 const ptsMove=(uid,delta)=>{if(!uid||!delta)return Promise.resolve(0);const r=DB.doc("shops/"+uid);
@@ -863,7 +869,7 @@ const CuF={q:"",st:"all",so:"spend",lim:40};
 /* ---------- النقاط ---------- */
 const PTSR=()=>{const p=(C.settings||{}).pts||{};return {per:+p.per||10,val:+p.val||1,max:+p.max||50}};
 V.pts=()=>vw(["shops","orders"],()=>{
- const R=PTSR(),OS=(C.orders||[]).filter(o=>o.status!="cancelled"),by={};
+ const R=PTSR(),PPK=Math.round(1000/Math.max(1,R.per)),OS=(C.orders||[]).filter(o=>o.status!="cancelled"),by={};
  OS.forEach(o=>{const k=ckey(o);by[k]=by[k]||{e:0,u:0,n:0,pend:0};by[k].e+=(+o.ptsA||0)-(+o.ptsR||0);by[k].u+=+o.ptsU||0;by[k].n++;if(o.status!="done"&&o.status!="cancelled")by[k].pend+=+o.ptsE||0});
  const rows=(C.shops||[]).map(sh=>{const k=sh._id,b=by[k]||{e:0,u:0,n:0};
    return {sh,stored:Math.max(0,+sh.pts||0),earned:b.e,used:b.u,orders:b.n,pend:b.pend||0,fromOrders:Math.max(0,b.e-b.u)};
@@ -871,7 +877,7 @@ V.pts=()=>vw(["shops","orders"],()=>{
  rows.sort((a,b)=>b.stored-a.stored);
  const tot=rows.reduce((x,r)=>x+r.stored,0),earned=rows.reduce((x,r)=>x+r.earned,0),used=rows.reduce((x,r)=>x+r.used,0);
  $("v").innerHTML=pb(["shops","orders"])
-  +`<div class="dx-top"><div><h1>⭐ النقاط</h1><small class="mut">نقطة لكل ${N(R.per)} ج.م · النقطة = ${N(R.val)} ج.م خصم · بحد أقصى ${N(R.max)}٪ من الطلب</small></div></div>`
+  +`<div class="dx-top"><div><h1>⭐ النقاط</h1><small class="mut">${N(PPK)} نقطة لكل ١٠٠٠ ج.م · النقطة = ${N(R.val)} ج.م خصم · بحد أقصى ${N(R.max)}٪ من الطلب</small></div></div>`
   +`<div class="dx-k8" style="margin-bottom:14px">${kp("⭐","رصيد العملاء",N(tot),"متاح للاستخدام")}${kp("➕","نقاط مكتسبة",N(earned),"من الطلبات")}${kp("➖","نقاط مستخدمة",N(used),"خصم اتحسب")}</div>`
   +(rows.length?rows.map(r=>`<div class="c"><div class="r"><div><b>${E(r.sh.name||"?")}</b> <small>${E(r.sh.phone||"")}</small></div>${bdc(N(r.stored)+" نقطة","ok")}</div><p>${N(r.orders)} طلب · اكتسب ${N(r.earned)} · استخدم ${N(r.used)}${r.pend?` · معلّق ${N(r.pend)}`:''}${r.stored!==r.fromOrders?` · سجل الطلبات يقول ${N(r.fromOrders)}`:""}</p></div>`).join(""):'<div class="c"><p>مفيش عملاء عندهم نقاط لسه — النقاط بتتسجل لما الطلب يوصل «تم التسليم».</p></div>');
 });
@@ -1059,6 +1065,10 @@ V.settings=()=>vw(["settings"],()=>{const x=C.settings||{};
 `<div class="c" style="padding:12px 14px;margin-bottom:10px"><b style="display:block;font-size:15px;margin-bottom:4px">توليد 200 منتج</b>`+
 `<div class="mut" style="font-size:12px;margin-bottom:8px">بضغطة واحدة: 200 منتج بصور حقيقية موزّعين على أقسام المتجر، معلّمين بـ seed200 (يتحذفوا من تاب الذكاء الاصطناعي).</div>`+
 `<button class="b" type="button" onclick="ADM.seedOne()">ولّد 200 منتج دلوقتي</button><div id="seed-box"></div></div>`+
+`<div class="c" style="padding:12px 14px;margin-bottom:10px"><b style="display:block;font-size:15px;margin-bottom:4px">⭐ إعدادات النقاط</b>`+
+`<div class="g">${fi("ppk","كام نقطة على كل ١٠٠٠ ج.م",(x.pts&&x.pts.ppk)?x.pts.ppk:Math.round(1000/((x.pts&&+x.pts.per)||10)),"numeric")}${fi("pv1","النقطة الواحدة بكام جنيه خصم",(x.pts&&x.pts.val)?x.pts.val:1,"decimal")}${fi("pmx","أقصى خصم بالنقاط (٪ من الطلب)",(x.pts&&x.pts.max)?x.pts.max:50,"numeric")}</div>`+
+`<div class="mut" style="font-size:12px;margin:6px 0 10px">١) النقاط اللي العميل يكسبها = قيمة الطلب ÷ ١٠٠٠ × الرقم ده.<br>٢) كل نقطة بتتخصم من إجمالي الطلب بالقيمة دي.<br>٣) الخصم بالنقاط ما يعديش النسبة دي من قيمة الطلب (٠ – ١٠٠).</div>`+
+`<button class="b" type="button" onclick="ADM.ptsSave()">حفظ إعدادات النقاط</button></div>`+
 `<div class="dx-cols">
  ${sec("dx-6","إعدادات الجملة","",`<div class="g">${fi("mo","الحد الأدنى للطلب (ج.م)",x.minOrder||1000,"numeric")}${fi("fs","شحن مجاني من (ج.م)",x.freeShip||5000,"numeric")}${fi("sh","سعر الشحن (ج.م)",x.ship==null?40:x.ship,"numeric")}${fi("wa","رقم التواصل (بكود الدولة 20…)",x.wa||"","tel")}${fi("gl","الهدف الشهري للمبيعات (ج.م)",x.goal||"","numeric")}</div><label for="f_ds">شرائح الخصم (قيمة الطلب:النسبة)</label><input id="f_ds" value="${E((x.disc||[{min:3000,pct:3},{min:7000,pct:5},{min:15000,pct:8}]).map(t=>t.min+":"+t.pct).join(", "))}">`)}
  ${sec("dx-6","جيديا وفوري","",`<div class="g">${fi("gb","جيديا: سعر التمليك (ج.م)",x.gediaBuy||4500,"numeric")}${fi("gd","جيديا: التأمين (ج.م)",x.gediaDep||350,"numeric")}${fi("fp","فوري: سعر الماكينة (ج.م)",x.fawryPrice||4900,"numeric")}</div>`)}
@@ -1175,7 +1185,7 @@ const cpnTog=code=>{const L=cpnArr().map(x=>String(x.code).toUpperCase()==String
 const cpnDel=code=>{if(!confirm("حذف الكوبون "+code+"؟"))return;const L=cpnArr().filter(x=>String(x.code).toUpperCase()!=String(code).toUpperCase());
  DB.doc("settings/main").set({coupons:L},{merge:true}).then(()=>{C.settings=Object.assign(C.settings||{},{coupons:L});alog("coupon","حذف كوبون: "+code);flush();bumpPV();toast("اتحذف");refresh()}).catch(fail)};
 
-window.ADM={dashRep,tab:()=>TAB,more,open:m=>{ME=m;try{if(window.firebase&&firebase.auth&&!ADMW){ADMW=1;firebase.auth().onAuthStateChanged(function(){try{warnUpd();authGate()}catch(e){}})} }catch(e){}const f=TABS.filter(t=>can(t[0]))[0];TAB=f?f[0]:"me";PQ=[];try{localStorage.removeItem("omda-adm-simple")}catch(e){}window.__admM=document.documentElement.getAttribute("data-m")||"light";document.documentElement.setAttribute("data-m","light");$("adm").hidden=false;draw()},close:()=>{dashUnlive();$("adm").hidden=true;document.documentElement.setAttribute("data-m",window.__admM||"light");closeM()},seedIfEmpty,cm:closeM,cpnNew:()=>cpnM(),pfcat,cpLink,dupP,pTools,cpnEdit:c=>cpnM(cpnArr().filter(x=>String(x.code).toUpperCase()==String(c).toUpperCase())[0]),cpnT,cpnGen,cpnSave,cpnTog,cpnDel,
+window.ADM={ptsSave,dashRep,tab:()=>TAB,more,open:m=>{ME=m;try{if(window.firebase&&firebase.auth&&!ADMW){ADMW=1;firebase.auth().onAuthStateChanged(function(){try{warnUpd();authGate()}catch(e){}})} }catch(e){}const f=TABS.filter(t=>can(t[0]))[0];TAB=f?f[0]:"me";PQ=[];try{localStorage.removeItem("omda-adm-simple")}catch(e){}window.__admM=document.documentElement.getAttribute("data-m")||"light";document.documentElement.setAttribute("data-m","light");$("adm").hidden=false;draw()},close:()=>{dashUnlive();$("adm").hidden=true;document.documentElement.setAttribute("data-m",window.__admM||"light");closeM()},seedIfEmpty,cm:closeM,cpnNew:()=>cpnM(),pfcat,cpLink,dupP,pTools,cpnEdit:c=>cpnM(cpnArr().filter(x=>String(x.code).toUpperCase()==String(c).toUpperCase())[0]),cpnT,cpnGen,cpnSave,cpnTog,cpnDel,
  go,gs,gOrd,gCust,gProd,dPer,ordOpen,ordClose,ordRet,newOrder,newRet,expOrders,
  oq,of:of_,ost,omore,setO,payM,savePay,delPay,invoice,onote,edAdd,edQ,edP,edDel,saveOrder,cuCh,
  rq,rf,rst,rmore,setR,printRet,expRet,retOrd,retAll,rsnCh,saveRet,
