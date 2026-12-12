@@ -104,6 +104,25 @@ function parseModelOutput(text, products) {
       return { reply: String(obj.reply).trim(), ids: ids.slice(0, 6), handoff };
     }
   }
+  // موديل رجّع JSON مقطوع (قوس مش مقفول): نستخرج نص الرد بالـregex بدل ما نعرض الـJSON للعميل
+  const m = raw.match(/"reply"\s*:\s*"((?:[^"\\]|\\.)*)("|$)/);
+  if (m) {
+    let txt = m[1];
+    try { txt = JSON.parse('"' + txt + '"'); } catch { /* نكمّل بالنص الخام */ }
+    txt = String(txt || '').replace(/\s+/g, ' ').trim();
+    if (txt) {
+      const parsed2 = splitProductIds(txt, products);
+      const hand2 = splitHandoff(raw);
+      return { reply: parsed2.reply || txt, ids: parsed2.ids, handoff: hand2.handoff || '' };
+    }
+  }
+  if (/^[\s{[]/.test(raw)) {
+    const cleaned = raw.replace(/^[\s{[]+/, '').replace(/["'}\]]+$/, '').replace(/\\n/g, ' ').trim();
+    if (cleaned && !/^"?(reply|products|handoff)"?\s*:/.test(cleaned)) {
+      const parsed3 = splitProductIds(cleaned, products);
+      return { reply: parsed3.reply, ids: parsed3.ids, handoff: '' };
+    }
+  }
   const hand = splitHandoff(raw);
   const parsed = splitProductIds(hand.reply, products);
   return { reply: parsed.reply, ids: parsed.ids, handoff: hand.handoff || '' };
