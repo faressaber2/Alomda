@@ -1209,7 +1209,7 @@ window.ADM={ptsSave,dashRep,ordCancel,tab:()=>TAB,more,open:m=>{ME=m;try{if(wind
  oq,of:of_,ost,omore,setO,payM,savePay,delPay,invoice,onote,edAdd,edQ,edP,edDel,saveOrder,cuCh,
  rq,rf,rst,rmore,setR,printRet,expRet,retOrd,retAll,rsnCh,saveRet,
  skFor,skIn,skKey,skWhy,skSave,skUndo,skSt,skFilt,skLog,skPrint,skReorder,expInv,csvLog,
- invP,invClose,ivq,ivmore,invAll,newInv,expInvs,topP,expTop,catM,catPut,catMove,catDel,catDelOk,subM,subAdd,subDel,scRef,scCh,moreNav,prodM,saveProd,upImg,upImg2,imgXR,imgXDel,togP,delP,seed,applyDescs,addDemo,delDemo,wipeOrders,wipeAll,autoBest,pf,pst,pmore,expProd,
+ invP,invClose,ivq,ivmore,invAll,newInv,expInvs,topP,expTop,catM,catPut,catMove,catDel,catDelOk,subM,subAdd,subDel,scRef,scCh,moreNav,prodM,saveProd,upImg,upImg2,imgXR,imgXDel,togP,delP,applyDescs,addDemo,delDemo,wipeOrders,wipeAll,autoBest,pf,pst,pmore,expProd,
  cf,collectM,saveCollect,expDebt,printDebt,
  cuf,cuSt:cust_st,cumore,custM,saveCN,stmt,expCust,setS,
  expM,saveExp,delExp,xf,xmore,expCsv,
