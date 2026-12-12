@@ -158,7 +158,7 @@ export async function askGemini({ system, messages, temperature = 0.4, maxTokens
 }
 
 // مزوّدين احتياطيين بنفس واجهة OpenAI — بيشتغلوا بس لو المفتاح موجود في البيئة
-async function askOpenAICompat({ label, url, key, model, system, messages, temperature, maxTokens, timeoutMs }) {
+async function askOpenAICompat({ label, url, key, model, system, messages, temperature, maxTokens, timeoutMs = 14000 }) {
   if (!key) throw new Error(`${label}_KEY_MISSING`);
   const msgs = normalize(messages);
   if (!msgs.length) throw new Error('EMPTY_MESSAGES');
