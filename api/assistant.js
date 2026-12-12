@@ -410,6 +410,8 @@ export default async function handler(req, res) {
       provider: 'none',
       fallback: true,
       why: String((err && err.message) || '').slice(0, 300).replace(/sk-[A-Za-z0-9_-]+|AIza[A-Za-z0-9_-]+|AQ\.[A-Za-z0-9_-]+/g, '[key]'),
+      // تشخيص داخلي بس: بيتظهر لو الطلب جاي بـ debug:true (التطبيق مش بيبعته)
+      ...(body.debug === true ? { debug: String((err && err.message) || '').slice(0, 1600).replace(/sk-[A-Za-z0-9_-]+|AIza[A-Za-z0-9_-]+|AQ\.[A-Za-z0-9_-]+/g, '[key]') } : {}),
       reply: 'معلش، مش قادر أرد على السؤال ده دلوقتي. أقدر أساعدك في أسعار الأصناف، أقل كمية، الشحن، والمتاح في المخزن — اسألني عن أي حاجة منهم. ولو محتاج حاجة تانية كلّمنا على واتساب.',
       wa: String(process.env.WA_NUMBER || '201040986955').replace(/\D/g, '')
     });
