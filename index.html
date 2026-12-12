@@ -139,7 +139,7 @@ body.mpage #app#app .mp-cn:disabled{opacity:.6}
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="application-name" content="العمدة ستور">
 <title>العمدة ستور | لأكسسوارات المحمول جملة الجملة</title>
-<meta name="description" content="متجر العمدة — اكسسوارات موبايل بالجملة: شواحن وكابلات وسماعات وباور بانك وإسكرينات، أسعار جملة وتوصيل داخل مطروح.">
+<meta name="description" content="العمدة ستور — لأكسسوارات المحمول جملة الجملة">
 <link rel="preconnect" href="https://www.gstatic.com"><link rel="preconnect" href="https://res.cloudinary.com"><link rel="preconnect" href="https://images.unsplash.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Alexandria:wght@800&display=swap" media="print" onload="this.media=&quot;all&quot;"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&display=swap" rel="stylesheet"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap"></noscript>
 <script>try{var m0=localStorage.getItem("omda-m");if(m0!="dark"&&m0!="light")m0=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.setAttribute("data-m",m0)}catch(e){document.documentElement.setAttribute("data-m","light")}
 try{var t0=localStorage.getItem("omda-t");if(!/^[a-z]{2,12}$/.test(t0||""))t0="orig";document.documentElement.setAttribute("data-t",t0)}catch(e){document.documentElement.setAttribute("data-t","orig")}
@@ -1913,7 +1913,7 @@ document.addEventListener("click",function(e){var t=e.target.closest&&e.target.c
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-themes]");if(a){e.preventDefault();openThemes();return}var b=e.target.closest&&e.target.closest("[data-theme]");if(b){var tn=b.getAttribute("data-theme");setT(tn,true);if(tn=="custom"){cuView();var sm0=document.querySelector(".li[data-themes] small");if(sm0)sm0.textContent=themeOf(curT())[1];return}var ks=document.querySelectorAll(".thm button");for(var i=0;i<ks.length;i++)ks[i].classList.toggle("on",ks[i]===b);var sm=document.querySelector(".li[data-themes] small");if(sm)sm.textContent=themeOf(curT())[1]}});
 function meta(){var o=COL.filter(function(x){return x[0]==cc})[0]||COL[0],m=document.querySelector('meta[name="theme-color"]');
  try{var mdsc=document.querySelector('meta[name="description"]'),code=S&&S.cat,cx=code&&CSEO[code],cn=(CATS.filter(function(x){return x[0]==code})[0]||[])[1];
-  var ti="العمدة ستور | لأكسسوارات المحمول جملة الجملة",de="متجر العمدة — اكسسوارات موبايل بالجملة: شواحن وكابلات وسماعات وباور بانك وإسكرينات، أسعار جملة وتوصيل داخل مطروح.";
+  var ti="العمدة ستور | لأكسسوارات المحمول جملة الجملة",de="العمدة ستور — لأكسسوارات المحمول جملة الجملة";
   var q=(S&&S.q?String(S.q).trim():"");
   if(S&&S.tab=="cats"&&code&&code!="all"){if(cx){ti=cx.t;de=cx.d}else if(cn){ti=cn+" | العمدة ستور";de="قسم "+cn+" في متجر العمدة — إكسسوارات موبايل بالجملة، أسعار جملة وتوصيل داخل مطروح."}}
   else if(q){ti="بحث: "+q+" | العمدة ستور";de="نتايج البحث عن «"+q+"» في متجر العمدة — اكسسوارات موبايل بالجملة."}
@@ -1980,7 +1980,7 @@ function invBody(o,x){x=x||{};o=invFix(o);var s=o.shop||{},m=function(n){return 
  st=o.status=="cancelled"?"ملغاة":(paid<=0.5?"غير مدفوعة":(rest>0.5?"مدفوعة جزئيًا":"مدفوعة")),
  row=function(l,v,c){return '<div class="r'+(c||"")+'"><span>'+l+'</span><span dir="ltr">'+v+'</span></div>'};
  return '<div class="sh">'
- +'<div class="hd"><div><div class="br">العمدة للإكسسوار</div><div class="sub">اكسسوارات موبايل بالجملة · مرسى مطروح<br><span dir="ltr">+'+esc(WA)+'</span></div></div>'
+ +'<div class="hd"><div><div class="br">العمدة ستور</div><div class="sub">لأكسسوارات المحمول جملة الجملة · مرسى مطروح<br><span dir="ltr">+'+esc(WA)+'</span></div></div>'
  +'<div class="iv"><div class="k">فاتورة بيع</div><b class="no" dir="ltr">'+invNo(o.inv.no)+'</b><small>'+d(o.inv.at)+' · طلب #'+esc(String(o.id).slice(-5).toUpperCase())+'</small><div class="st'+(paid<=0.5?"":" p")+'">'+st+'</div></div></div>'
  +'<div class="bx"><div class="lb">المحل</div><div class="shop">'+esc(s.n||"")+'</div><div class="shopc">'+esc(s.p||"")+(s.c?' · '+esc(s.c):"")+'</div></div>'
  +'<table><thead><tr><th>الصنف</th><th style="width:64px">الكمية</th><th>سعر الوحدة</th><th class="n">الإجمالي</th></tr></thead><tbody>'
@@ -2342,7 +2342,7 @@ if(NEW)return '<div class="au two">'+top+'<div class="au-brand"><h1>العمدة
 +'<p class="ae" id="ae" role="alert"></p><button class="au-go" id="ab" data-auth="1">سجّل المحل</button><button class="au-link" data-leave="1">'+(NEW.fresh?"الرقم غلط؟ ارجع":"تسجيل الخروج")+'</button></div></div></div>';
 return '<div class="au'+(intro?" intro":"")+'">'+top
 +'<div class="au-hero" aria-hidden="true"><svg class="au-cable" viewBox="0 0 330 172"><path class="wire" d="M-40 14C40-14 66 150 152 166S238 22 298 16"/><g class="plug"><rect x="294" y="7" width="26" height="18" rx="6" fill="#FFC93C"/><rect x="319" y="11" width="11" height="10" rx="3" fill="#B9C0D4"/></g></svg>'+AP("a",LC[0])+AP("b",LC[1])+AP("c",LC[2])+'</div>'
-+'<div class="au-brand"><h1>العمدة</h1><p>اكسسوارات موبايل بالجملة للمحلات</p></div>'
++'<div class="au-brand"><h1>العمدة ستور</h1><p>لأكسسوارات المحمول جملة الجملة</p></div>'
 +'<div class="au-wrap"><div class="au-card"><h2>ادخل أو سجّل محلك</h2><p class="au-sub">لو رقمك جديد هنعملك حساب على طول.</p>'
 +AF("ap","رقم الموبايل","phone",'type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="username" dir="ltr" maxlength="11"','<span class="tick">'+AIC("ok")+'</span>')
 +AF("aw","كلمة السر","lock",'type="password" autocomplete="current-password" dir="ltr"','<button type="button" data-eye="1" aria-label="إظهار كلمة السر" aria-pressed="false">'+AIC("eye")+'</button>')
