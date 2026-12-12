@@ -7,6 +7,8 @@
 const DEFAULT_TIMEOUT_MS = 22000;
 // مهلة قصيرة عشان أي مزوّد بطيء مياكلش ميزانية الرد: الهدف رد تحت ٣ ثواني.
 const GEMINI_TIMEOUT_MS = 6000;
+// آخر مفتاح جيمناي نجح — بنبدأ بيه عشان نتفادى مفتاح حصته خلصت
+let GEMINI_GOOD_KEY = -1;
 const GROQ_TIMEOUT_MS = 7000;
 
 function makeAbort(ms) {
@@ -33,6 +35,10 @@ function normalize(messages) {
 export async function askGemini({ system, messages, temperature = 0.4, maxTokens = 1800, timeoutMs = GEMINI_TIMEOUT_MS }) {
   // أكتر من مفتاح جيمناي: الحصة المجانية بتتحسب لكل مشروع، فبنلف على المفاتيح لو واحد خلص
   const keys = [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_2, process.env.GEMINI_API_KEY_3].filter(Boolean);
+  if (GEMINI_GOOD_KEY >= 0 && GEMINI_GOOD_KEY < keys.length) {
+    const best = keys.splice(GEMINI_GOOD_KEY, 1)[0];
+    keys.unshift(best);
+  }
   if (!keys.length) throw new Error('GEMINI_API_KEY_MISSING');
 
   const contents = normalize(messages).map((m) => {
@@ -137,6 +143,7 @@ export async function askGemini({ system, messages, temperature = 0.4, maxTokens
         }
       }
       if (!text) { lastErr = new Error(`GEMINI_EMPTY:${candidate?.finishReason || 'NO_CANDIDATE'}`); continue; }
+      GEMINI_GOOD_KEY = keyIdx;
       return { text, provider: 'gemini', model };
     } catch (err) {
       if (err?.name === 'AbortError') { lastErr = new Error('GEMINI_TIMEOUT'); continue; }
