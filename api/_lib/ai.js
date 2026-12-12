@@ -158,12 +158,12 @@ export async function askGemini({ system, messages, temperature = 0.4, maxTokens
 }
 
 // مزوّدين احتياطيين بنفس واجهة OpenAI — بيشتغلوا بس لو المفتاح موجود في البيئة
-async function askOpenAICompat({ label, url, key, model, system, messages, temperature, maxTokens, timeoutMs = 14000 }) {
+async function askOpenAICompat({ label, url, key, model, system, messages, temperature, maxTokens, timeoutMs = 14000, extraBody }) {
   if (!key) throw new Error(`${label}_KEY_MISSING`);
   const msgs = normalize(messages);
   if (!msgs.length) throw new Error('EMPTY_MESSAGES');
   if (msgs.some((m) => m.image)) throw new Error(`${label}_NO_VISION`);
-  const body = { model, temperature, max_tokens: maxTokens, messages: [{ role: 'system', content: system }, ...msgs] };
+  const body = { model, temperature, max_tokens: maxTokens, messages: [{ role: 'system', content: system }, ...msgs], ...(extraBody || {}) };
   const abort = makeAbort(timeoutMs);
   try {
     const res = await fetch(url, {
@@ -218,7 +218,9 @@ export function askOpenRouter(o) {
     label: 'OPENROUTER',
     url: 'https://openrouter.ai/api/v1/chat/completions',
     key: process.env.OPENROUTER_API_KEY,
-    model: process.env.OPENROUTER_MODEL || 'nvidia/nemotron-3.5-lightning:free',
+    model: process.env.OPENROUTER_MODEL || 'google/gemma-4-31b-it:free',
+    // من غير كده موديلات كتير بترجّع نص تفكيرها بدل الإجابة
+    extraBody: { reasoning: { exclude: true } },
     ...o,
   });
 }
