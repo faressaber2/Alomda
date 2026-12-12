@@ -1356,7 +1356,7 @@ document.addEventListener("error",function(e){if(e.target.tagName=="IMG")e.targe
 var byId=function(id){return P.filter(function(p){return p.id==id})[0]};
 Object.keys(S.cart).forEach(function(id){var p=byId(id);if(!p)delete S.cart[id];else S.cart[id]=Math.max(p.m,+S.cart[id]||p.m)});
 var ICON={orders:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>',home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',cats:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11L21 7H6"/>',favs:'<path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'};
-var TABS=[["home","الرئيسية"],["cats","الأقسام"],["cart","السلة"],["orders","طلباتي"],["favs","المفضلة"],["me","حسابي"]];
+var TABS=[["home","الرئيسية"],["cats","الأقسام"],["cart","السلة"],["favs","المفضلة"],["me","حسابي"]];
 function count(){var n=0;for(var k in S.cart)n+=S.cart[k];return n}
 var fxRM=false;try{var fxMQ=matchMedia("(prefers-reduced-motion:reduce)");fxRM=fxMQ.matches;fxMQ.addEventListener("change",function(e){fxRM=e.matches})}catch(e){}
 var fxOrd={home:0,cats:1,cart:2,favs:3,me:4,gedia:5,fawry:5},fxPT=null;
