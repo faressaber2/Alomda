@@ -613,8 +613,15 @@
       }
       return false;
     }
+    /* في السلة اللي فيها أصناف الزرار العايم بيغطي «أكمل الطلب» — بنخبّيه وقتها */
+    function cartBusy() {
+      try {
+        var s = window.S;
+        return !!(s && s.tab === 'cart' && !s.ctab && s.cart && Object.keys(s.cart).length);
+      } catch (e) { return false; }
+    }
     function syncFab() {
-      var on = loggedIn() && !adminOpen() && !sheetOpen() && !layerOpen() && !panel.classList.contains('open');
+      var on = loggedIn() && !adminOpen() && !sheetOpen() && !layerOpen() && !cartBusy() && !panel.classList.contains('open');
       fab.style.display = on ? '' : 'none';
     }
     setInterval(syncFab, 400);
