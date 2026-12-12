@@ -105,7 +105,9 @@ export async function askGemini({ system, messages, temperature = 0.4, maxTokens
         // 404 (موديل مقفول) أو 503 (ضغط) أو 429 (حد) أو 400 → جرّب اللي بعده
         if ([400, 401, 403, 404, 429, 500, 503].includes(res.status)) {
           lastErr = err;
-          if ([401, 403, 429].includes(res.status) && keyIdx < keys.length - 1) keyIdx += 1;
+          // أي فشل من النوع ده: نجرب المفتاح اللي بعده قبل ما نغيّر الموديل
+          // (مفتاح واحد بايظ أو حصته خلصت مش المفروض يوقّع السلسلة كلها)
+          if (keyIdx < keys.length - 1) keyIdx += 1;
           continue;
         }
         throw err;
