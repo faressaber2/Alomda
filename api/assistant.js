@@ -143,6 +143,115 @@ function cacheSet(key, payload) {
   cache.set(key, { t: Date.now(), payload });
 }
 
+/* ===== رد محلي بدون أي مزوّد ذكاء اصطناعي =====
+   أسئلة السعر والشحن والمخزون وأقل كمية بتتجاوب من بيانات المتجر نفسها في أجزاء من الثانية،
+   من غير أي حصة ولا انتظار. أي حاجة مش من دول بتروح للموديل زي ما هي. */
+const AR_NORM = (v) => String(v || '').toLowerCase()
+  .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+  .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+  .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660))
+  .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0))
+  .replace(/[^\w\u0600-\u06ff ]+/g, ' ')
+  .replace(/\s+/g, ' ').trim();
+
+const CAT_WORDS = {
+  charge: ['شاحن', 'شواحن', 'راس'],
+  cable: ['كابل', 'كابلات', 'وصله', 'وصلات'],
+  power: ['باور', 'بانك', 'بطاريه'],
+  audio: ['سماعه', 'سماعات', 'سبيكر'],
+  buds: ['ايربودز', 'ايربود'],
+  screens: ['اسكرين', 'شاشه'],
+  stands: ['حامل', 'حوامل'],
+  smart: ['ساعه', 'ساعات'],
+  memory: ['ميموري', 'ذاكره', 'فلاشه'],
+  misc: ['جراب', 'كفر'],
+};
+
+const egp = (n) => Number(n || 0).toLocaleString('en-US') + ' ج.م';
+
+function bestProduct(q, list) {
+  const qt = q.split(' ').filter((w) => w.length >= 3);
+  let best = null;
+  let bestScore = 0;
+  for (const p of list) {
+    const name = AR_NORM(p.name);
+    let score = 0;
+    for (const w of qt) if (name.includes(w)) score += w.length >= 5 ? 2 : 1;
+    if (score > bestScore) { bestScore = score; best = p; }
+  }
+  return bestScore >= 2 ? best : null;
+}
+
+function catOf(q) {
+  for (const [code, words] of Object.entries(CAT_WORDS)) {
+    if (words.some((w) => q.includes(AR_NORM(w)))) return code;
+  }
+  return null;
+}
+
+function localAnswer(message, products, store) {
+  const q = AR_NORM(message);
+  if (!q) return null;
+  const list = (Array.isArray(products) ? products : []).map(slimProduct).filter(Boolean);
+  const st = store && typeof store === 'object' ? store : {};
+  const ship = Number(st.ship);
+  const freeShip = Number(st.freeShip);
+  const minOrder = Number(st.minOrder);
+  const hasStore = Number.isFinite(ship) || Number.isFinite(freeShip) || Number.isFinite(minOrder);
+
+  const wantsShip = /(شحن|توصيل|مجاني)/.test(q);
+  const wantsMin = /(اقل|حد ادني)/.test(q);
+  const wantsPrice = /(بكام|بكم|سعر|كام)/.test(q);
+  const wantsStock = /(متوفر|موجود|متاح|مخزون|الكميه)/.test(q);
+  const wantsCheap = /(ارخص|اقل سعر|اوفر)/.test(q);
+  const wantsPolicy = /(ضمان|استرجاع|ارجاع|استبدال)/.test(q);
+
+  // سياسات مفيش بياناتها → تحويل مباشر من غير موديل
+  if (wantsPolicy && !wantsPrice) {
+    return {
+      reply: 'تفاصيل الضمان والاسترجاع مش مكتوبة عندي في التطبيق. خدمة العملاء تأكدلك على الصنف اللي تختاره بالظبط.',
+      products: [],
+      handoff: 'سؤال عن الضمان أو الاسترجاع',
+    };
+  }
+
+  // الشحن / أقل قيمة طلب
+  if (hasStore && (wantsShip || (wantsMin && !wantsPrice))) {
+    const bits = [];
+    if (Number.isFinite(ship)) bits.push('الشحن ' + egp(ship));
+    if (Number.isFinite(freeShip)) bits.push('مجاني على الطلبات من ' + egp(freeShip));
+    if (Number.isFinite(minOrder)) bits.push('أقل قيمة طلب ' + egp(minOrder));
+    if (bits.length) return { reply: bits.join('، ') + '.', products: [], handoff: '' };
+  }
+
+  if (!list.length) return null;
+
+  // أرخص صنف في قسم
+  const cat = catOf(q);
+  if (cat && (wantsCheap || wantsPrice || wantsStock)) {
+    const inCat = list.filter((p) => p.category === cat);
+    if (inCat.length) {
+      const p = inCat.slice().sort((a, b) => (+a.price || 0) - (+b.price || 0))[0];
+      const moq = +p.moq || 1;
+      const reply = (wantsCheap ? 'أرخص ' : 'أقرب ') + p.name + ': ' + egp(p.price) + ' للقطعة، أقل كمية ' + moq + ' قطعة.';
+      return { reply, products: [p.id], handoff: '' };
+    }
+  }
+
+  // سعر/مخزون منتج معيّن
+  const p = bestProduct(q, list);
+  if (p && (wantsPrice || wantsStock)) {
+    const moq = +p.moq || 1;
+    const stock = Number(p.stock);
+    const bits = [p.name + ': ' + egp(p.price) + ' للقطعة', 'أقل كمية ' + moq + ' قطعة'];
+    if (Number.isFinite(stock) && stock > 0) bits.push('المتاح ' + stock + ' قطعة');
+    const reply = bits.join('، ') + '. تحب أضيفه للسلة؟';
+    return { reply, products: [p.id], handoff: '' };
+  }
+
+  return null;
+}
+
 export default async function handler(req, res) {
   if (req.method === 'OPTIONS') {
     res.setHeader('Allow', 'POST, OPTIONS');
@@ -193,6 +302,22 @@ export default async function handler(req, res) {
     gemini: buildSystemPrompt(body.products, body.store, { maxProducts: GEMINI_PRODUCTS, compact: false }),
   };
   const started = Date.now();
+
+  // المسار المحلي الأول: أغلب أسئلة العملاء (سعر/شحن/مخزون) بتترد من البيانات نفسها فورًا
+  try {
+    const local = localAnswer(message, body.products, body.store);
+    if (local && local.reply) {
+      return json(res, 200, {
+        reply: local.reply,
+        products: local.products || [],
+        handoff: local.handoff || '',
+        provider: 'local',
+        model: 'rules',
+        fallback: false,
+        ms: Date.now() - started
+      });
+    }
+  } catch { /* لو أي حاجة غلط في المسار المحلي بنكمل للمزوّدين */ }
 
   try {
     const out = await askAI({ system: systemByProvider.gemini, systemByProvider, messages, temperature: 0.35, maxTokens });

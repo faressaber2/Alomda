@@ -198,7 +198,7 @@ export function askOpenRouter(o) {
     label: 'OPENROUTER',
     url: 'https://openrouter.ai/api/v1/chat/completions',
     key: process.env.OPENROUTER_API_KEY,
-    model: process.env.OPENROUTER_MODEL || 'meta-llama/llama-3.3-70b-instruct:free',
+    model: process.env.OPENROUTER_MODEL || 'nvidia/nemotron-3.5-lightning:free',
     ...o,
   });
 }
