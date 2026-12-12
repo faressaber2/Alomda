@@ -210,9 +210,10 @@ function localAnswer(message, products, store) {
   const wantsStock = /(متوفر|موجود|متاح|مخزون|الكميه|عندكم|فيه|بتبيعوا|بتشتغلوا|في عندكم)/.test(q);
   const wantsCheap = /(ارخص|اقل سعر|اوفر)/.test(q);
   const wantsPolicy = /(ضمان|استرجاع|ارجاع|استبدال)/.test(q);
+  const cat = catOf(q);
 
   // سياسات مفيش بياناتها → تحويل مباشر من غير موديل
-  if (wantsPolicy && !wantsPrice) {
+  if (wantsPolicy) {
     return {
       reply: 'تفاصيل الضمان والاسترجاع مش مكتوبة عندي في التطبيق. خدمة العملاء تأكدلك على الصنف اللي تختاره بالظبط.',
       products: [],
@@ -251,11 +252,18 @@ function localAnswer(message, products, store) {
     return { reply, products: [p.id], handoff: '' };
   }
 
-  // مفيش منتج معيّن اتطابق: نجيب أرخص صنف في القسم المذكور
+  // مفيش منتج معيّن اتطابق: نجيب من القسم المذكور (أسعار = ٣ أصناف، غير كده الأرخص)
   if (cat) {
-    const inCat = list.filter((p2) => p2.category === cat);
+    const inCat = list.filter((p2) => p2.category === cat).sort((a, b) => (+a.price || 0) - (+b.price || 0));
     if (inCat.length) {
-      const c2 = inCat.slice().sort((a, b) => (+a.price || 0) - (+b.price || 0))[0];
+      const plural = /(اسعار|انواع|كام نوع|عندكم ايه|ايه عندكم|فيه ايه|الاقسام)/.test(q) || (!wantsCheap && !wantsMin && !bestProduct(q, inCat));
+      if (plural && inCat.length > 1) {
+        const top = inCat.slice(0, 3);
+        const reply3 = 'أسعار ' + top.map((x) => x.name + ' ' + egp(x.price)).join('، ') +
+          '. أقل كمية بتختلف من صنف لصنف — قوللي الصنف اللي يعجبك وأنا أقولك الحد الأدنى.';
+        return { reply: reply3, products: top.map((x) => x.id), handoff: '' };
+      }
+      const c2 = inCat[0];
       const moq2 = +c2.moq || 1;
       const reply2 = (wantsCheap ? 'أرخص ' : 'أقرب ') + c2.name + ': ' + egp(c2.price) + ' للقطعة، أقل كمية ' + moq2 + ' قطعة.';
       return { reply: reply2, products: [c2.id], handoff: '' };
@@ -349,11 +357,27 @@ export default async function handler(req, res) {
     return json(res, 200, payload);
   } catch (err) {
     console.error('[assistant] provider failure:', String(err?.message || err).slice(0, 500));
+    try {
+      const loose = localAnswer(message + ' كام', body.products, body.store);
+      if (loose && loose.reply) {
+        return json(res, 200, {
+          reply: loose.reply,
+          products: loose.products || [],
+          handoff: loose.handoff || '',
+          provider: 'local',
+          model: 'rules-fallback',
+          fallback: true,
+          ms: Date.now() - started
+        });
+      }
+    } catch { /* كمل للرسالة الودّية */ }
     // كل المزوّدين وقعوا: بدل «المساعد مش راد» بنقول للعميل حاجة ينفع يعملها
-    return json(res, 502, {
+    return json(res, 200, {
       error: 'AI_UNAVAILABLE',
       busy: true,
-      reply: 'الخدمة مشغولة دلوقتي. كلّمنا على واتساب ومساعد المتجر يرد عليك هناك على طول — أو جرّب تسأل تاني بعد دقيقة.',
+      provider: 'none',
+      fallback: true,
+      reply: 'معلش، مش قادر أرد على السؤال ده دلوقتي. أقدر أساعدك في أسعار الأصناف، أقل كمية، الشحن، والمتاح في المخزن — اسألني عن أي حاجة منهم. ولو محتاج حاجة تانية كلّمنا على واتساب.',
       wa: String(process.env.WA_NUMBER || '201040986955').replace(/\D/g, '')
     });
   }
