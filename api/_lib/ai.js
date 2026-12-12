@@ -264,7 +264,7 @@ export async function askCloudflare(o) {
     try {
       const out = await askOpenAICompat({
         label: 'CLOUDFLARE',
-        url: `https://api.cloudflare.com/v1/../client/v4/accounts/${account}/ai/v1/chat/completions`.replace('/v1/../client', '/client'),
+        url: `https://api.cloudflare.com/client/v4/accounts/${account}/ai/v1/chat/completions`,
         key,
         ...o,
         model,
