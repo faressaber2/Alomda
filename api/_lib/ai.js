@@ -97,9 +97,9 @@ export async function askGemini({ system, messages, temperature = 0.4, maxTokens
       if (!res.ok) {
         const err = new Error(`GEMINI_HTTP_${res.status}: ${raw.slice(0, 300)}`);
         // 404 (موديل مقفول) أو 503 (ضغط) أو 429 (حد) أو 400 → جرّب اللي بعده
-        if ([400, 404, 429, 503].includes(res.status)) {
+        if ([400, 401, 403, 404, 429, 500, 503].includes(res.status)) {
           lastErr = err;
-          if (res.status === 429 && keyIdx < keys.length - 1) keyIdx += 1; // جرب المفتاح اللي بعده
+          if ([401, 403, 429].includes(res.status) && keyIdx < keys.length - 1) keyIdx += 1;
           continue;
         }
         throw err;
