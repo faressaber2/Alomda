@@ -347,6 +347,12 @@ export async function askAI({ system, messages, temperature, maxTokens, timeoutM
       const out = await runners[name]({ system: sys, messages, temperature, maxTokens, timeoutMs });
       // رد زي «OK» أو نص قصير جدًا مش إجابة — بنحسبه فشل ونروح للمزوّد اللي بعده
       const clean = String(out.text || '').replace(/\s+/g, ' ').trim();
+      // بعض الموديلات المجانية بترجع نص التفكير بدل الإجابة — ده مش رد يتبعت لعميل
+      const reasoningLeak = /^(here'?s (a |my )?thinking process|thinking process:|let me (think|analyze)|تحليل|خطوات التفكير)/i.test(clean) || /\*\*\s*(analyze|analysis|user input|final answer)/i.test(clean);
+      if (reasoningLeak) {
+        errors.push({ provider: name, error: `${name.toUpperCase()}_REASONING_LEAK: ${clean.slice(0, 40)}` });
+        continue;
+      }
       if (clean.length < 12 || /^(ok|okay|done|success)\.?$/i.test(clean)) {
         errors.push({ provider: name, error: `${name.toUpperCase()}_JUNK_REPLY: ${clean.slice(0, 40)}` });
         continue;
