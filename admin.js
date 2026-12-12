@@ -129,7 +129,11 @@ const ld=n=>{
  }).catch(e=>{if(n=="products"){return useSnap().catch(()=>{C[n]=C[n]||[];ERR[n]=e.code||e.message||"err"})}C[n]=C[n]||[];ERR[n]=e.code||e.message||"err"}).then(()=>{LT[n]=Date.now();try{warnUpd()}catch(e){}})};
 const need=(names,cb,force)=>{if(names.indexOf("products")>-1&&!LT.products)pcLoad();if(names.indexOf("products")>-1&&!LT.settings){ld("settings").then(()=>need(names,cb,force));return}const t=Date.now(),todo=names.filter(n=>force||!LT[n]||t-LT[n]>6e5);if(!todo.length){cb();return}Promise.all(todo.map(ld)).then(cb)};
 const inv=(...n)=>n.forEach(x=>{delete LT[x]});
-const vw=(names,fn,force)=>{const tab=TAB,v=$("v");if(!v)return;const t=Date.now();if(force||names.some(n=>!LT[n]||t-LT[n]>6e5))v.innerHTML=skAdm();need(names,()=>{if(tab!=TAB||!$("v"))return;try{fn();subnav()}catch(e){console.error(e);$("v").innerHTML='<p class="e">حصل خطأ في العرض: '+E(e.message)+'</p>'}},force)};
+const vw=(names,fn,force)=>{const tab=TAB,v=$("v");if(!v)return;const t=Date.now();if(force||names.some(n=>!LT[n]||t-LT[n]>6e5))v.innerHTML=skAdm();
+ let done=false;
+ const run=()=>{if(done)return;done=true;if(tab!=TAB||!$("v"))return;try{fn();subnav()}catch(e){console.error(e);$("v").innerHTML='<p class="e">حصل خطأ في العرض: '+E(e.message)+'</p>'}};
+ const to=setTimeout(run,6000);
+ need(names,()=>{clearTimeout(to);run()},force)};
 const pb=names=>{const bad=names.filter(n=>ERR[n]);return bad.length?`<div class="bn">تعذّر تحميل: <b dir="ltr">${bad.map(n=>E(n+" ("+ERR[n]+")")).join(", ")}</b>. لو الرسالة permission-denied افتح الإعدادات ← قواعد الأمان وضيف القواعد الجديدة في Firebase.</div>`:""};
 const refresh=()=>{if(V[TAB])V[TAB]()};
 const skAdm=()=>`<div role="status" aria-label="بيحمّل"><i class="sk sk-h"></i><div class="dx-k8" style="margin-bottom:14px">${'<i class="sk sk-k"></i>'.repeat(4)}</div>${'<i class="sk sk-row"></i>'.repeat(6)}</div>`;
