@@ -1811,7 +1811,7 @@ function ordBody(){var h=S.hist||[],LIVE=["new","processing","shipped"];
  if(past.length)out+='<div class="sec"><h2>✅ طلبات سابقة</h2><span>'+past.length.toLocaleString("ar-EG")+' طلب</span></div>'+ohHtml(past);
  if(!act.length)out='<div class="empty" style="padding:14px 8px"><b>مفيش طلبات شغالة</b>كل طلباتك اتسلمت أو اتلغت — تحت تلاقي السابقة.</div>'+out;
  return out}
-function cart(){return '<header class="top"><h1>السلة</h1></header>'+cTabs()+(S.ctab?ordBody():cart0())}
+function cart(){return '<header class="top"><h1>السلة</h1></header>'+'<div style="margin:0 -8px 12px;padding:10px 8px 12px;border-radius:26px;background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 16%,transparent),color-mix(in srgb,var(--ac) 4%,transparent) 70%,transparent)">'+cTabs()+'</div>'+(S.ctab?ordBody():cart0())}
 function cartHead(t){var f=function(n){return n.toLocaleString("ar-EG")};return '<header class="top ctop"><span class="pill">'+f(t.n)+' قطعة</span></header>'+BN()+prog(t)}
 function cartSum(t){var f=function(n){return n.toLocaleString("ar-EG")};
  var cp=t.cpn?('<div style="display:flex;align-items:center;gap:8px;background:var(--glass);color:var(--ink);border-radius:14px;padding:10px 12px;margin:10px 0 4px"><span style="flex:1;font-weight:700;font-size:14px">🎟️ '+esc(t.cpn.code)+'<small style="display:block;font-weight:400;color:var(--mut);font-size:12px" id="cpncd">'+cpnLeft(t.cpn)+'</small></span><button data-cpnrm="1" style="border:1px solid var(--ln);background:var(--surf);color:var(--ink);border-radius:12px;padding:8px 12px;font:inherit;cursor:pointer">إزالة</button></div>')

@@ -1,5 +1,5 @@
 /* العمدة — Service Worker (تحديث تلقائي) */
-const VER = 'omda-v170';           // غيّر الرقم لو عدّلت ملفات الأيقونات أو الـ manifest 
+const VER = 'omda-v171';           // غيّر الرقم لو عدّلت ملفات الأيقونات أو الـ manifest 
 const SHELL = 'shell-' + VER;
 const RUNTIME = 'rt-' + VER;
 const PRECACHE = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './catalog.json'];
