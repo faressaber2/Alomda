@@ -211,6 +211,8 @@ function localAnswer(message, products, store) {
   const wantsCheap = /(ارخص|اقل سعر|اوفر)/.test(q);
   const wantsPolicy = /(ضمان|استرجاع|ارجاع|استبدال)/.test(q);
   const cat = catOf(q);
+  // أسئلة المقارنة والاختيار محتاجة موديل — منسيبش المسار المحلي يرد عليها بصنف واحد
+  if (/(الفرق بين|الفرق ايه|مقارنه|افضل من|احسن من|ولا |و لا |تنصحني|اقترح|رشح|ايه الافضل)/.test(q)) return null;
 
   // سياسات مفيش بياناتها → تحويل مباشر من غير موديل
   if (wantsPolicy) {
