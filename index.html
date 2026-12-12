@@ -1976,7 +1976,7 @@ function invFix(o){
 }
 function invBody(o,x){x=x||{};o=invFix(o);var s=o.shop||{},m=function(n){return (Math.round((n||0)*100)/100).toLocaleString("ar-EG")+" ج.م"},d=function(t){return new Date(t).toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"})},rv=x.ret||0,total=(o.total||0)-rv,paid=o.paid||0,rest=total-paid,prev=x.prev||0,
  st=o.status=="cancelled"?"ملغاة":(paid<=0.5?"غير مدفوعة":(rest>0.5?"مدفوعة جزئيًا":"مدفوعة")),
- row=function(l,v,c){return '<div class="r'+(c||"")+'"><span>'+l+'</span><span>'+v+'</span></div>'};
+ row=function(l,v,c){return '<div class="r'+(c||"")+'"><span>'+l+'</span><span dir="ltr">'+v+'</span></div>'};
  return '<div class="sh">'
  +'<div class="hd"><div><div class="br">العمدة للإكسسوار</div><div class="sub">اكسسوارات موبايل بالجملة · مرسى مطروح<br><span dir="ltr">+'+esc(WA)+'</span></div></div>'
  +'<div class="iv"><div class="k">فاتورة بيع</div><b class="no" dir="ltr">'+invNo(o.inv.no)+'</b><small>'+d(o.inv.at)+' · طلب #'+esc(String(o.id).slice(-5).toUpperCase())+'</small><div class="st'+(paid<=0.5?"":" p")+'">'+st+'</div></div></div>'
@@ -2348,18 +2348,20 @@ function doAuth(){var b=$("#ab");if(!b||b.disabled)return;if(!AU){aerr(fbOn()?"�
 if(NEW){saveShop(b);return}
 aerr("");var ph=$("#ap").value,w=$("#aw").value,num=nz(ph);if(!/^01[0125]\d{8}$/.test(num)){aerr("اكتب رقم موبايل صحيح من ١١ رقم (010 / 011 / 012 / 015).","ap");return}if(w.length<4){aerr("كلمة السر لازم ٤ أحرف على الأقل.","aw");return}
 var mail=em(ph);b.disabled=true;FRESH=null;
-AU.signInWithEmailAndPassword(mail,pwf(w)).then(function(){toast("أهلاً بيك")}).catch(function(e){
+var wd=setTimeout(function(){var x=$("#ab");if(x)x.disabled=false;aerr("السيرفر اتأخر في الرد. جرّب تدوس «متابعة» تاني — ولو كرر معاك قولّنا.")},11000),fin=function(){clearTimeout(wd)};
+AU.signInWithEmailAndPassword(mail,pwf(w)).then(function(){fin();toast("أهلاً بيك")}).catch(function(e){fin();
 if(!/^auth\/(user-not-found|wrong-password|invalid-credential|invalid-login-credentials)$/.test(e.code)){authErr(e);return}
 if(!/^01[0125]\d{8}$/.test(num)){aerr("راجع الرقم: ١١ رقم يبدأ بـ 010 أو 011 أو 012 أو 015.","ap");return}
 FRESH=mail;AU.createUserWithEmailAndPassword(mail,pwf(w)).catch(function(x){FRESH=null;if(x.code=="auth/email-already-in-use")aerr("الرقم ده مسجّل وكلمة السر مش صح.","aw");else authErr(x)})})}
 function saveShop(b){aerr("");var need=[["an","اكتب اسم المحل."],["ao","اكتب اسم صاحب المحل."],["ac","اكتب العنوان عشان التوصيل."]],v={},i,k;
 for(i=0;i<need.length;i++){k=need[i][0];v[k]=$("#"+k).value.trim();if(!v[k]){aerr(need[i][1],k);return}}
-var id=NEW.uid;b.disabled=true;/* المحل بيتفعّل على طول */
+var id=NEW.uid;b.disabled=true;
+var wd2=setTimeout(function(){var x=$("#ab");if(x){x.disabled=false;x.textContent="سجّل المحل"}aerr("الحفظ اتأخر. جرّب تدوس تاني.")},12000),fin2=function(){clearTimeout(wd2)};/* المحل بيتفعّل على طول */
 var rec={name:v.an,owner:v.ao,address:v.ac,city:v.ac,phone:NEW.ph,status:"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp()},msg="تم التسجيل. أهلاً بيك 👋";
-DB.doc("shops/"+id).set(rec).then(function(){try{localStorage.removeItem("omda-sh2-"+id)}catch(e){}NEW=null;FRESH=null;
+DB.doc("shops/"+id).set(rec).then(function(){fin2();try{localStorage.removeItem("omda-sh2-"+id)}catch(e){}NEW=null;FRESH=null;
  return Promise.race([loadShop(id).catch(function(){}),new Promise(function(r){setTimeout(r,4000)})])})
 .then(function(){toast(msg);try{render(1);go("home");scrollTo(0,0)}catch(e){}})
-.catch(function(e){var b2=$("#ab");if(b2){b2.disabled=false;b2.textContent="سجّل المحل"}authErr(e)})}
+.catch(function(e){fin2();var b2=$("#ab");if(b2){b2.disabled=false;b2.textContent="سجّل المحل"}authErr(e)})}
 /* رجوع من خطوة البيانات: الحساب اللي لسه متعمل بيتمسح */
 function leaveNew(){var u=AU.currentUser,fresh=NEW&&NEW.fresh;NEW=null;FRESH=null;if(!u){render(1);return}if(fresh)u.delete().catch(function(){return AU.signOut()});else AU.signOut()}
 function gate(){if(!AU){openCk();return}if(!ME){AUTHV=true;GUEST=false;render(1);scrollTo(0,0);return}if(AD){toast("حساب المدير مش بيبعت طلبات");return}if(PAUSED){toast(PAUSEMSG||"الطلبات متوقفة مؤقتًا");return}if(ME.s.status=="blocked"){toast("الحساب موقوف، كلّمنا");return}if(ME.s.name)S.shop={n:ME.s.name,p:ME.s.phone,c:ME.s.city};openCk()}
