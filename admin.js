@@ -138,6 +138,21 @@ const skAdm=()=>`<div role="status" aria-label="بيحمّل"><i class="sk sk-h"
 const plog=(coll,doc)=>{doc.by=ME?ME.name:"";doc.createdAt=TS();PQ.push([coll,doc])};
 /* نسخة الكتالوج: أي تعديل من لوحة الإدارة بيزوّد الرقم ده، فالتطبيقات بتعرف تقرا المنتجات من الكاش */
 const bumpPV=()=>{try{DB.doc("settings/main").set({pv:Date.now()},{merge:true}).catch(()=>{})}catch(e){}};
+/* ===== النقاط: تتضاف مرة واحدة لما الطلب يوصل «تم التسليم»، وتتخصم مرة واحدة لو الطلب اتلغى أو اترجع ===== */
+const ptsMove=(uid,delta)=>{if(!uid||!delta)return Promise.resolve(0);const r=DB.doc("shops/"+uid);
+ return DB.runTransaction(tr=>tr.get(r).then(d=>{const cur=d.exists?(+d.data().pts||0):0;const to=Math.max(0,Math.round(cur+delta));tr.set(r,{pts:to},{merge:true});return to})).catch(()=>0)};
+/* بيزامن نقاط الطلب مع حالته الجديدة — العلامة ptsA بتمنع التكرار لو الحالة اتغيرت ورجعت */
+const ptsSync=(id,v)=>{const ref=DB.doc("orders/"+id);
+ return ref.get().then(d=>{const o=d.data()||{},uid=o.uid||"",earn=Math.round(+o.ptsE||0),aw=Math.round(+o.ptsA||0),rv=Math.round(+o.ptsR||0);
+  if(!uid)return 0;
+  if(v=="done"&&!aw&&earn>0)return ref.update({ptsA:earn,ptsAt:Date.now()}).then(()=>ptsMove(uid,earn)).then(bal=>{ref.update({ptsBal:bal}).catch(()=>{});return 1});
+  if(v=="cancelled"&&aw>0&&!rv)return ref.update({ptsR:aw,ptsRt:Date.now()}).then(()=>ptsMove(uid,-aw)).then(bal=>{ref.update({ptsBal:bal}).catch(()=>{});return 1});
+  return 0}).catch(()=>0)};
+/* نفس الحكاية بس لما الطلب يترجع (مرتجع مسجل) */
+const ptsBack=id=>{if(!id)return Promise.resolve(0);const ref=DB.doc("orders/"+id);
+ return ref.get().then(d=>{const o=d.data()||{},uid=o.uid||"",aw=Math.round(+o.ptsA||0),rv=Math.round(+o.ptsR||0);
+  if(!uid||aw<=0||rv>0)return 0;
+  return ref.update({ptsR:aw,ptsRt:Date.now()}).then(()=>ptsMove(uid,-aw)).then(bal=>{ref.update({ptsBal:bal}).catch(()=>{});return 1})}).catch(()=>0)};
 const alog=(k,t)=>plog("logs",{k,t});
 const flush=()=>{const q=PQ;PQ=[];q.forEach(x=>DB.collection(x[0]).add(x[1]).catch(()=>{}));if(q.length){inv("logs","stockLog");bumpPV()}};
 const fail=e=>{PQ=[];console.error(e);toast((e&&(e.code||e.message))||"حصل خطأ")};
@@ -410,7 +425,7 @@ const ocard=o=>{const s=o.shop||{},rv=retVal(o._id),paid=r2(o.paid||0),net=r2((o
 /* تغيير حالة الطلب مع خصم/إرجاع المخزون */
 const chgStatus=(id,v)=>{const ref=DB.doc("orders/"+id);return ref.get().then(d=>{const o=d.data()||{},dc=["processing","shipped","done"].indexOf(v)>-1,sg=(dc&&!o.stk)?-1:((v=="new"||v=="cancelled")&&o.stk)?1:0,b=DB.batch();let ch=Promise.resolve(0);
  if(!sg){b.update(ref,{status:v})}else{const m={};(o.items||[]).forEach(i=>{m[i.id]=(m[i.id]||0)+i.q*sg});ch=stockOps(b,m,(sg<0?"خصم طلب ":"إرجاع طلب ")+sid(id));b.update(ref,{status:v,stk:sg<0})}
- return ch.then(n=>b.commit().then(()=>{alog("order","طلب "+sid(id)+" ("+((o.shop||{}).n||"")+") ← "+stn(v));try{if(o.uid&&v!==o.status){const tx=PUSH_TXT[v];if(tx)pushNotify(o.uid,tx.t,tx.b(sid(id)),{order:id,status:v});else pushNotify(o.uid,"تحديث على طلبك","في تحديث على طلب رقم "+sid(id),{order:id,status:v})}}catch(e){}const r={n,sg};if((v=="shipped"||v=="done")&&!o.inv)return issueInv(id).then(()=>r,e=>{console.error(e);toast("الحالة اتغيّرت بس الفاتورة ما اتعملتش");return r});return r}))})};
+ return ch.then(n=>b.commit().then(()=>{try{ptsSync(id,v)}catch(e){}alog("order","طلب "+sid(id)+" ("+((o.shop||{}).n||"")+") ← "+stn(v));try{if(o.uid&&v!==o.status){const tx=PUSH_TXT[v];if(tx)pushNotify(o.uid,tx.t,tx.b(sid(id)),{order:id,status:v});else pushNotify(o.uid,"تحديث على طلبك","في تحديث على طلب رقم "+sid(id),{order:id,status:v})}}catch(e){}const r={n,sg};if((v=="shipped"||v=="done")&&!o.inv)return issueInv(id).then(()=>r,e=>{console.error(e);toast("الحالة اتغيّرت بس الفاتورة ما اتعملتش");return r});return r}))})};
 
 /* إشعار ويب للعميل لما حالة طلبه تتغير — بيمر على /api/push (OneSignal) بالتوكن بتاع الأدمن */
 const pushNotify=(uid,title,body,data)=>{try{
@@ -600,12 +615,12 @@ const saveRet=()=>{const ls=ED.lines.filter(l=>l.q>0);if(!ls.length){toast("اك
  /* كل صنف رجع بالكامل؟ يبقى الطلب اتقفل. رجع جزء؟ الطلب بيفضل مفتوح بالباقي */
  const full=o&&status=="done"&&(o.items||[]).every(i=>{const back=rAlready(oid,i.id)+(ls.filter(l=>l.id===i.id).reduce((t,l)=>t+l.q,0));return back>=(i.q||0)});
  if(full)b.update(DB.doc("orders/"+oid),{status:"cancelled",fullRet:true});
- ch.then(()=>{b.set(ref,r);return b.commit()}).then(()=>{alog("return","مرتجع "+sid(ref.id)+" — "+sh.n+" — "+F(amt)+(status=="done"?"":" (معلّق)"));flush();inv("returns","orders","products");closeM();toast("اتسجّل المرتجع");refresh()}).catch(fail)};
+ ch.then(()=>{b.set(ref,r);return b.commit()}).then(()=>{if(status=="done"&&oid)try{ptsBack(oid)}catch(e){}alog("return","مرتجع "+sid(ref.id)+" — "+sh.n+" — "+F(amt)+(status=="done"?"":" (معلّق)"));flush();inv("returns","orders","products");closeM();toast("اتسجّل المرتجع");refresh()}).catch(fail)};
 const setR=(id,v)=>{DB.doc("returns/"+id).get().then(d=>{const r=d.data()||{},want=v=="done",sg=(want&&!r.ap)?1:((!want&&r.ap)?-1:0),b=DB.batch();
  if(sg>0&&r.method=="cash"&&r.oid){const o=oById(r.oid);if(o&&r.total>(o.paid||0)+.001){toast("الرد النقدي أكبر من المدفوع على الطلب");refresh();return}}
  let ch=Promise.resolve(0);if(sg)ch=applyRet(b,r,sg,sid(id));
  b.update(d.ref,{status:v,ap:sg>0?true:sg<0?false:!!r.ap});
- return ch.then(()=>b.commit()).then(()=>{alog("return","مرتجع "+sid(id)+" ← "+((RS.find(x=>x[0]==v)||[0,v])[1]));flush();inv("returns","orders","products");toast("تم التحديث");refresh()})}).catch(e=>{fail(e);refresh()})};
+ return ch.then(()=>b.commit()).then(()=>{if(sg>0&&r.oid)try{ptsBack(r.oid)}catch(e){}alog("return","مرتجع "+sid(id)+" ← "+((RS.find(x=>x[0]==v)||[0,v])[1]));flush();inv("returns","orders","products");toast("تم التحديث");refresh()})}).catch(e=>{fail(e);refresh()})};
 const printRet=id=>{const r=rById(id);if(!r)return;const s=r.shop||{};
  printDoc("إيصال مرتجع "+sid(id),`<div class="top"><div><h1>العمدة</h1><div class="mut">إيصال مرتجع</div></div><div style="text-align:left"><b>${sid(id)}</b><div class="mut">${fd(+tsd(r))}</div></div></div><p><b>العميل:</b> ${E(s.n)}<br><b>الموبايل:</b> ${E(s.p||"")}${r.oid?"<br><b>على طلب:</b> "+sid(r.oid):""}<br><b>السبب:</b> ${E(r.reason||"")}</p><table><thead><tr><th>#</th><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>${(r.items||[]).map((i,k)=>`<tr><td>${N(k+1)}</td><td>${E(i.n)}</td><td>${N(i.q)}</td><td>${F(i.price)}</td><td>${F(i.q*i.price)}</td></tr>`).join("")}</tbody><tfoot><tr class="tot"><td colspan="4">قيمة المرتجع (${r.method=="cash"?"رد نقدي":"خصم من الحساب"})</td><td>${F(r.total)}</td></tr></tfoot></table><div class="sg"><div>توقيع المستلم</div><div>توقيع العمدة</div></div>`)};
 const expRet=()=>need(["returns"],()=>{const R=[["رقم","التاريخ","العميل","الموبايل","الطلب","الأصناف","السبب","التسوية","يرجع للمخزون","الحالة","القيمة","ملاحظة"]];(C.returns||[]).forEach(r=>{const s=r.shop||{};R.push([sid(r._id),new Date(tsd(r)).toLocaleString("ar-EG"),s.n,s.p,r.oid?sid(r.oid):"",(r.items||[]).map(i=>i.n+"×"+i.q).join(" | "),r.reason,r.method=="cash"?"رد نقدي":"خصم",r.restock?"نعم":"لا",(RS.find(x=>x[0]==r.status)||[0,r.status])[1],r.total,r.note])});csv("returns",R)});
@@ -849,16 +864,16 @@ const CuF={q:"",st:"all",so:"spend",lim:40};
 const PTSR=()=>{const p=(C.settings||{}).pts||{};return {per:+p.per||10,val:+p.val||1,max:+p.max||50}};
 V.pts=()=>vw(["shops","orders"],()=>{
  const R=PTSR(),OS=(C.orders||[]).filter(o=>o.status!="cancelled"),by={};
- OS.forEach(o=>{const k=ckey(o);by[k]=by[k]||{e:0,u:0,n:0};by[k].e+=+o.ptsE||0;by[k].u+=+o.ptsU||0;by[k].n++});
+ OS.forEach(o=>{const k=ckey(o);by[k]=by[k]||{e:0,u:0,n:0,pend:0};by[k].e+=(+o.ptsA||0)-(+o.ptsR||0);by[k].u+=+o.ptsU||0;by[k].n++;if(o.status!="done"&&o.status!="cancelled")by[k].pend+=+o.ptsE||0});
  const rows=(C.shops||[]).map(sh=>{const k=sh._id,b=by[k]||{e:0,u:0,n:0};
-   return {sh,stored:Math.max(0,+sh.pts||0),earned:b.e,used:b.u,orders:b.n,fromOrders:Math.max(0,b.e-b.u)};
+   return {sh,stored:Math.max(0,+sh.pts||0),earned:b.e,used:b.u,orders:b.n,pend:b.pend||0,fromOrders:Math.max(0,b.e-b.u)};
  }).filter(r=>r.stored||r.fromOrders);
  rows.sort((a,b)=>b.stored-a.stored);
  const tot=rows.reduce((x,r)=>x+r.stored,0),earned=rows.reduce((x,r)=>x+r.earned,0),used=rows.reduce((x,r)=>x+r.used,0);
  $("v").innerHTML=pb(["shops","orders"])
   +`<div class="dx-top"><div><h1>⭐ النقاط</h1><small class="mut">نقطة لكل ${N(R.per)} ج.م · النقطة = ${N(R.val)} ج.م خصم · بحد أقصى ${N(R.max)}٪ من الطلب</small></div></div>`
   +`<div class="dx-k8" style="margin-bottom:14px">${kp("⭐","رصيد العملاء",N(tot),"متاح للاستخدام")}${kp("➕","نقاط مكتسبة",N(earned),"من الطلبات")}${kp("➖","نقاط مستخدمة",N(used),"خصم اتحسب")}</div>`
-  +(rows.length?rows.map(r=>`<div class="c"><div class="r"><div><b>${E(r.sh.name||"?")}</b> <small>${E(r.sh.phone||"")}</small></div>${bdc(N(r.stored)+" نقطة","ok")}</div><p>${N(r.orders)} طلب · اكتسب ${N(r.earned)} · استخدم ${N(r.used)}${r.stored!==r.fromOrders?` · سجل الطلبات يقول ${N(r.fromOrders)}`:""}</p></div>`).join(""):'<div class="c"><p>مفيش عملاء عندهم نقاط لسه — النقاط بتتسجل مع أول طلب.</p></div>');
+  +(rows.length?rows.map(r=>`<div class="c"><div class="r"><div><b>${E(r.sh.name||"?")}</b> <small>${E(r.sh.phone||"")}</small></div>${bdc(N(r.stored)+" نقطة","ok")}</div><p>${N(r.orders)} طلب · اكتسب ${N(r.earned)} · استخدم ${N(r.used)}${r.pend?` · معلّق ${N(r.pend)}`:''}${r.stored!==r.fromOrders?` · سجل الطلبات يقول ${N(r.fromOrders)}`:""}</p></div>`).join(""):'<div class="c"><p>مفيش عملاء عندهم نقاط لسه — النقاط بتتسجل لما الطلب يوصل «تم التسليم».</p></div>');
 });
 V.cust=()=>vw(["shops","orders","returns"],()=>{
  $("v").innerHTML=pb(["shops","orders"])+`<div class="dx-row1"><input id="q_c" type="search" placeholder="ابحث بالاسم أو الموبايل" value="${E(CuF.q)}" oninput="ADM.cuf('q',this.value)"></div><div id="chp"></div><div id="lst"></div>`;culst()});
