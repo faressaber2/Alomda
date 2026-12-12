@@ -129,9 +129,13 @@ const ld=n=>{
  }).catch(e=>{if(n=="products"){return useSnap().catch(()=>{C[n]=C[n]||[];ERR[n]=e.code||e.message||"err"})}C[n]=C[n]||[];ERR[n]=e.code||e.message||"err"}).then(()=>{LT[n]=Date.now();try{warnUpd()}catch(e){}})};
 const need=(names,cb,force)=>{if(names.indexOf("products")>-1&&!LT.products)pcLoad();if(names.indexOf("products")>-1&&!LT.settings){ld("settings").then(()=>need(names,cb,force));return}const t=Date.now(),todo=names.filter(n=>force||!LT[n]||t-LT[n]>6e5);if(!todo.length){cb();return}Promise.all(todo.map(ld)).then(cb)};
 const inv=(...n)=>n.forEach(x=>{delete LT[x];if(x=="products"){try{localStorage.removeItem(PCK)}catch(e){}}});
-const vw=(names,fn,force)=>{const tab=TAB,v=$("v");if(!v)return;const t=Date.now();if(force||names.some(n=>!LT[n]||t-LT[n]>6e5))v.innerHTML=skAdm();
+const vw=(names,fn,force)=>{const tab=TAB,v=$("v");if(!v)return;const t=Date.now();
+ const stale=force||names.some(n=>!LT[n]||t-LT[n]>6e5);
+ const have=names.every(n=>C[n]!==undefined);
+ if(stale&&!have)v.innerHTML=skAdm();
  let done=false;
  const run=()=>{if(done)return;done=true;if(tab!=TAB||!$("v"))return;try{fn();subnav()}catch(e){console.error(e);$("v").innerHTML='<p class="e">حصل خطأ في العرض: '+E(e.message)+'</p>'}};
+ if(stale&&have){run();done=false;need(names,()=>{if(tab==TAB&&$("v"))run()},force);return}
  const to=setTimeout(run,6000);
  need(names,()=>{clearTimeout(to);run()},force)};
 const pb=names=>{const bad=names.filter(n=>ERR[n]);return bad.length?`<div class="bn">تعذّر تحميل: <b dir="ltr">${bad.map(n=>E(n+" ("+ERR[n]+")")).join(", ")}</b>. لو الرسالة permission-denied افتح الإعدادات ← قواعد الأمان وضيف القواعد الجديدة في Firebase.</div>`:""};
@@ -910,7 +914,7 @@ V.pts=()=>vw(["shops","orders"],()=>{
  $("v").innerHTML=pb(["shops","orders"])
   +`<div class="dx-top"><div><h1>⭐ النقاط</h1><small class="mut">${N(PPK)} نقطة لكل ١٠٠٠ ج.م · النقطة = ${N(R.val)} ج.م خصم · بحد أقصى ${N(R.max)}٪ من الطلب</small></div></div>`
   +`<div class="dx-k8" style="margin-bottom:14px">${kp("⭐","رصيد العملاء",N(tot),"متاح للاستخدام")}${kp("➕","نقاط مكتسبة",N(earned),"من الطلبات")}${kp("➖","نقاط مستخدمة",N(used),"خصم اتحسب")}</div>`
-  +(rows.length?rows.map(r=>`<div class="c"><div class="r"><div><b>${E(r.sh.name||"?")}</b> <small>${E(r.sh.phone||"")}</small></div>${bdc(N(r.stored)+" نقطة","ok")}</div><p>${N(r.orders)} طلب · اكتسب ${N(r.earned)} · استخدم ${N(r.used)}${r.pend?` · معلّق ${N(r.pend)}`:''}${r.stored!==r.fromOrders?` · سجل الطلبات يقول ${N(r.fromOrders)}`:""}</p></div>`).join(""):'<div class="c"><p>مفيش عملاء عندهم نقاط لسه — النقاط بتتسجل لما الطلب يوصل «تم التسليم».</p></div>');
+  +(rows.length?rows.map(r=>`<div class="c"><div class="r"><div><b>${E(r.sh.name||r.sh.phone||"عميل بدون اسم")}</b> <small>${E(r.sh.name?(r.sh.phone||""):("كود "+String(r.sh._id||"").slice(-6)))}</small></div>${bdc(N(r.stored)+" نقطة","ok")}</div><p>${N(r.orders)} طلب · اكتسب ${N(r.earned)} · استخدم ${N(r.used)}${r.pend?` · معلّق ${N(r.pend)}`:''}${r.stored!==r.fromOrders?` · سجل الطلبات يقول ${N(r.fromOrders)}`:""}</p></div>`).join(""):'<div class="c"><p>مفيش عملاء عندهم نقاط لسه — النقاط بتتسجل لما الطلب يوصل «تم التسليم».</p></div>');
 });
 V.cust=()=>vw(["shops","orders","returns"],()=>{
  $("v").innerHTML=pb(["shops","orders"])+`<div class="dx-row1"><input id="q_c" type="search" placeholder="ابحث بالاسم أو الموبايل" value="${E(CuF.q)}" oninput="ADM.cuf('q',this.value)"></div><div id="chp"></div><div id="lst"></div>`;culst()});
