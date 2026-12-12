@@ -170,6 +170,17 @@ async function askOpenAICompat({ label, url, key, model, system, messages, tempe
   }
 }
 
+// Mistral — طبقة مجانية برضه
+export function askMistral(o) {
+  return askOpenAICompat({
+    label: 'MISTRAL',
+    url: 'https://api.mistral.ai/v1/chat/completions',
+    key: process.env.MISTRAL_API_KEY,
+    model: process.env.MISTRAL_MODEL || 'mistral-small-latest',
+    ...o,
+  });
+}
+
 // GitHub Models — مجاني بحساب جيت هاب (توكن بصلاحية models:read)
 export function askGithubModels(o) {
   return askOpenAICompat({
@@ -262,19 +273,29 @@ export async function askAI({ system, messages, temperature, maxTokens, timeoutM
   const configured = {
     groq: !!process.env.GROQ_API_KEY,
     gemini: !!process.env.GEMINI_API_KEY,
+    cerebras: !!process.env.CEREBRAS_API_KEY,
+    mistral: !!process.env.MISTRAL_API_KEY,
     github: !!process.env.GITHUB_MODELS_TOKEN,
     openrouter: !!process.env.OPENROUTER_API_KEY,
-    cerebras: !!process.env.CEREBRAS_API_KEY,
   };
-  const order = primary === 'gemini' ? ['gemini', 'groq', 'github', 'openrouter', 'cerebras'] : ['groq', 'gemini', 'github', 'openrouter', 'cerebras'];
+  // الترتيب المتفق عليه: جروك → جيمناي → Cerebras → Mistral، وبعدهم أي مزود تاني متسجل
+  const order = primary === 'gemini'
+    ? ['gemini', 'groq', 'cerebras', 'mistral', 'github', 'openrouter']
+    : ['groq', 'gemini', 'cerebras', 'mistral', 'github', 'openrouter'];
   const chain = order.filter((n) => configured[n] && !(n === 'groq' && hasImage));
-  const runners = { gemini: askGemini, groq: askGroq, github: askGithubModels, openrouter: askOpenRouter, cerebras: askCerebras };
+  const runners = { gemini: askGemini, groq: askGroq, cerebras: askCerebras, mistral: askMistral, github: askGithubModels, openrouter: askOpenRouter };
   for (let i = 0; i < chain.length; i++) {
     const name = chain[i];
     if (i > 0 && name === 'groq' && hasImage) continue;
     const sys = (systemByProvider && systemByProvider[name]) || system;
     try {
       const out = await runners[name]({ system: sys, messages, temperature, maxTokens, timeoutMs });
+      // رد زي «OK» أو نص قصير جدًا مش إجابة — بنحسبه فشل ونروح للمزوّد اللي بعده
+      const clean = String(out.text || '').replace(/\s+/g, ' ').trim();
+      if (clean.length < 12 || /^(ok|okay|done|success)\.?$/i.test(clean)) {
+        errors.push({ provider: name, error: `${name.toUpperCase()}_JUNK_REPLY: ${clean.slice(0, 40)}` });
+        continue;
+      }
       return { ...out, provider: name, fallback: i > 0, errors };
     } catch (err) {
       errors.push({ provider: name, error: String(err?.message || err) });
