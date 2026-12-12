@@ -5,7 +5,7 @@
   "id": "./",
   "start_url": "./?source=pwa",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "portrait",
   "lang": "ar",
   "dir": "rtl",
@@ -34,5 +34,10 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "display_override": [
+    "fullscreen",
+    "standalone",
+    "browser"
   ]
 }

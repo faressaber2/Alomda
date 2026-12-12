@@ -1890,7 +1890,7 @@ function invBody(o,x){x=x||{};var s=o.shop||{},m=function(n){return (Math.round(
  +'<div class="ft"><span>شكرًا لتعاملك مع <b>العمدة</b> — بنجهز طلبك على طول.</span><span dir="ltr">+'+esc(WA)+'</span></div>'
  +'</div>'}
 var INVCSS="*{box-sizing:border-box}body{font:14px/1.7 Cairo,'IBM Plex Sans Arabic',Tahoma,sans-serif;color:#111;margin:0 auto;padding:14px 12px 20px;max-width:100%;width:100%;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding-bottom:18px;border-bottom:1px solid #111}.br{font-size:24px;font-weight:800;line-height:1.25;letter-spacing:-.2px;white-space:nowrap};white-space:nowrap.sub{color:#666;font-size:13px;margin-top:7px;line-height:1.8}.iv{text-align:left;flex:none}.iv .k{font-size:11.5px;font-weight:700;color:#8a8a8a;letter-spacing:.6px}.iv .no{display:block;font-size:19px;font-weight:800;margin:3px 0 4px}.iv small{color:#666;font-size:12.5px;display:block;line-height:1.7}.st{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;font-weight:700;padding:5px 13px;border-radius:999px;border:1.5px solid #111;color:#111}.st.p{background:#111;color:#fff}.bx{margin:24px 0 0}.lb{color:#8a8a8a;font-size:11.5px;font-weight:700;letter-spacing:.4px;margin-bottom:4px}.shop{font-size:17px;font-weight:800;line-height:1.4}.shopc{color:#666;font-size:13px;margin-top:3px}table{width:100%;border-collapse:collapse;margin:26px 0 0;page-break-inside:avoid;break-inside:avoid}th{font-size:12px;color:#7a7a7a;font-weight:700;letter-spacing:.3px;text-align:right;padding:0 0 12px;border-bottom:1.5px solid #111}td{font-size:14.5px;line-height:1.55;padding:16px 0;border-bottom:1px solid #E9E9E9;text-align:right;vertical-align:middle}td:first-child{font-weight:600}th.n,td.n{text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums;font-feature-settings:'tnum' 1}td.q{width:66px;color:#333;font-variant-numeric:tabular-nums}.tot{margin:24px 0 0 auto;width:100%;max-width:350px;page-break-inside:avoid;break-inside:avoid}.tot .r{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:7px 0;font-size:14px;color:#666}.tot .r span:last-child{color:#111;font-weight:700;font-variant-numeric:tabular-nums;font-feature-settings:'tnum' 1}.tot .r.big{border-top:1.5px solid #111;margin-top:8px;padding-top:12px;font-size:14.5px;color:#111;font-weight:700}.tot .r.big span:last-child{font-size:22px;font-weight:800}.tot .r.due{font-size:14.5px;color:#111;font-weight:700;padding-top:10px}.tot .r.due span:last-child{font-size:19px;font-weight:800}.tot .r.due.hot span:last-child{color:#B3261E}.ft{margin-top:26px;padding-top:14px;border-top:1px solid #E9E9E9;color:#666;font-size:12.5px;display:flex;justify-content:space-between;gap:12px;page-break-inside:avoid;break-inside:avoid}.ft b{color:#111;font-weight:800}@page{size:A4;margin:16mm 14mm}@media print{body{padding:0;max-width:none;font-size:14px}table{margin-top:20px}.ft{margin-top:20px}}@media (max-width:430px){.br{font-size:21px}.hd{gap:12px}.iv .no{font-size:17px}}";
-function invPrint(o,x){var html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5"><title>'+invNo(o.inv.no)+'</title><style>'+INVCSS+'</style></head><body><button class="np" onclick="print()" style="font:inherit;padding:8px 18px;margin-bottom:12px">🖨️ طباعة / حفظ PDF</button>'+invBody(o,x)+'</body></html>';var url=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));var w=window.open(url,"_blank");if(!w){toast("المتصفح منع النافذة، اسمح بالنوافذ المنبثقة");return}}
+function invPrint(o,x){var html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5"><title>'+invNo(o.inv.no)+'</title><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><style>'+INVCSS+'</style></head><body><button class="np" onclick="print()" style="font:inherit;padding:8px 18px;margin-bottom:12px">🖨️ طباعة / حفظ PDF</button>'+invBody(o,x)+'</body></html>';var url=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));var w=window.open(url,"_blank");if(!w){toast("المتصفح منع النافذة، اسمح بالنوافذ المنبثقة");return}}
 function myInv(i){var o=(S.hist||[])[i];if(o&&o.inv)invPrint(o,{shop:1})}
 
 
@@ -1923,7 +1923,11 @@ function pkgMedian(c){
  if(!l.length)return 0;return l[Math.floor(l.length/2)];
 }
 function pkgKey(p){return String(p&&p.n||"").replace(/\s+/g," ").trim()}
-function pkgTotal(l){return l.reduce(function(s,p){return s+(+p.p||0)},0)}
+var PKGQ={};
+function pkgMoq(p){var m=+((p&&p.m)||0)||MOQ[p.c]||1;return Math.max(1,Math.floor(m))}
+function pkgQ(p){var q=Math.floor(+PKGQ[p.id]||0);return q>0?Math.max(pkgMoq(p),q):pkgMoq(p)}
+function pkgLine(p){return (+p.p||0)*pkgQ(p)}
+function pkgTotal(l){return l.reduce(function(s,p){return s+pkgLine(p)},0)}
 function pkgHtml(list,title,sub,note){
  var tot=pkgTotal(list),pct=pkgDisc(list.length),off=Math.round(tot*pct),price=tot-off;
  var free=tot>=PKG_FREESHIP;
@@ -1931,7 +1935,7 @@ function pkgHtml(list,title,sub,note){
  var ids=list.map(function(p){return p.id}).join(",");
  return '<div class="ohc" style="margin-bottom:12px">'+
   '<div class="r"><b>'+esc(title)+'</b><span class="st">'+esc(badge)+'</span></div>'+
-  '<ul class="ol">'+list.map(function(p){return '<li><span>'+esc(p.n)+' <small style="color:var(--mut)">· '+esc(pkgCatName(p.c))+'</small></span><b>'+fmt(p.p)+'</b></li>'}).join("")+'</ul>'+
+  '<ul class="ol">'+list.map(function(p){var q=pkgQ(p);return '<li><span>'+esc(p.n)+(q>1?' <b style="color:var(--c1)">× '+q.toLocaleString("ar-EG")+'</b>':'')+' <small style="color:var(--mut)">· '+esc(pkgCatName(p.c))+'</small></span><b>'+fmt(pkgLine(p))+'</b></li>'}).join("")+'</ul>'+
   (note?'<p style="margin:6px 0 0;font-size:12.5px;color:var(--mut)">'+esc(note)+'</p>':"")+
   '<div style="margin-top:10px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap">'+
    '<b style="font-size:18px;white-space:nowrap">'+fmt(price)+'</b>'+
@@ -1980,6 +1984,26 @@ function pkgs(){
  oOpen(html);
 }
 /* باكدج الميزانية: تغطية كل الأقسام الأول (منتج واحد من كل قسم)، وبعدها يكمّل بالأولوية */
+/* الكمية بتتحسب من الميزانية: نوزّع الفلوس على الأصناف بنسبة تكلفتها، ونضبط لحد ما تدخل في الميزانية،
+   وبعدين نزوّد على الأرخص اللي لسه ينفع. مفيش رقم كمية ثابت في الكود. */
+function pkgScale(list,budget){
+ PKGQ={};
+ if(!list||!list.length)return 0;
+ var base=0;list.forEach(function(p){base+=(+p.p||0)*pkgMoq(p)});
+ if(base>0&&budget>base){var mult=budget/base;list.forEach(function(p){PKGQ[p.id]=Math.max(pkgMoq(p),Math.round(pkgMoq(p)*mult))})}
+ var tot=pkgTotal(list),g=0;
+ while(tot>budget&&g++<600){
+  var idx=-1;list.forEach(function(p,i){if(pkgQ(p)>pkgMoq(p)&&(idx<0||pkgLine(p)>pkgLine(list[idx])))idx=i});
+  if(idx<0)break;PKGQ[list[idx].id]=pkgQ(list[idx])-1;tot=pkgTotal(list);
+ }
+ g=0;
+ while(g++<600){
+  var best=-1,cheap=0;
+  list.forEach(function(p,i){if((+p.p||0)>0&&(!cheap||p.p<cheap)&&tot+p.p<=budget){best=i;cheap=p.p}});
+  if(best<0)break;PKGQ[list[best].id]=pkgQ(list[best])+1;tot=pkgTotal(list);
+ }
+ return tot;
+}
 function pkgBudgetPlan(budget){
  var cats=pkgCats(),cheapest=cats.map(pkgCheapestIn).filter(Boolean);
  var coverCost=pkgTotal(cheapest),out=[],covered=[],missed=[],spend=0;
@@ -1987,6 +2011,7 @@ function pkgBudgetPlan(budget){
   cheapest.slice().sort(function(a,b){return a.p-b.p}).forEach(function(p){
    if(spend+p.p<=budget){out.push(p);covered.push(p.c);spend+=p.p}else missed.push(p.c);
   });
+  spend=pkgScale(out,budget);
   return {list:out,covered:covered,missed:missed,coverCost:coverCost,spend:spend,short:true};
  }
  var per=Math.floor(budget/cats.length),usedName={};
@@ -2007,8 +2032,9 @@ function pkgBudgetPlan(budget){
    if(out.length>=cap)return;
    if((perCat[p.c]||0)>=2)return;
    if(usedName[pkgKey(p)])return;
-   if(spend+p.p<=budget){out.push(p);usedName[pkgKey(p)]=1;perCat[p.c]=(perCat[p.c]||0)+1;spend+=p.p}
+   if(spend+p.p<=Math.max(budget*0.55,coverCost)){out.push(p);usedName[pkgKey(p)]=1;perCat[p.c]=(perCat[p.c]||0)+1;spend+=p.p}
   });
+ spend=pkgScale(out,budget);
  return {list:out,covered:covered,missed:[],coverCost:coverCost,spend:spend,short:false};
 }
 function pkgBudget(){
@@ -2021,13 +2047,13 @@ function pkgBudget(){
  }
  var note=plan.short
   ? 'غطّى '+plan.covered.length.toLocaleString("ar-EG")+' قسم من '+pkgCats().length.toLocaleString("ar-EG")+'. فات: '+plan.missed.map(pkgCatName).join("، ")+'. أقل ميزانية تغطي كل الأقسام '+fmt(plan.coverCost)+'.'
-  : 'غطّى '+plan.covered.length.toLocaleString("ar-EG")+' قسم كاملين، وفاضل '+fmt(Math.max(0,v-pkgTotal(plan.list)))+' من ميزانيتك.';
+  : 'غطّى '+plan.covered.length.toLocaleString("ar-EG")+' قسم كاملين، والكميات متظبطة على ميزانيتك — فاضل '+fmt(Math.max(0,v-pkgTotal(plan.list)))+'.';
  out.innerHTML=pkgHtml(plan.list,"باكدج بميزانية "+fmt(v),"المجموع "+fmt(plan.spend),note)
   +'<button class="more" data-pkgs="1" style="margin-top:6px">رجوع للباكدجات الجاهزة</button>';
 }
 function pkgAdd(ids){
  var n=0,ok=[];
- (ids||"").split(",").forEach(function(id){var p=byId(+id);if(p&&add(+id,1)){n++;ok.push(+id)}});
+ (ids||"").split(",").forEach(function(id){var p=byId(+id);if(p&&add(+id,pkgQ(p))){n++;ok.push(+id)}});
  if(n){S.pkg={ids:ok,at:Date.now()};save();
   var pct=pkgDisc(ok.length);
   toast("اتضاف "+n.toLocaleString("ar-EG")+" صنف للسلة"+(pct?" — خصم الباكدج "+Math.round(pct*100)+"٪":""));
@@ -2038,7 +2064,7 @@ function pkgShare(ids,title){
  if(!list.length)return;
  var tot=pkgTotal(list),pct=pkgDisc(list.length),off=Math.round(tot*pct),price=tot-off;
  var txt="*"+String(title||"باكدج")+"* من العمدة\n"+
-  list.map(function(p){return "• "+p.n+" — "+fmt(p.p)}).join("\n")+
+  list.map(function(p){return "• "+p.n+" × "+pkgQ(p).toLocaleString("ar-EG")+" قطعة = "+fmt(pkgLine(p))}).join("\n")+
   "\n\nالسعر: "+fmt(price)+(off?" (بدل "+fmt(tot)+" — وفّرت "+fmt(off)+")":"")+
   (tot>=PKG_FREESHIP?"\nشحن مجاني":"")+
   "\nاطلبه من: "+location.origin;
