@@ -101,6 +101,10 @@ const DS={};let SNAPB=null;let ADMW=0;
    وبعدها التعديل نفسه، فالمتجر بيفضل شايف كل المنتجات وأي تعديل بيظهر فورًا */
 const snapSeedBatch=b=>{if(!SNAPB)return; (C.products||[]).forEach(p=>{const x=Object.assign({},p);delete x._id;if(!(+x.id>0))return;b.set(DB.doc("products/"+x.id),x,{merge:true})})};
 const snapSeed=()=>{if(!SNAPB)return Promise.resolve();const b=DB.batch();snapSeedBatch(b);return b.commit().then(()=>{SNAPB=null;try{warnUpd()}catch(e){}})};
+/* تجهيز تلقائي: أول ما كولكشن المنتجات يبان فاضي، بنكتب الكتالوج في قاعدة البيانات مرة واحدة،
+   وبعدها الشغل كله من قاعدة البيانات عادي — من غير أي تنبيه تقني للمستخدم */
+let SEEDED=0;
+const autoSeedProd=()=>{if(SEEDED||!SNAPB)return Promise.resolve(false);SEEDED=1;return snapSeed().then(()=>{try{bumpPV()}catch(e){};try{alog("product","تجهيز المنتجات في قاعدة البيانات ("+N((C.products||[]).length)+" منتج)")}catch(e){};try{flush()}catch(e){};try{inv("products")}catch(e){};setTimeout(()=>{try{refresh()}catch(e){}},80);return true}).catch(()=>false)};
 const more=n=>{if(!DB)return;let q=DB.collection(n);if(ORDERED[n])q=q.orderBy("createdAt","desc");if(DS[n])q=q.startAfter(DS[n]);q=q.limit(LIM[n]||100);
  q.get().then(s=>{if(!s.size){toast("مفيش المزيد");return}const l=[];s.forEach(d=>{const x=d.data();x._id=d.id;l.push(x)});DS[n]=s.docs[s.docs.length-1]||null;C[n]=(C[n]||[]).concat(l);
   if(n=="products"){l.forEach(catFix);C[n].sort((a,b)=>a.id-b.id);l.forEach(p=>PMAP[p.id]=p);pcSave()}
@@ -109,7 +113,7 @@ const ld=n=>{
  if(n=="settings")return DB.doc("settings/main").get().then(d=>{C.settings=d.exists?d.data():{};if(C.settings.cats){useCats(C.settings.cats);(C.products||[]).forEach(catFix)}delete ERR[n]}).catch(e=>{C.settings=C.settings||{};ERR[n]=e.code||"err"}).then(()=>{LT[n]=Date.now()});
  let q=DB.collection(n);if(ORDERED[n])q=q.orderBy("createdAt","desc");if(LIM[n])q=q.limit(LIM[n]);
  return q.get().then(s=>{DS[n]=s.docs[s.docs.length-1]||null;const l=[];s.forEach(d=>{const x=d.data();x._id=d.id;l.push(x)});C[n]=l;delete ERR[n];
-  if(n=="products"&&!l.length){return useSnap()}
+  if(n=="products"&&!l.length){return useSnap().then(()=>autoSeedProd()).catch(()=>{})}
   if(n=="products"){l.forEach(catFix);l.sort((a,b)=>a.id-b.id);PMAP={};l.forEach(p=>PMAP[p.id]=p);pcSave();SNAPB=null}
   if(n=="costs"){CM={};l.forEach(x=>{if(typeof x.c=="number")CM[x._id]=x.c})}
  }).catch(e=>{if(n=="products"){return useSnap().catch(()=>{C[n]=C[n]||[];ERR[n]=e.code||e.message||"err"})}C[n]=C[n]||[];ERR[n]=e.code||e.message||"err"}).then(()=>{LT[n]=Date.now();try{warnUpd()}catch(e){}})};
@@ -206,7 +210,6 @@ const authOK=()=>{try{return !!(window.firebase&&firebase.auth&&firebase.auth().
 /* شريط بيقول صريح إن اللي معروض مش من قاعدة البيانات، وقفل بيمنع أي تعديل من غير جلسة */
 const warnUpd=()=>{const w=$("ax-warn");if(!w)return;
  if(!authOK()){w.innerHTML='<b>الجلسة انتهت.</b> التعديلات مش هتتحفظ. سجّل الدخول تاني.';w.hidden=false;return}
- if(SNAPB){w.innerHTML='<b>المنتجات دي معروضة من نسخة الكتالوج الثابتة (catalog.json) لأن قاعدة البيانات لسه فاضية.</b> أول تعديل من هنا هيكتب الكتالوج كله في قاعدة البيانات، وبعدها التعديلات بتتحفظ عادي.';w.hidden=false;return}
  w.hidden=true;w.innerHTML=''};
 const authGate=()=>{const a=$("adm");if(!a||a.hidden)return;const old=$("ax-lock");if(authOK()){if(old)old.remove();return}
  if(old)return;const d=document.createElement("div");d.id="ax-lock";d.className="ax-lock";
