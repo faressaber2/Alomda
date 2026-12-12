@@ -2300,10 +2300,13 @@ if(!DB){var _s0=Object.keys(S.cart).map(function(id){var p=byId(id);return{id:p.
 if(!ME){toast("سجّل دخولك الأول عشان الطلب يوصل للإدارة");return}
 S.shop={n:n,p:ph,c:c};S.last=JSON.parse(JSON.stringify(S.cart));save();var t=tot(),done=false,snap=Object.keys(S.cart).map(function(id){var p=byId(id);return{id:p.id,n:p.n,q:S.cart[id],price:p.p}});
 if(b){b.disabled=true;b.textContent="جاري الإرسال…"}
-function doSend(){var tm=setTimeout(function(){fin("",true)},20000);
-saveOrder(t,nt).then(function(ref){clearTimeout(tm);fin(ref.id,false)}).catch(function(){clearTimeout(tm);if(done)return;done=true;if(b){b.disabled=false;b.textContent="أرسل الطلب"}waOrder(n,ph,c,nt,snap,t)})}
+function doSend(){var ref=DB.collection("orders").doc(),pl=orderPayload(ref,t,nt);
+ pendAdd({id:ref.id,uid:ME.uid,at:Date.now(),payload:pl});
+ fin(ref.id,false);
+ try{flushPend()}catch(e){}}
 function fin(id,slow){if(done)return;done=true;S.usePts=false;S.pkg=null;S.cpn="";addHist({id:id||("L"+Date.now()),t:Date.now(),cpn:(t.cpn?t.cpn.code:""),items:snap,total:t.all,sub:t.sub,disc:(+t.ds||0)+(+t.cds||0)+(+t.pkgDs||0)+(+t.pts||0),ship:t.ship,paid:0,status:"new"});S.cart={};save();render();if(slow){closeSheet();toast("الاتصال ضعيف — الطلب هيوصل أول ما النت يرجع، ماتبعتوش تاني")}else okSheet(id,+t.earn||0)}
-if(t.cpn){cpnCheckNow(t.cpn,t.sub,function(r){if(r){S.cpn="";try{save()}catch(e){}if(b){b.disabled=false;b.textContent="أرسل الطلب"}toast(r);try{closeSheet();render()}catch(e){}return}doSend()})}else{doSend()}}
+if(t.cpn){var answered=0,ct=setTimeout(function(){if(answered)return;answered=1;doSend()},2500);
+ cpnCheckNow(t.cpn,t.sub,function(r){if(answered)return;answered=1;clearTimeout(ct);if(r){S.cpn="";try{save()}catch(e){}if(b){b.disabled=false;b.textContent="أرسل الطلب"}toast(r);try{closeSheet();render()}catch(e){}return}doSend()})}else{doSend()}}
 function okSheet(id,pts){var ln=(+pts>0)?'<div style="margin-top:10px;font-size:13px;font-weight:700;color:var(--mut)">⭐ هتاخد '+(+pts).toLocaleString("ar-EG")+' نقطة في رصيدك بعد ما الطلب يتسلم</div>':'';$("#sheet").innerHTML='<div class="empty" style="padding:24px 8px"><div style="font-size:56px">✅</div><b>تم إرسال طلبك</b>وصل للوحة الإدارة وهنتواصل معاك لتأكيده.<br><small>رقم الطلب '+esc("#"+String(id).slice(-5).toUpperCase())+'</small>'+ln+'<br><button data-tab="home">تمام</button></div>';$("#ov").classList.add("show");$("#sheet").classList.add("show")}
 
 /* Firebase: املا بيانات مشروعك */
@@ -2438,11 +2441,28 @@ if(!DB||!AU){toast("مفيش اتصال بقاعدة البيانات، جرّب
 if(!ME){toast("سجّل دخولك الأول عشان الطلب يوصل للإدارة");AUTHV=true;GUEST=false;render(1);scrollTo(0,0);return}
 var b=$("[data-gsend]");if(b){b.disabled=true;b.textContent="جاري الإرسال…"}
 DB.collection("gedia").add({uid:ME.uid,name:n,phone:nz(p),city:c,plan:pl.k,price:pl.pr,note:nt,status:"new",createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(function(ref){if(b){b.disabled=false;b.textContent="ابعت الطلب"}["#gn","#gp","#gc2","#gm"].forEach(function(k){var e=$(k);if(e)e.value=""});RQ.gedia={id:ref.id,status:"new",plan:pl.k,price:pl.pr,createdAt:{seconds:Math.floor(Date.now()/1000)}};RQD.gedia=ME.uid;RQERR.gedia=0;render();doneSheet("وصل طلب مكنة جيديا","اتسجل في لوحة الإدارة وهنتواصل معاك.","رقم الطلب #"+String(ref.id).slice(-5).toUpperCase())}).catch(function(e){if(b){b.disabled=false;b.textContent="ابعت الطلب"}toast(e&&e.code=="permission-denied"?"الطلب مش بيتسجل دلوقتي، جرّب تاني بعد شوية":"الطلب ماتبعتش، اتأكد من النت وجرّب تاني")})}
-function saveOrder(t,nt){var ref=DB.collection("orders").doc();return ref.set({uid:ME.uid,shop:S.shop,items:Object.keys(S.cart).map(function(id){var p=byId(id);return{id:p.id,n:p.n,q:S.cart[id],price:p.p}}),sub:t.sub,disc:t.ds+(t.cds||0)+(t.pts||0)+(t.pkgDs||0),cds:t.cds||0,pkgPct:(t.pkgPct||0),pkgDs:(t.pkgDs||0),ptsU:(t.pts?Math.round(t.pts/Math.max(1,PTS.val)):0),ptsD:(t.pts||0),ptsE:(t.earn||0),ptsA:0,ptsR:0,cpn:(t.cpn?t.cpn.code:""),cpnUse:(t.cpn?{code:t.cpn.code,at:Date.now(),uid:ME.uid,phone:(ME.s&&ME.s.phone)||(S.shop&&S.shop.p)||"",type:t.cpn.type||"pct",val:t.cpn.val||0,cds:t.cds||0}:null),ship:t.ship,total:t.all,note:nt,status:"new",inv:{no:"#"+String(ref.id).slice(-5).toUpperCase(),at:Date.now(),by:(ME.s&&ME.s.name)||"الموقع"},createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){
- /* النقاط بتتضاف لما الطلب يخلص (من لوحة الإدارة) — هنا بنخصم النقاط المستخدمة بس */
- var used=(t.pts?Math.round(t.pts/Math.max(1,PTS.val)):0);
- if(used)ptsMove(-used);
- return ref})}
+function orderPayload(ref,t,nt){return {uid:ME.uid,shop:S.shop,items:Object.keys(S.cart).map(function(id){var p=byId(id);return{id:p.id,n:p.n,q:S.cart[id],price:p.p}}),sub:t.sub,disc:t.ds+(t.cds||0)+(t.pts||0)+(t.pkgDs||0),cds:t.cds||0,pkgPct:(t.pkgPct||0),pkgDs:(t.pkgDs||0),ptsU:(t.pts?Math.round(t.pts/Math.max(1,PTS.val)):0),ptsD:(t.pts||0),ptsE:(t.earn||0),ptsA:0,ptsR:0,cpn:(t.cpn?t.cpn.code:""),cpnUse:(t.cpn?{code:t.cpn.code,at:Date.now(),uid:ME.uid,phone:(ME.s&&ME.s.phone)||(S.shop&&S.shop.p)||"",type:t.cpn.type||"pct",val:t.cpn.val||0,cds:t.cds||0}:null),ship:t.ship,total:t.all,note:nt,status:"new",inv:{no:"#"+String(ref.id).slice(-5).toUpperCase(),at:Date.now(),by:(ME.s&&ME.s.name)||"الموقع"}}}
+/* ===== طابور الطلبات: التأكيد فورًا من الجهاز والرفع للسيرفر في الخلفية ===== */
+var PENDK="omda-pend";
+function pendList(){try{return JSON.parse(localStorage.getItem(PENDK)||"[]")||[]}catch(e){return []}}
+function pendSave(a){try{localStorage.setItem(PENDK,JSON.stringify(a))}catch(e){}}
+function pendAdd(o){var a=pendList().filter(function(x){return x.id!==o.id});a.push(o);pendSave(a);return o}
+function pendDel(id){pendSave(pendList().filter(function(x){return x.id!==id}))}
+var PENDBUSY=0,PENDTRIES={};
+function pendSend(x){var pl=Object.assign({},x.payload,{createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+ return DB.doc("orders/"+x.id).set(pl).then(function(){
+  if(x.payload&&x.payload.ptsU&&!x.ptsDone){try{ptsMove(-x.payload.ptsU)}catch(e){}}
+  PENDTRIES[x.id]=0;pendDel(x.id);try{loadHist()}catch(e){}
+ }).catch(function(e){var n=(PENDTRIES[x.id]||0)+1;PENDTRIES[x.id]=n;if(n===3){try{toast("الطلب لسه بيرفع للسيرفر — هنحاول تاني لحد ما يوصل")}catch(_){}}throw e})}
+function flushPend(){if(PENDBUSY||!DB||!AU||!AU.currentUser||!ME||!ME.uid)return Promise.resolve(0);
+ var a=pendList().filter(function(x){return x.uid===ME.uid});
+ if(!a.length)return Promise.resolve(0);
+ PENDBUSY=1;
+ return a.reduce(function(p,x){return p.then(function(){return pendSend(x).catch(function(){})})},Promise.resolve()).then(function(){PENDBUSY=0;return a.length},function(){PENDBUSY=0})}
+setInterval(function(){try{flushPend()}catch(e){}},20000);
+addEventListener("online",function(){try{flushPend()}catch(e){}});
+function saveOrder(t,nt){var ref=DB.collection("orders").doc(),pl=orderPayload(ref,t,nt);pendAdd({id:ref.id,uid:ME.uid,at:Date.now(),payload:pl});
+ return DB.doc("orders/"+ref.id).set(Object.assign({},pl,{createdAt:firebase.firestore.FieldValue.serverTimestamp()})).then(function(){pendDel(ref.id);var used=(t.pts?Math.round(t.pts/Math.max(1,PTS.val)):0);if(used)ptsMove(-used);return ref})}
 document.addEventListener("click",function(e){var t=e.target.closest("button,[data-open]");if(!t)return;var d=t.dataset;
 if(d.more){HL+=12;$("#g").innerHTML=homeGrid()}else if(d.tab){if((d.tab=="gedia"||d.tab=="fawry")&&MKBN[S.tab])MKB=S.tab;go(d.tab)}else if(d.add)add(+d.add);else if(d.fav)fav(+d.fav);else if(d.open)openSheet(+d.open);else if(d.sub){var sb0=document.querySelector(".subs"),sx=sb0?sb0.scrollLeft:0;S.sub=d.sub=="*"?"":d.sub;render();var sb1=document.querySelector(".subs");if(sb1){sb1.scrollLeft=sx;var on1=sb1.querySelector(".on");if(on1&&on1.scrollIntoView)on1.scrollIntoView({inline:"nearest",block:"nearest"})}}else if(d.cat){S.cat=d.cat;S.sub="";S.tab="cats";render();scrollTo(0,0)}
 else if(d.rm){delete S.cart[d.rm];save();render()}else if(d.qa)cartStep(+d.qa,1);else if(d.qm)cartStep(+d.qm,-1);else if(d.inv){myInv(+d.inv)}
