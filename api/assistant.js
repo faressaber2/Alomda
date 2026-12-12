@@ -170,13 +170,18 @@ const CAT_WORDS = {
 const egp = (n) => Number(n || 0).toLocaleString('en-US') + ' ج.م';
 
 function bestProduct(q, list) {
-  const qt = q.split(' ').filter((w) => w.length >= 3);
+  const qt = q.split(' ').filter((w) => w.length >= 3 || /^\d{1,3}$/.test(w));
   let best = null;
   let bestScore = 0;
   for (const p of list) {
     const name = AR_NORM(p.name);
     let score = 0;
-    for (const w of qt) if (name.includes(w)) score += w.length >= 5 ? 2 : 1;
+    for (const w of qt) {
+      if (!name.includes(w)) continue;
+      if (/^\d{1,3}$/.test(w)) score += 3;      // رقم في الاسم (٦٥ وات، ٣ متر) بيفرّق كتير
+      else if (w.length >= 5) score += 2;
+      else score += 1;
+    }
     if (score > bestScore) { bestScore = score; best = p; }
   }
   return bestScore >= 2 ? best : null;
@@ -202,7 +207,7 @@ function localAnswer(message, products, store) {
   const wantsShip = /(شحن|توصيل|مجاني)/.test(q);
   const wantsMin = /(اقل|حد ادني)/.test(q);
   const wantsPrice = /(بكام|بكم|سعر|كام)/.test(q);
-  const wantsStock = /(متوفر|موجود|متاح|مخزون|الكميه)/.test(q);
+  const wantsStock = /(متوفر|موجود|متاح|مخزون|الكميه|عندكم|فيه|بتبيعوا|بتشتغلوا|في عندكم)/.test(q);
   const wantsCheap = /(ارخص|اقل سعر|اوفر)/.test(q);
   const wantsPolicy = /(ضمان|استرجاع|ارجاع|استبدال)/.test(q);
 
@@ -226,27 +231,35 @@ function localAnswer(message, products, store) {
 
   if (!list.length) return null;
 
-  // أرخص صنف في قسم
-  const cat = catOf(q);
-  if (cat && (wantsCheap || wantsPrice || wantsStock)) {
-    const inCat = list.filter((p) => p.category === cat);
-    if (inCat.length) {
-      const p = inCat.slice().sort((a, b) => (+a.price || 0) - (+b.price || 0))[0];
-      const moq = +p.moq || 1;
-      const reply = (wantsCheap ? 'أرخص ' : 'أقرب ') + p.name + ': ' + egp(p.price) + ' للقطعة، أقل كمية ' + moq + ' قطعة.';
-      return { reply, products: [p.id], handoff: '' };
+  // «أرخص» + قسم = أرخص صنف في القسم ده بالتحديد
+  if (wantsCheap && cat) {
+    const inC = list.filter((x) => x.category === cat);
+    if (inC.length) {
+      const c3 = inC.slice().sort((a, b) => (+a.price || 0) - (+b.price || 0))[0];
+      return { reply: 'أرخص ' + c3.name + ': ' + egp(c3.price) + ' للقطعة، أقل كمية ' + (+c3.moq || 1) + ' قطعة.', products: [c3.id], handoff: '' };
     }
   }
 
   // سعر/مخزون منتج معيّن
   const p = bestProduct(q, list);
-  if (p && (wantsPrice || wantsStock)) {
+  if (p && (wantsPrice || wantsStock || /(بكام|سعر|كام|متاح|موجود|عندكم)/.test(q) || q.split(' ').length <= 6)) {
     const moq = +p.moq || 1;
     const stock = Number(p.stock);
     const bits = [p.name + ': ' + egp(p.price) + ' للقطعة', 'أقل كمية ' + moq + ' قطعة'];
     if (Number.isFinite(stock) && stock > 0) bits.push('المتاح ' + stock + ' قطعة');
     const reply = bits.join('، ') + '. تحب أضيفه للسلة؟';
     return { reply, products: [p.id], handoff: '' };
+  }
+
+  // مفيش منتج معيّن اتطابق: نجيب أرخص صنف في القسم المذكور
+  if (cat) {
+    const inCat = list.filter((p2) => p2.category === cat);
+    if (inCat.length) {
+      const c2 = inCat.slice().sort((a, b) => (+a.price || 0) - (+b.price || 0))[0];
+      const moq2 = +c2.moq || 1;
+      const reply2 = (wantsCheap ? 'أرخص ' : 'أقرب ') + c2.name + ': ' + egp(c2.price) + ' للقطعة، أقل كمية ' + moq2 + ' قطعة.';
+      return { reply: reply2, products: [c2.id], handoff: '' };
+    }
   }
 
   return null;
