@@ -32,12 +32,35 @@
       "src": "icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
   ],
   "display_override": [
     "fullscreen",
     "standalone",
     "browser"
+  ],
+  "screenshots": [
+    {
+      "src": "store/play/01-home.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "الرئيسية"
+    },
+    {
+      "src": "store/play/02-cats.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "الأقسام"
+    },
+    {
+      "src": "store/play/04-cart.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "السلة"
+    }
   ]
 }
