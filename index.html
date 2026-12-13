@@ -1358,7 +1358,8 @@ function bootCatalog(){var _bd=false;
 function skCards(n){var h="";while(n--)h+='<div class="skc" aria-hidden="true"><i class="sk sk-a"></i><i class="sk sk-h3"></i><i class="sk sk-pr"></i><i class="sk sk-moq"></i><i class="sk sk-btn"></i></div>';return h}
 /* ===== تحميل الصور تدريجيًا: spinner على الكارت لحد ما الصورة توصل ===== */
 function lz(){var im=document.querySelectorAll("#view img");
- for(var i=0;i<im.length;i++){var x=im[i];if(x.getAttribute("data-lz"))continue;x.setAttribute("data-lz","1");x.setAttribute("loading","lazy");x.setAttribute("decoding","async");
+ for(var i=0;i<im.length;i++){var x=im[i];if(x.getAttribute("data-lz"))continue;x.setAttribute("data-lz","1");if(!x.getAttribute("loading"))x.setAttribute("loading","lazy");if(!x.getAttribute("decoding"))x.setAttribute("decoding","async");
+  if(!x.getAttribute("fetchpriority")){var rr=x.getBoundingClientRect();x.setAttribute("fetchpriority",(rr.top<innerHeight&&rr.bottom>0)?"high":"low")}
   var done=function(){var a=this.closest?this.closest(".art, .cimg, .pv-img"):null;this.classList.add("ok");if(a)a.classList.add("ok")};
   if(x.complete&&x.naturalWidth>0){done.call(x)}else{x.addEventListener("load",done,{once:true});x.addEventListener("error",done,{once:true})}}
  var ar=document.querySelectorAll("#view .art");for(var j=0;j<ar.length;j++){if(!ar[j].querySelector("img"))ar[j].classList.add("ok")}}
@@ -1442,7 +1443,14 @@ function save(){try{localStorage.setItem(ukey(ME?ME.uid:LASTUID),JSON.stringify(
 var $=function(s){return document.querySelector(s)};
 var fmt=function(n){return n.toLocaleString("ar-EG")+" ج.م"};
 var PH={1:"1638803782506-d975a6809f43",2:"1579675397338-7a83f91a51e7",3:"1706275399494-fb26bbc5da63",4:"1535157412991-2ef801c1748b",5:"1521372557841-004496c23b26",6:"1753567193665-d8d20a67aba5",7:"1788002075886-be9f1ec4855a",8:"1575543419095-0b090628213f",9:"1678930427302-381e63fbe826",10:"1575311373937-040b8e1fd5b6",11:"1694173966355-6a8048f91769",12:"1691256676376-357c3aa66c89"};
-var pic=function(p,w){w=w||500;var u=p.img||(PH[p.id]?"https://images.unsplash.com/photo-"+PH[p.id]+"?auto=format&fit=crop&w="+w+"&h="+w+"&q=80":"");if(!u){try{var _cc=CATS.filter(function(x){return x[0]==p.c})[0];if(_cc)u=_cc[3]||CIMG[_cc[0]]||""}catch(e){}}if(u&&/^https:\/\/res\.cloudinary\.com\/[^\/]+\/image\/upload\/(?![a-z]{1,3}_[^\/]*\/)/.test(u))u=u.replace("/image/upload/","/image/upload/f_auto,q_auto:good,c_fill,ar_1:1,w_"+w+"/");return u?'<img src="'+esc(u)+'" alt="'+esc(p.n)+'" width="'+w+'" height="'+w+'" decoding="async">':""};var picFull=function(p){var u=p.img||(PH[p.id]?"https://images.unsplash.com/photo-"+PH[p.id]+"?auto=format&fit=max&w=1200&h=1200&q=88":"");return u?'<img src="'+esc(u)+'" alt="'+esc(p.n)+'" decoding="async">':""};
+var pic=function(p,w){w=w||500;var u=p.img||(PH[p.id]?"https://images.unsplash.com/photo-"+PH[p.id]+"?auto=format&fit=crop&w="+w+"&h="+w+"&q=80":"");if(!u){try{var _cc=CATS.filter(function(x){return x[0]==p.c})[0];if(_cc)u=_cc[3]||CIMG[_cc[0]]||""}catch(e){}}
+ if(u&&/^https:\/\/res\.cloudinary\.com\/[^\/]+\/image\/upload\/(?![a-z]{1,3}_[^\/]*\/)/.test(u)){var mk=function(wd){return u.replace("/image/upload/","/image/upload/f_auto,q_auto:good,c_fill,ar_1:1,w_"+wd+"/")};var ss=[180,240,360,540].map(function(wd){return mk(wd)+" "+wd+"w"}).join(",");
+  return '<img src="'+esc(mk(400))+'" srcset="'+esc(ss)+'" sizes="(max-width:520px) 46vw, 210px" alt="'+esc(p.n)+'" width="400" height="400" loading="lazy" decoding="async">'}
+ return u?'<img src="'+esc(u)+'" alt="'+esc(p.n)+'" width="'+w+'" height="'+w+'" loading="lazy" decoding="async">':""};
+var picFull=function(p){var u=p.img||(PH[p.id]?"https://images.unsplash.com/photo-"+PH[p.id]+"?auto=format&fit=max&w=1200&h=1200&q=88":"");if(!u)return"";
+ if(/^https:\/\/res\.cloudinary\.com\/[^\/]+\/image\/upload\/(?![a-z]{1,3}_[^\/]*\/)/.test(u)){var mk=function(wd){return u.replace("/image/upload/","/image/upload/f_auto,q_auto:best,c_fill,ar_1:1,w_"+wd+"/")};var ss=[640,900,1200].map(function(wd){return mk(wd)+" "+wd+"w"}).join(",");
+  return '<img src="'+esc(mk(900))+'" srcset="'+esc(ss)+'" sizes="100vw" alt="'+esc(p.n)+'" decoding="async" fetchpriority="high">'}
+ return '<img src="'+esc(u)+'" alt="'+esc(p.n)+'" decoding="async" fetchpriority="high">'};
 var SHAREICON='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg>';
 function galList(p){var a=[];if(p&&Array.isArray(p.imgs))a=p.imgs.filter(function(u){return typeof u=="string"&&u});if(p&&p.img&&a.indexOf(p.img)<0)a.unshift(p.img);return a}
 function galHTML(p){var L=galList(p),inner=L.length>1?'<div class="gal" id="gal">'+L.map(function(u){return '<img src="'+esc(u)+'" alt="'+esc(p.n)+'" decoding="async">'}).join("")+'</div><div class="gald" id="gald">'+L.map(function(_,i){return '<i'+(i?'':' class="on"')+'></i>'}).join("")+'</div>':'<div class="big" style="--h:'+p.h+'">'+picFull(p)+'</div>';
