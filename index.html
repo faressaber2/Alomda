@@ -1145,6 +1145,24 @@ body.pvp #app,body.pvp #view{padding:0}
 .pv-bar{position:fixed;bottom:0;inset-inline:0;z-index:35;display:flex;gap:10px;align-items:center;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--surf) 94%,transparent);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border-top:1px solid var(--ln)}
 .pv-bar .cta{flex:1;background:var(--ac);color:var(--acink);padding:14px;font-size:16px;border:0;border-radius:16px;font-weight:700;cursor:pointer}
 .pv-bar .cta:disabled{opacity:.5}
+/* ===== لوك زجاجي (فروستد) للأسطح ===== */
+.card,.tile,.row,.sum,.list,.pill,.fav,.chips button,.pal,.info>div,.prog,.search input,.pv-chip,.pv-desc,.ohc,.fld,.sug,.csm{
+ -webkit-backdrop-filter:blur(18px) saturate(165%)!important;
+ backdrop-filter:blur(18px) saturate(165%)!important;
+}
+.card,.tile,.row,.sum,.list,.pill,.fav,.chips button,.pal,.info>div,.prog,.search input,.pv-chip,.pv-desc,.ohc,.fld{
+ background-color:color-mix(in srgb,var(--surf) 54%,transparent)!important;
+ border:1px solid color-mix(in srgb,var(--surf) 72%,var(--c1) 12%)!important;
+ box-shadow:0 8px 26px color-mix(in srgb,var(--c1) 13%,transparent),inset 0 1px 0 rgba(255,255,255,.65)!important;
+}
+.top{background:color-mix(in srgb,var(--bg) 42%,transparent);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border-radius:0 0 20px 20px;margin:0 -8px;padding-inline:10px}
+.top .pill{background-color:color-mix(in srgb,var(--surf) 62%,transparent)!important}
+#sheet{background:color-mix(in srgb,var(--surf) 72%,transparent)!important;-webkit-backdrop-filter:blur(26px) saturate(170%)!important;backdrop-filter:blur(26px) saturate(170%)!important}
+.pv-bar{background:color-mix(in srgb,var(--surf) 66%,transparent)!important}
+.dock>div{background:color-mix(in srgb,var(--surf) 56%,transparent)!important;-webkit-backdrop-filter:blur(24px) saturate(180%)!important;backdrop-filter:blur(24px) saturate(180%)!important;border:1px solid color-mix(in srgb,var(--surf) 74%,var(--c1) 12%)!important}
+:root[data-m="dark"] .card,:root[data-m="dark"] .tile,:root[data-m="dark"] .row,:root[data-m="dark"] .sum,:root[data-m="dark"] .list,:root[data-m="dark"] .pill,:root[data-m="dark"] .fav,:root[data-m="dark"] .chips button,:root[data-m="dark"] .pal,:root[data-m="dark"] .info>div,:root[data-m="dark"] .prog,:root[data-m="dark"] .search input,:root[data-m="dark"] .pv-chip,:root[data-m="dark"] .pv-desc,:root[data-m="dark"] .ohc,:root[data-m="dark"] .fld{background-color:color-mix(in srgb,var(--surf) 58%,transparent)!important;border-color:rgba(255,255,255,.22)!important}
+:root[data-m="dark"] .top{background:color-mix(in srgb,var(--bg) 52%,transparent)}
+:root[data-m="dark"] .pv-bar,:root[data-m="dark"] .dock>div{background:color-mix(in srgb,var(--surf) 66%,transparent)!important;border-color:rgba(255,255,255,.2)!important}
 #toast{transform:translateY(12px) scale(.96);transition:opacity .25s,transform .35s var(--ez)}
 #toast.show{transform:none}
 /* ضغطة الأزرار */
