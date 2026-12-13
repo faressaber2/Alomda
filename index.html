@@ -537,9 +537,12 @@ body.authing #app{padding:0 18px}
 .hcats button i{font-style:normal;font-size:27px;line-height:1}
 .hcats button:active{transform:scale(.95)}
 .inf1{margin:10px 2px 18px;font-size:12px;color:var(--mut);text-align:center}
-.hs{display:flex;gap:12px;overflow-x:auto;margin:0 -16px 20px;padding:2px 16px 10px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.hs{display:flex;gap:12px;overflow-x:auto;margin:0 -16px 20px;padding:2px 18px 10px;scroll-snap-type:x mandatory;scroll-padding-inline:18px;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;overscroll-behavior-x:contain;cursor:grab;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100)}
+.hs:active{cursor:grabbing}
+.hsbar{display:none;width:104px;height:4px;border-radius:99px;margin:-8px auto 18px;overflow:hidden;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.hsbar i{display:block;height:100%;width:30%;border-radius:99px;background:var(--ac);transition:margin-inline-start .15s ease,width .15s ease}
 .hs::-webkit-scrollbar{display:none}
-.hs .card{flex:none;width:162px;scroll-snap-align:start}
+.hs .card{flex:none;width:162px;scroll-snap-align:start;scroll-snap-stop:always}
 .mk{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 6px}
 .mkc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:20px;text-align:start;border:1px solid rgba(255,255,255,.6)}
 .mkc i{font-style:normal;font-size:28px}.mkc b{font-size:15px}.mkc small{opacity:.85;font-size:12px}
@@ -709,7 +712,7 @@ body.authing #app{padding:0 18px}
 .cbig button:active,.cgrid button:active,.cstrip button:active{transform:scale(.96)}
 .cth{width:56px;flex:0 0 56px}
 /* ===== سكيلتون ===== */
-.sk{display:block;border-radius:10px;background:linear-gradient(100deg,#EBEDF5 30%,#D6DAEA 50%,#EBEDF5 70%) 0 0/300% 100%;animation:sk 1.3s linear infinite}
+.sk{display:block;border-radius:10px;background:linear-gradient(100deg,#EAECF3 35%,#F3F5FA 50%,#EAECF3 65%) 0 0/280% 100%;animation:sk 2.4s ease-in-out infinite}
 @keyframes sk{from{background-position:100% 0}to{background-position:0 0}}
 @media (prefers-reduced-motion:reduce){.sk{animation:none}}
 .sk-a{aspect-ratio:1;border-radius:14px}
@@ -721,25 +724,27 @@ body.authing #app{padding:0 18px}
 .sk-row{height:46px;margin-bottom:10px;border-radius:14px}
 small .sk-t{display:inline-block;width:42px;height:10px;vertical-align:middle}
 /* كارت السكيلتون بنفس مقاسات كارت المنتج الحقيقي: padding 10 / gap 6 / radius 20 / صورة مربعة radius 14 */
-.skc{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:20px;border:1px solid var(--ln);min-width:0}
+.skc{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:20px;border:1px solid var(--ln);min-width:0;background:var(--surf)}
 .hs .skc{flex:none;width:162px}
-.sk-h3{height:40px;border-radius:8px}
+.skc .sk-a{border-radius:14px}
+.sk-tx{display:flex;flex-direction:column;gap:6px;min-height:40px;justify-content:center}
+.sk-l{height:13px;width:100%;border-radius:6px}
+.sk-l.s{width:62%}
 .sk-pr{height:20px;width:46%;border-radius:6px}
-.sk-moq{height:18px;width:64%;border-radius:6px}
-.sk-btn{height:37px;width:100%;border-radius:12px}
-.art{position:relative}
-.art::after{content:"";position:absolute;inset:0;margin:auto;width:26px;height:26px;border-radius:50%;border:2px solid rgba(120,130,160,.28);border-top-color:var(--ac);animation:spn .8s linear infinite;opacity:1;transition:opacity .3s ease;pointer-events:none}
+.sk-mq{height:18px;width:62%;border-radius:6px}
+.sk-bt{height:37px;width:100%;border-radius:12px}
+/* بلوك الصورة وقت التحميل: رمادي نضيف، مفيش بلور ولا صورة ملطخة */
+.art::before,.cimg::before{content:"";position:absolute;inset:0;border-radius:inherit;background:#ECEEF4;opacity:1;transition:opacity .2s ease;pointer-events:none}
+:root[data-m="dark"] .art::before,:root[data-m="dark"] .cimg::before{background:#232A3A}
+.art.ok::before,.cimg.ok::before{opacity:0}
+#view .art img,#view .cimg img{opacity:0;transition:opacity .2s ease}
+#view .art.ok img,#view .cimg.ok img{opacity:1}
+/* دائرة التحميل: صغيرة، رمادية هادية، في نص مساحة الصورة بالظبط */
+.art::after{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(120,130,160,.22);border-top-color:rgba(120,130,160,.65);animation:spn .9s linear infinite;opacity:1;transition:opacity .18s ease;pointer-events:none}
 .art.ok::after{opacity:0}
 @keyframes spn{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.art::after{animation:none}}
-/* بلورهولدر لصور المنتجات لحد ما تحمّل */
-#view img{filter:blur(14px);transform:scale(1.04);opacity:.9;transition:filter .45s ease,transform .45s ease,opacity .45s ease}
-#view img.ok{filter:none;transform:none;opacity:1}
-/* صورة كارت المنتج مخفية لحد ما توصل، والدائرة هي اللي بتلف في مكانها */
-#view .art img{opacity:0}
-#view .art.ok img{opacity:1}
-@media (prefers-reduced-motion:reduce){#view img{transition:none}}
-:root[data-m="dark"] .sk{background:linear-gradient(100deg,#232a3a 30%,#2f3850 50%,#232a3a 70%) 0 0/300% 100%}
+@media (prefers-reduced-motion:reduce){.art::after{animation:none}#view .art img,#view .cimg img{transition:none}}
+:root[data-m="dark"] .art::after{border-color:rgba(160,170,200,.2);border-top-color:rgba(190,200,225,.7)}
 /* سكيلتون صفحة المنتج */
 .skpv{padding:0 0 24px}
 .skpv .sk-img{width:100%;aspect-ratio:1;border-radius:0;margin:0 0 14px}
@@ -1355,14 +1360,27 @@ function bootCatalog(){var _bd=false;
  if(!DB){_bd=true;P=[];PLOAD=false;CACHED=true;try{render()}catch(e){};return}
  DB.doc("settings/main").get().then(function(d){_bd=true;var x=d&&d.exists?d.data():null;applySettings(x);loadProducts(x?(+x.pv||0):0)
  }).catch(function(){_bd=true;loadProducts(0)})}
-function skCards(n){var h="";while(n--)h+='<div class="skc" aria-hidden="true"><i class="sk sk-a"></i><i class="sk sk-h3"></i><i class="sk sk-pr"></i><i class="sk sk-moq"></i><i class="sk sk-btn"></i></div>';return h}
+function skCards(n){var h="";while(n--)h+='<div class="skc" aria-hidden="true"><i class="sk sk-a"></i><div class="sk-tx"><i class="sk sk-l"></i><i class="sk sk-l s"></i></div><i class="sk sk-pr"></i><i class="sk sk-mq"></i><i class="sk sk-bt"></i></div>';return h}
 /* ===== تحميل الصور تدريجيًا: spinner على الكارت لحد ما الصورة توصل ===== */
+function hsFx(){var h=document.querySelector("#view .hs");if(!h)return;var b=document.querySelector("#view .hsb");
+ if(!h.__fx){h.__fx=1;
+  var upd=function(){if(!b)return;var m=h.scrollWidth-h.clientWidth;if(m<=4){b.style.display="none";return}b.style.display="block";
+   var w=Math.max(16,Math.round(100*h.clientWidth/h.scrollWidth)),pos=m?h.scrollLeft/m:0;b.firstElementChild.style.width=w+"%";b.firstElementChild.style.marginInlineStart=(pos*(100-w))+"%"};
+  h.addEventListener("scroll",upd,{passive:true});
+  h.addEventListener("pointerdown",function(e){if(e.pointerType!=="mouse")return;var sx=e.clientX,sl=h.scrollLeft;
+   try{h.setPointerCapture(e.pointerId)}catch(x){}h.style.scrollSnapType="none";h.style.scrollBehavior="auto";
+   var mv=function(ev){h.scrollLeft=sl-(ev.clientX-sx)};
+   var up=function(){h.removeEventListener("pointermove",mv);h.removeEventListener("pointerup",up);h.style.scrollSnapType="";h.style.scrollBehavior="";upd()};
+   h.addEventListener("pointermove",mv);h.addEventListener("pointerup",up)});
+  addEventListener("resize",upd);h.__upd=upd}
+ h.__upd&&h.__upd()}
 function lz(){var im=document.querySelectorAll("#view img");
  for(var i=0;i<im.length;i++){var x=im[i];if(x.getAttribute("data-lz"))continue;x.setAttribute("data-lz","1");if(!x.getAttribute("loading"))x.setAttribute("loading","lazy");if(!x.getAttribute("decoding"))x.setAttribute("decoding","async");
   if(!x.getAttribute("fetchpriority")){var rr=x.getBoundingClientRect();x.setAttribute("fetchpriority",(rr.top<innerHeight&&rr.bottom>0)?"high":"low")}
   var done=function(){var a=this.closest?this.closest(".art, .cimg, .pv-img"):null;this.classList.add("ok");if(a)a.classList.add("ok")};
   if(x.complete&&x.naturalWidth>0){done.call(x)}else{x.addEventListener("load",done,{once:true});x.addEventListener("error",done,{once:true})}}
- var ar=document.querySelectorAll("#view .art");for(var j=0;j<ar.length;j++){if(!ar[j].querySelector("img"))ar[j].classList.add("ok")}}
+ var ar=document.querySelectorAll("#view .art");for(var j=0;j<ar.length;j++){if(!ar[j].querySelector("img"))ar[j].classList.add("ok")}
+ hsFx()}
 function skProd(){return '<div class="skpv" role="status" aria-label="بيحمّل المنتج"><i class="sk sk-img"></i><i class="sk sk-h2"></i><i class="sk sk-p"></i><i class="sk sk-d"></i><i class="sk sk-d" style="height:60px"></i></div>'}
 function skGrid(){return '<div class="grid" aria-busy="true" aria-label="بيحمّل المنتجات">'+skCards(4)+'</div>'}
 function skPage(){var c="";for(var i=0;i<6;i++)c+='<i class="sk sk-a"></i>';return '<div class="skp" role="status" aria-label="بيحمّل"><i class="sk sk-h"></i><i class="sk sk-s"></i><div class="skb"><i class="sk sk-a"></i><i class="sk sk-a"></i></div><div class="skg">'+c+'</div><div class="grid">'+skCards(2)+'</div></div>'}
@@ -1879,7 +1897,7 @@ function home(){if(!PLOAD&&!PFAIL&&!P.length&&!S.q.trim())return '<header class=
 return '<header class="top"><div><small>لأكسسوارات المحمول جملة الجملة</small><h1>العمدة ستور</h1></div><div style="display:flex;gap:8px;align-items:center"><span class="pill">توصيل سريع</span>'+TB()+MB()+'</div></header>'+BN()+'<label class="search"><input id="q" type="search" placeholder="دوّر على شاحن، جراب، أو اكتب موديل جهازك…" value="'+esc(S.q)+'"><div class="sug" id="sug"></div></label>'
 +'<button class="more" data-pkgs="1" style="margin:2px 0 6px">🎁 باكدجات جاهزة أو على ميزانيتك</button>'
 +'<div id="hs" style="display:'+hid+'">'+bigCats()+'<div class="cstrip">'+smallCats().filter(function(c){return !P.length||inCat(c[0]).length>0}).map(function(c){return '<button data-cat="'+c[0]+'">'+cimg(c)+'<b>'+c[1]+'</b></button>'}).join("")+'</div><button class="more" data-tab="cats">كل الأقسام</button>'
-+(PFAIL?retryBox():'<div class="sec"><h2>🔥 الأكثر مبيعًا</h2><span>اسحب ←</span></div><div class="hs">'+(PLOAD?skCards(3):bsList().slice(0,12).map(card).join(""))+'</div>')
++(PFAIL?retryBox():'<div class="sec"><h2>🔥 الأكثر مبيعًا</h2><span>اسحب ←</span></div><div class="hs">'+(PLOAD?skCards(3):bsList().slice(0,12).map(card).join(""))+'</div><div class="hsbar" id="hsb"><i></i></div>')
 +MKS()
 +'</div>'
 +'<div id="gw" style="display:'+(S.q.trim()?'':'none')+'"><div class="sec"><h2 id="gt">'+stitle()+'</h2></div><div id="g">'+homeGrid()+'</div></div>'}
