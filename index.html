@@ -198,11 +198,11 @@ h1,h2,h3,p{margin:0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .card{background:var(--surf);border:1px solid var(--ln);border-radius:20px;padding:10px;position:relative;display:flex;flex-direction:column;gap:6px}
 .art{aspect-ratio:1;border-radius:14px;display:grid;place-items:center;font-size:54px;background:linear-gradient(145deg,hsl(var(--h) 90% var(--art)),hsl(calc(var(--h) + 30) 85% var(--art2)));cursor:pointer}
-.card h3{font-size:14px;font-weight:500;line-height:1.4;min-height:40px;cursor:pointer}
+.card h3{font-size:14px;font-weight:500;line-height:1.4;min-height:0;cursor:pointer}
 .pr{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
 .pr b{font-size:15px}
 .pr s{color:var(--mut);font-size:12px}
-.add{background:var(--ink);color:var(--bg);border-radius:12px;padding:8px;font-weight:500;font-size:13px}
+.add{background:var(--ink);color:var(--bg);border-radius:12px;padding:8px;font-weight:500;font-size:13px;margin-top:auto}
 .fav{position:absolute;top:16px;inset-inline-start:16px;width:34px;height:34px;border-radius:50%;background:var(--surf);display:grid;place-items:center;font-size:17px;color:var(--mut)}
 .fav.on{color:#E5354B}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -1186,7 +1186,7 @@ body.pvp #app,body.pvp #view{padding:0}
  border:1px solid color-mix(in srgb,var(--surf) 72%,var(--c1) 12%)!important;
  box-shadow:0 8px 26px color-mix(in srgb,var(--c1) 13%,transparent),inset 0 1px 0 rgba(255,255,255,.65)!important;
 }
-.top{background:color-mix(in srgb,var(--bg) 42%,transparent);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border-radius:0 0 20px 20px;margin:0 -8px;padding-inline:10px}
+.top{background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border-radius:0 0 20px 20px;margin:0 -8px;padding-inline:10px}
 .top .pill{background-color:color-mix(in srgb,var(--surf) 62%,transparent)!important}
 #sheet{background:color-mix(in srgb,var(--surf) 72%,transparent)!important;-webkit-backdrop-filter:blur(26px) saturate(170%)!important;backdrop-filter:blur(26px) saturate(170%)!important}
 .pv-bar{background:color-mix(in srgb,var(--surf) 66%,transparent)!important}
