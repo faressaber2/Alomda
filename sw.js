@@ -1,8 +1,8 @@
 /* العمدة — Service Worker (تحديث تلقائي) */
-const VER = 'omda-v213';           // غيّر الرقم لو عدّلت ملفات الأيقونات أو الـ manifest 
+const VER = 'omda-v214';           // غيّر الرقم لو عدّلت ملفات الأيقونات أو الـ manifest 
 const SHELL = 'shell-' + VER;
 const RUNTIME = 'rt-' + VER;
-const PRECACHE = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', ];
+const PRECACHE = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './admin.js'];
 const INDEX = './index.html';
 const HASH_KEY = './__index-hash';
 
@@ -53,8 +53,23 @@ self.addEventListener('activate', e => {
   );
 });
 
+// تسخين الصور: كل صور المنتجات تتخزّن بعد أول زيارة، فمفيش تحميل تاني ليها
+async function warm(urls) {
+  const c = await caches.open(RUNTIME);
+  for (let i = 0; i < urls.length; i += 4) {
+    await Promise.all(urls.slice(i, i + 4).map(async u => {
+      try {
+        if (await c.match(u)) return;
+        const r = await fetch(u, { mode: 'cors' });
+        if (r && (r.ok || r.type === 'opaque')) await c.put(u, r.clone());
+      } catch (e) { /* صورة واحدة فشلت مش توقف الباقي */ }
+    }));
+  }
+}
+
 self.addEventListener('message', e => {
   if (e.data && e.data.type === 'CHECK') e.waitUntil(checkUpdate());
+  if (e.data && e.data.type === 'WARM' && Array.isArray(e.data.urls)) e.waitUntil(warm(e.data.urls));
 });
 
 const STATIC_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com', 'res.cloudinary.com', 'images.unsplash.com'];

@@ -1345,12 +1345,14 @@ try{var _bc=localStorage.getItem("omda-bs");if(_bc){var _bo=JSON.parse(_bc)||{};
 function loadProducts(pv){if(!DB)return;if(PFAIL){PFAIL=false;PLOAD=true;render()}
 var _sd=false,_wd=setTimeout(function(){if(!_sd&&!CACHED)snapFallback(pv)},4000);
 DB.collection("products").where("active","==",true).get().then(function(q){_sd=true;clearTimeout(_wd);var a=[];q.forEach(function(d){var p=d.data();p.m=p.m||1;catFix(p);a.push(p)});PFAIL=false;PLOAD=false;if(!a.length){snapFallback(pv);return}
-a.sort(function(x,y){return x.id-y.id});P=a;CACHED=true;writeCatCache(a,pv);try{localStorage.removeItem("omda-pc")}catch(x){}fixCart();render();loadBest()}).catch(function(){_sd=true;clearTimeout(_wd);snapFallback(pv)});}
+a.sort(function(x,y){return x.id-y.id});var _ps=catSig(P),_ns=catSig(a);P=a;CACHED=true;writeCatCache(a,pv);try{localStorage.removeItem("omda-pc")}catch(x){}fixCart();if(_ps!==_ns||!$("#view .card"))render();loadBest();warmImgs(a)}).catch(function(){_sd=true;clearTimeout(_wd);snapFallback(pv)});}
 /* ===== كاش الكتالوج: بنقرا المنتجات مرة واحدة بس، وبنعرف إنها اتغيرت من نسخة صغيرة في settings/main ===== */
 var CAT_TTL=12*3600*1000,BS_TTL=10*60*1000,SH_TTL=10*60*1000;
-function readCatCache(){try{localStorage.removeItem("omda-pc2");localStorage.removeItem("omda-pc")}catch(e){}return null}
+function readCatCache(){try{localStorage.removeItem("omda-pc");var c=JSON.parse(localStorage.getItem("omda-pc2")||"null");if(c&&c.list&&c.list.length&&(Date.now()-(c.at||0))<86400000){c.list.forEach(function(p){p.m=p.m||1;try{catFix(p)}catch(e){}});return c.list}}catch(e){}return null}
+function catSig(l){return (l||[]).map(function(p){return p.id+"|"+p.n+"|"+p.p+"|"+(p.img||"")+"|"+(p.d?String(p.d).length:0)+"|"+p.active}).join(",")}
+function warmImgs(list){try{if(!("serviceWorker" in navigator)||!navigator.serviceWorker.controller)return;var u=[];(list||[]).forEach(function(x){if(!x)return;if(x.img)u.push(x.img);if(x.imgs&&x.imgs.length)u.push.apply(u,x.imgs)});if(u.length)navigator.serviceWorker.controller.postMessage({type:"WARM",urls:u.slice(0,90)})}catch(e){}}
 function writeCatCache(list,pv){try{localStorage.setItem("omda-pc2",JSON.stringify({at:Date.now(),pv:pv||0,list:list}))}catch(e){}}
-function useCatalog(list,src){if(!list||!list.length)return false;list.forEach(function(p){p.m=p.m||1;catFix(p)});list.sort(function(x,y){return x.id-y.id});P=list;CACHED=true;PLOAD=false;PFAIL=false;try{window.__omdaCat=src||"cache"}catch(e){}fixCart();render();loadBest();return true}
+function useCatalog(list,src){if(!list||!list.length)return false;try{warmImgs(list)}catch(e){}list.forEach(function(p){p.m=p.m||1;catFix(p)});list.sort(function(x,y){return x.id-y.id});P=list;CACHED=true;PLOAD=false;PFAIL=false;try{window.__omdaCat=src||"cache"}catch(e){}fixCart();render();loadBest();return true}
 var CATV=1;
 function snapFallback(pv){PLOAD=false;PFAIL=false;CACHED=true;try{render()}catch(e){}}
 var PTS={per:10,val:1,max:50};/* نقطة لكل ١٠ ج.م — النقطة بج.م خصم — بحد أقصى ٥٠٪ من الطلب */
@@ -1358,6 +1360,7 @@ function ptsRate(x){if(x&&x.pts){if(+x.pts.ppk>0)PTS.per=Math.max(1,Math.round((
 var LCARDS=null;
 function applySettings(x){if(!x)return;if(x.loginCards&&x.loginCards.length==3){var _ln=!LCARDS;LCARDS=x.loginCards;if(_ln){try{var _ap=document.getElementById("ap");if(!ME&&(!_ap||!_ap.value))render(1)}catch(e){}}}ptsRate(x);if(x.coupons)CPNS=x.coupons||[];MIN_ORDER=x.minOrder||MIN_ORDER;FREE_SHIP=x.freeShip||FREE_SHIP;if(x.ship!=null)SHIP=x.ship;if(x.disc&&x.disc.length)DISC=x.disc.map(function(t){return[t.min,t.pct]});if(x.wa)WA=x.wa;if(x.gediaBuy)GB=x.gediaBuy;if(x.gediaDep)GD=x.gediaDep;if(x.fawryPrice)FP=x.fawryPrice;if(x.cats&&x.cats.length){useCats(x.cats);P.forEach(catFix)}PAUSED=!!x.paused;PAUSEMSG=x.pauseMsg||"";ann(x.announce,x.announceEnd)}
 function bootCatalog(){var _bd=false;
+ var _cc=readCatCache();if(_cc&&_cc.length){try{useCatalog(_cc,"cache");warmImgs(_cc)}catch(e){}}
  if(!DB){_bd=true;P=[];PLOAD=false;CACHED=true;try{render()}catch(e){};return}
  DB.doc("settings/main").get().then(function(d){_bd=true;var x=d&&d.exists?d.data():null;applySettings(x);loadProducts(x?(+x.pv||0):0)
  }).catch(function(){_bd=true;loadProducts(0)})}
@@ -1385,7 +1388,7 @@ function skGrid(){return '<div class="grid" aria-busy="true" aria-label="بيح�
 function skPage(){var c="";for(var i=0;i<6;i++)c+='<i class="sk sk-a"></i>';return '<div class="skp" role="status" aria-label="بيحمّل"><i class="sk sk-h"></i><i class="sk sk-s"></i><div class="skb"><i class="sk sk-a"></i><i class="sk sk-a"></i></div><div class="skg">'+c+'</div><div class="grid">'+skCards(2)+'</div></div>'}
 var P=[];
 P.forEach(function(p){p.m=MOQ[p.id]||1;catFix(p)});
-var CACHED=false;try{localStorage.removeItem("omda-pc");localStorage.removeItem("omda-pc2")}catch(e){}
+var CACHED=false;try{localStorage.removeItem("omda-pc")}catch(e){}
 var S={cart:{},favs:[],shop:{},last:null,hist:[],cat:"all",sub:"",q:"",tab:"home"};
 /* ===== هوك للمساعد: بيانات المتجر اللي المساعد بيقرا منها ===== */
 window.omdaProducts=function(){return P};
@@ -2755,7 +2758,7 @@ if(!("serviceWorker"in navigator)||!(location.protocol==="https:"||location.host
 var sw=navigator.serviceWorker,had=!!sw.controller,going=false;
 function busy(){var a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}
 function apply(){if(going)return;if(busy()){setTimeout(apply,15000);return}going=true;location.reload()}
-sw.addEventListener("controllerchange",function(){if(had)apply()});
+sw.addEventListener("controllerchange",function(){try{warmImgs(P)}catch(e){};if(had)apply()});
 sw.addEventListener("message",function(e){if(e.data&&e.data.type==="UPDATED")apply()});
 addEventListener("load",function(){
 sw.register("sw.js",{updateViaCache:"none"}).then(function(reg){
