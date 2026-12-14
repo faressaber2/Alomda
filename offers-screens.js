@@ -28,9 +28,25 @@
      ١) عروض اليوم
      ============================================================ */
   function isOffer(p) { return !!(p && (p.of === true || p.offer === true)); }
+  /* وضع تجربة للمعاينة بس: بيظهر أول منتج مسعّر كعرض من غير أي كتابة في قاعدة البيانات.
+     بيتفعّل بـ ?ostest=1 في اللينك أو localStorage.setItem('os_test','1'). بيتشال قبل النشر. */
+  function testMode() {
+    try { if (/[?&]ostest=1/.test(location.search)) return true; } catch (e) {}
+    try { if (localStorage.getItem("os_test") === "1") return true; } catch (e) {}
+    return false;
+  }
+  function testNote() {
+    if (!testMode()) return "";
+    return '<p class="os-testnote">وضع تجربة: منتج مسعّر ظاهر كعرض للمعاينة بس — مفيش أي كتابة في الداتابيز.</p>';
+  }
   /* العرض بيظهر للأصناف المسعّرة بس — السعر صفر معناه مش جاهز للبيع */
   function offerList() {
-    return prods().filter(function (p) { return isOffer(p) && p.active !== false && Number(p.p) > 0; });
+    var L = prods().filter(function (p) { return isOffer(p) && p.active !== false && Number(p.p) > 0; });
+    if (testMode()) {
+      var t = prods().filter(function (p) { return p.active !== false && Number(p.p) > 0 && !isOffer(p); })[0];
+      if (t && L.indexOf(t) === -1) L = [t].concat(L);
+    }
+    return L;
   }
 
   function offersHome() {
@@ -38,6 +54,7 @@
     if (!L.length) return "";
     var strip = L.slice(0, 12).map(function (p) { return W.card ? W.card(p) : ""; }).join("");
     return '<div class="sec"><h2>🏷️ عروض اليوم</h2><span>اسحب ←</span></div>'
+      + testNote()
       + '<div class="hs">' + strip + '</div>'
       + '<button class="more" data-osoffers="1">شوف كل العروض (' + AR(L.length) + ')</button>';
   }
@@ -50,6 +67,7 @@
       return head + '<div class="empty"><b>مفيش عروض النهاردة</b>أول ما ينزل عرض هتلاقيه هنا.</div>';
     }
     return head
+      + testNote()
       + '<p class="os-lead">أي منتج عليه عرض بيظهر هنا بسعره. العروض بتتغيّر من لوحة الإدارة.</p>'
       + (W.grid ? W.grid(L) : "");
   }
@@ -230,16 +248,65 @@
         }).join("") + '</div></section>';
     }).join("");
   }
+  /* السلسلة بتتستخرج من اسم الموديل نفسه: أول كلمة/كلمتين حروف قبل أول رقم
+     (A10 → A، Reno 2 → Reno، Redmi Note 7 → Redmi Note، iPhone 6 → iPhone).
+     اللي اسمه بيبدأ برقم زي 8A أو 6s مالوش سلسلة واضحة → «موديلات تانية». */
+  function serieOf(name) {
+    var toks = String(name || "").trim().split(/\s+/);
+    var out = [];
+    for (var i = 0; i < toks.length && i < 2; i++) {
+      if (/^[A-Za-z][A-Za-z']*$/.test(toks[i])) out.push(toks[i]); else break;
+    }
+    if (out.length) return out.join(" ");
+    var m = String(name || "").match(/^[A-Za-z]+/);
+    return m ? m[0] : "";
+  }
+  function seriesOf(b) {
+    var map = {}, order = [];
+    setsOf(b).forEach(function (s) {
+      s.models.forEach(function (m) {
+        var k = serieOf(m);
+        if (!k) return;
+        var key = k.toLowerCase();
+        if (!map[key]) { map[key] = { k: k, n: 0 }; order.push(key); }
+        map[key].n++;
+      });
+    });
+    order.sort(function (a, c) { return map[c].n - map[a].n || (a < c ? -1 : 1); });
+    return order.map(function (x) { return map[x]; });
+  }
+  function noSerieCount(b) {
+    var n = 0;
+    setsOf(b).forEach(function (s) { s.models.forEach(function (m) { if (!serieOf(m)) n++; }); });
+    return n;
+  }
+  function inSerie(x) {
+    if (!ST.serie) return true;
+    if (ST.serie === "__none") return !serieOf(x);
+    return serieOf(x).toLowerCase() === ST.serie.toLowerCase();
+  }
   function groupsBlock(b, model) {
     return setsOf(b).map(function (s) {
+      var ms = s.models.filter(inSerie);
+      if (!ms.length) return "";
       return '<section class="os-grp"><h3>المجموعة ' + AR(s.n)
         + (s.tag ? ' <em>' + E(s.tag) + '</em>' : '')
         + (s.page ? ' <span class="os-pg">صفحة ' + AR(s.page) + '</span>' : '') + '</h3>'
-        + '<div class="os-chips">' + s.models.map(function (x) {
+        + '<div class="os-chips">' + ms.map(function (x) {
           var on = model && norm(x) === norm(model);
           return '<button class="os-m' + (on ? " on" : "") + '" data-osb="' + b.id + '" data-osm="' + E(x) + '">' + E(x) + '</button>';
         }).join("") + '</div></section>';
     }).join("");
+  }
+  function seriesChips(b) {
+    var L = seriesOf(b), none = noSerieCount(b);
+    return '<div class="os-fchips os-series">'
+      + '<button class="os-fc' + (!ST.serie ? " on" : "") + '" data-oss="1">كل الموديلات</button>'
+      + L.map(function (s) {
+        return '<button class="os-fc' + (ST.serie.toLowerCase() === s.k.toLowerCase() ? " on" : "") + '" data-oss="' + E(s.k) + '">' + E(s.k) + ' <b>' + AR(s.n) + '</b></button>';
+      }).join("")
+      + (none ? '<button class="os-fc' + (ST.serie === "__none" ? " on" : "") + '" data-oss="__none">موديلات تانية <b>' + AR(none) + '</b></button>' : "")
+      + '</div>';
   }
 
   /* ============================================================
@@ -266,6 +333,7 @@
       + '<header class="top"><div style="display:flex;gap:12px;align-items:center">' + chip(b)
       + '<div><small>' + E(b.en) + '</small><h1>' + E(b.name) + '</h1></div></div></header>'
       + '<label class="os-search"><input id="osq" type="search" autocomplete="off" placeholder="دوّر على موديلك في ' + E(b.name) + '"></label>'
+      + seriesChips(b)
       + '<div id="osgroups">' + groupsBlock(b, ST.model) + '</div>'
     );
   }
@@ -401,7 +469,7 @@
   /* ============================================================
      الحالة + التوجيه
      ============================================================ */
-  var ST = { brand: "", model: "", all: false, ui: 0, mock: false };
+  var ST = { brand: "", model: "", serie: "", all: false, ui: 0, mock: false };
 
   function screensPage() {
     var u = ST.ui || 0;
@@ -411,7 +479,7 @@
     return u === 2 ? bHome() : u === 3 ? cHome() : u === 0 ? fHome() : aHome();
   }
 
-  function reset() { ST.brand = ""; ST.model = ""; ST.all = false; }
+  function reset() { ST.brand = ""; ST.model = ""; ST.serie = ""; ST.all = false; }
 
   /* ---------- البحث الفوري (تصميم ٢) ---------- */
   var IDX = null;
@@ -474,7 +542,7 @@
 
   /* ---------- الأحداث ---------- */
   document.addEventListener("click", function (e) {
-    var t = e.target.closest ? e.target.closest("[data-osb],[data-osbrand],[data-osback],[data-osoffers],[data-osall],[data-osui],[data-cat]") : null;
+    var t = e.target.closest ? e.target.closest("[data-osb],[data-osbrand],[data-osback],[data-osoffers],[data-osall],[data-osui],[data-cat],[data-oss]") : null;
     if (!t) return;
     if (t.hasAttribute("data-osui")) {
       ST.ui = +t.getAttribute("data-osui") || 1; rerender(); toTop(); return;
@@ -488,6 +556,12 @@
     }
     if (t.hasAttribute("data-osbrand")) {
       e.preventDefault(); ST.model = ""; rerender(); toTop(); return;
+    }
+    if (t.hasAttribute("data-oss")) {
+      e.preventDefault();
+      var sv = t.getAttribute("data-oss");
+      ST.serie = (sv === "1") ? "" : sv;
+      rerender(); toTop(); return;
     }
     if (t.hasAttribute("data-osb")) {
       e.preventDefault();
@@ -610,6 +684,9 @@
     '.os-fchips{display:flex;gap:6px;overflow-x:auto;padding:2px 12px 6px;scrollbar-width:none}',
     '.os-fchips::-webkit-scrollbar{display:none}',
     '.os-fc{flex:0 0 auto;border:1px solid var(--ln);background:var(--surf);color:var(--ink);border-radius:11px;padding:7px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}',
+    '.os-series{margin:6px 12px 2px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}',
+    '.os-series .os-fc b{font-weight:800;font-size:10.5px;opacity:.65;margin-inline-start:2px}',
+    '.os-testnote{margin:0 16px 10px;padding:8px 12px;border-radius:12px;background:#FEF3C7;color:#92400E;font-size:12px;line-height:1.6}',
     '.os-fc.on{background:var(--ac);color:var(--acink);border-color:var(--ac)}',
     '.os-bcard{margin:4px 12px 14px;background:var(--surf);border:1px solid var(--ln);border-radius:22px;padding:16px 14px}',
     '.os-btop{display:flex;align-items:center;gap:12px;margin-bottom:12px}',
