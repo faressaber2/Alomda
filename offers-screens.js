@@ -315,9 +315,9 @@
       return '<section class="os-grp"><h3>المجموعة ' + AR(s.n)
         + (s.tag ? ' <em>' + E(s.tag) + '</em>' : '')
         + (s.page ? ' <span class="os-pg">صفحة ' + AR(s.page) + '</span>' : '') + '</h3>'
-        + '<div class="os-grid">' + ms.map(function (x) {
+        + '<div class="os-grid os-mgrid">' + ms.map(function (x) {
           var on = model && norm(x) === norm(model);
-          return '<button class="os-card os-mc' + (on ? " on" : "") + '" data-osb="' + b.id + '" data-osm="' + E(x) + '"><span class="os-cardn"><b>' + E(x) + '</b></span></button>';
+          return '<button class="os-tile' + (on ? " on" : "") + '" data-osb="' + b.id + '" data-osm="' + E(x) + '"><b>' + E(x) + '</b></button>';
         }).join("") + '</div></section>';
     }).join("");
   }
@@ -713,9 +713,12 @@
     '.os-cardn small{color:var(--mut);font-size:11.5px}',
     '.os-card .os-chip{width:44px;height:44px;border-radius:12px}',
     '.os-card.on{border-color:var(--ac);box-shadow:0 0 0 1.5px var(--ac) inset}',
-    '.os-mc{min-height:60px;justify-content:center}',
-    '.os-mc .os-cardn{align-items:center}',
-    '.os-mc .os-cardn b{direction:ltr}',
+    '.os-mgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0}',
+    '.os-tile{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;padding:6px;background:var(--surf);border:1px solid var(--ln);border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.06);font:inherit;color:var(--ink);cursor:pointer;transition:transform .12s ease,border-color .12s}',
+    '.os-tile b{font-size:12.5px;font-weight:800;direction:ltr;line-height:1.25;text-align:center;word-break:break-word}',
+    '.os-tile:active{transform:scale(.97);border-color:var(--ac)}',
+    '.os-tile.on{border-color:var(--ac);box-shadow:0 0 0 1.5px var(--ac) inset}',
+    '@media (max-width:360px){.os-mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}',
     '.os-series{margin:6px 12px 2px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}',
     '.os-series .os-fc b{font-weight:800;font-size:10.5px;opacity:.65;margin-inline-start:2px}',
     '.os-testnote{margin:0 16px 10px;padding:8px 12px;border-radius:12px;background:#FEF3C7;color:#92400E;font-size:12px;line-height:1.6}',
