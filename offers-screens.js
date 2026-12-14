@@ -598,9 +598,13 @@
     if (IDX) return IDX;
     IDX = [];
     brands().forEach(function (b) {
+      var seen = {};
       setsOf(b).forEach(function (s) {
         s.models.forEach(function (m) {
-          IDX.push({ b: b.id, m: m, t: mtok(m).join(" "), n: norm(m) });
+          var k = norm(m);
+          if (seen[k]) return;          /* المفتاح (شركة + موديل) — التكرار جوه نفس الشركة بس */
+          seen[k] = 1;
+          IDX.push({ b: b.id, m: m, t: mtok(m).join(" "), n: k });
         });
       });
     });
