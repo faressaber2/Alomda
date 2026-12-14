@@ -336,9 +336,9 @@
     return '<div class="os-grid os-series">'
       + '<button class="os-card' + (!ST.serie ? " on" : "") + '" data-oss="1"><span class="os-cardn"><b>كل الموديلات</b></span></button>'
       + L.map(function (s) {
-        return '<button class="os-card' + (ST.serie.toLowerCase() === s.k.toLowerCase() ? " on" : "") + '" data-oss="' + E(s.k) + '"><span class="os-cardn"><b>' + E(s.k) + '</b><small>' + AR(s.n) + ' موديل</small></span></button>';
+        return '<button class="os-card' + (ST.serie.toLowerCase() === s.k.toLowerCase() ? " on" : "") + '" data-oss="' + E(s.k) + '"><span class="os-cardn"><b>' + E(s.k) + '</b><small>' + s.n + ' موديل</small></span></button>';
       }).join("")
-      + (none ? '<button class="os-card' + (ST.serie === "__none" ? " on" : "") + '" data-oss="__none"><span class="os-cardn"><b>موديلات تانية</b><small>' + AR(none) + ' موديل</small></span></button>' : "")
+      + (none ? '<button class="os-card' + (ST.serie === "__none" ? " on" : "") + '" data-oss="__none"><span class="os-cardn"><b>موديلات تانية</b><small>' + none + ' موديل</small></span></button>' : "")
       + '</div>';
   }
 
