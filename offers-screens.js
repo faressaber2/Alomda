@@ -254,7 +254,7 @@
       if (!others.length) return "";
       return '<section class="os-grp"><h3>بيركب على نفس الاسكرين'
         + (s.tag ? ' <em>' + E(s.tag) + '</em>' : '') + '</h3>'
-        + '<p class="os-gnote">المجموعة ' + AR(s.n) + ' في دليل التوافيق — اسكرين واحد لكل الموديلات دي.</p>'
+        + '<p class="os-gnote">اسكرين واحد يركب على كل الموديلات دي.</p>'
         + '<div class="os-chips">' + others.map(function (x) {
           return '<button class="os-m" data-osb="' + b.id + '" data-osm="' + E(x) + '">' + E(x) + '</button>';
         }).join("") + '</div></section>';
@@ -298,28 +298,28 @@
     return serieOf(x).toLowerCase() === ST.serie.toLowerCase();
   }
   function groupsBlock(b, model) {
-    return setsOf(b).map(function (s) {
-      var ms = s.models.filter(inSerie);
-      if (!ms.length) return "";
-      if (ST.serie) {
-        var YR = (DATA().years || {});
-        ms = ms.slice().sort(function (x, y) {
-          var a = YR[b.id + "|" + x], c = YR[b.id + "|" + y];
-          var ka = a ? a[0] * 100 + (a[1] || 0) : 0, kc = c ? c[0] * 100 + (c[1] || 0) : 0;
-          if (ka && kc && ka !== kc) return kc - ka;      /* الأحدث إصدارًا الأول (سنة ثم شهر) */
-          if (ka && !kc) return -1;
-          if (kc && !ka) return 1;
-          return numOf(y) - numOf(x);                     /* اللي مالوش تاريخ: ترتيب رقمي تنازلي */
-        });
-      }
-      return '<section class="os-grp"><h3>المجموعة ' + AR(s.n)
-        + (s.tag ? ' <em>' + E(s.tag) + '</em>' : '')
-        + (s.page ? ' <span class="os-pg">صفحة ' + AR(s.page) + '</span>' : '') + '</h3>'
-        + '<div class="os-grid os-mgrid">' + ms.map(function (x) {
-          var on = model && norm(x) === norm(model);
-          return '<button class="os-tile' + (on ? " on" : "") + '" data-osb="' + b.id + '" data-osm="' + E(x) + '"><b>' + E(x) + '</b></button>';
-        }).join("") + '</div></section>';
-    }).join("");
+    /* شبكة واحدة لكل موديلات الشركة (أو السلسلة المختارة) — من غير عناوين مجموعات ولا أرقام صفحات */
+    var YR = (DATA().years || {}), seen = {}, ms = [];
+    setsOf(b).forEach(function (s) {
+      s.models.forEach(function (x) {
+        if (!inSerie(x)) return;
+        var k = norm(x);
+        if (seen[k]) return;
+        seen[k] = 1; ms.push(x);
+      });
+    });
+    ms.sort(function (x, y) {
+      var a = YR[b.id + "|" + x], c = YR[b.id + "|" + y];
+      var ka = a ? a[0] * 100 + (a[1] || 0) : 0, kc = c ? c[0] * 100 + (c[1] || 0) : 0;
+      if (ka && kc && ka !== kc) return kc - ka;      /* الأحدث إصدارًا الأول (سنة ثم شهر) */
+      if (ka && !kc) return -1;
+      if (kc && !ka) return 1;
+      return numOf(y) - numOf(x);                     /* اللي مالوش تاريخ: ترتيب رقمي تنازلي */
+    });
+    return '<div class="os-grid os-mgrid">' + ms.map(function (x) {
+      var on = model && norm(x) === norm(model);
+      return '<button class="os-tile' + (on ? " on" : "") + '" data-osb="' + b.id + '" data-osm="' + E(x) + '"><b>' + E(x) + '</b></button>';
+    }).join("") + '</div>';
   }
   function seriesChips(b) {
     /* العدّاد من نفس فلترة العرض بالظبط — أي سلسلة عددها صفر متظهرش خالص */
@@ -432,8 +432,7 @@
       '<button class="back" data-osback="1">‹ رجوع للبحث</button>'
       + '<div class="os-bcard"><div class="os-btop">'
       + '<div><h1>' + E(ST.model) + '</h1></div></div>'
-      + '<div class="os-bfit">اسكرين واحد يركب على <b>' + AR(s.models.length) + '</b> موديل'
-      + (s.n ? ' (المجموعة ' + AR(s.n) + ')' : '') + '</div>'
+      + '<div class="os-bfit">اسكرين واحد يركب على <b>' + AR(s.models.length) + '</b> موديل</div>'
       + (ps.length ? ps.map(pRow).join("") : noScreen())
       + '</div>'
       + sibBlock(b, ST.model)
