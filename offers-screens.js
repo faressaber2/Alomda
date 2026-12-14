@@ -277,10 +277,13 @@
         + (s.tag ? ' <em>' + E(s.tag) + '</em>' : '') + '</h3>'
         + '<p class="os-gnote">اسكرين واحد يركب على كل الموديلات دي.</p>'
         + '<div class="os-sibs">' + others.map(function (x) {
-          return '<button class="os-sib" data-osb="' + b.id + '" data-osm="' + E(x) + '">' + E(x) + '</button>';
+          return '<button class="os-sib" data-osb="' + b.id + '" data-osm="' + E(x) + '"><span style="color:' + bcol(b) + '">' + E(x) + '</span></button>';
         }).join("") + '</div></section>';
     }).join("");
   }
+  /* لون اسم الموديل = لون شعار الشركة، بدرجة غامقة كفاية على الأبيض (تباين ٦:١ أو أكتر) */
+  var BCOL = {oppo:'#0B6B4F',realme:'#7A5B00',samsung:'#1428A0',xiaomi:'#A84300',huawei:'#C7000B',honor:'#0B3D91',vivo:'#2A3BCC',infinix:'#0B5C3F',tecno:'#0E4C92',apple:'#111111',nokia:'#124191'};
+  function bcol(b) { return (b && BCOL[b.id]) || 'var(--ink)'; }
   /* السلسلة بتتستخرج من اسم الموديل نفسه: أول كلمة/كلمتين حروف قبل أول رقم
      (A10 → A، Reno 2 → Reno، Redmi Note 7 → Redmi Note، iPhone 6 → iPhone).
      اللي اسمه بيبدأ برقم زي 8A أو 6s مالوش سلسلة واضحة → «موديلات تانية». */
@@ -339,7 +342,7 @@
     });
     return '<div class="os-grid os-mgrid">' + ms.map(function (x) {
       var on = model && norm(x) === norm(model);
-      return '<button class="os-tile' + (on ? " on" : "") + '" data-osb="' + b.id + '" data-osm="' + E(x) + '"><b>' + E(x) + '</b></button>';
+      return '<button class="os-tile' + (on ? " on" : "") + '" data-osb="' + b.id + '" data-osm="' + E(x) + '"><b style="color:' + bcol(b) + '">' + E(x) + '</b></button>';
     }).join("") + '</div>';
   }
   function seriesChips(b) {
@@ -828,7 +831,8 @@
     '.os-cardn small{color:var(--mut);font-size:11.5px}',
     '.os-card .os-chip{width:44px;height:44px;border-radius:12px}',
     '.os-card.on{border-color:var(--ac);box-shadow:0 0 0 1.5px var(--ac) inset}',
-    '.os-mgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0}',
+    '.os-mgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0}',
+    '.os-mgrid .os-tile b{font-size:15px;line-height:1.3;font-weight:800}',
     '.os-tile{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;padding:6px;background:#fff;border:1px solid var(--ln);border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.06);font:inherit;color:var(--ink);cursor:pointer;transition:transform .12s ease,border-color .12s}',
     '.os-tile b{font-size:12.5px;font-weight:800;direction:ltr;line-height:1.25;text-align:center;word-break:break-word}',
     '.os-tile:active{transform:scale(.97);border-color:var(--ac)}',
