@@ -1723,3 +1723,5 @@ window.ADM.enablePush = () => {
     });
   } catch (e) { toast("مش متاح"); }
 };
+
+try{var _sp=document.createElement('script');_sp.src='screens-parse.js?v=1';document.head.appendChild(_sp)}catch(e){}
