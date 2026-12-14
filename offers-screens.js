@@ -358,7 +358,6 @@
     var L = seriesOf(b).filter(function (s) { return (cnt[s.k.toLowerCase()] || 0) > 0; });
     var none = noSerieCount(b);
     return '<div class="os-grid os-series">'
-      + '<button class="os-card' + (!ST.serie ? " on" : "") + '" data-oss="1"><span class="os-cardn"><b>كل الموديلات</b></span></button>'
       + L.map(function (s) {
         return '<button class="os-card' + (ST.serie.toLowerCase() === s.k.toLowerCase() ? " on" : "") + '" data-oss="' + E(s.k) + '"><span class="os-cardn"><b>' + E(s.k) + '</b><small>' + s.n + ' موديل</small></span></button>';
       }).join("")
