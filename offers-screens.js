@@ -358,6 +358,13 @@
     extraList(b).forEach(function (e) { o[norm(e.m)] = [e.y, e.mo]; });
     b._xy = o; return o;
   }
+  function ensureParse() {
+    if (W.__spInit || W.__spLoading) return;
+    W.__spLoading = 1;
+    var sc = document.createElement("script");
+    sc.src = "screens-parse.js?v=1";
+    document.head.appendChild(sc);
+  }
   function ensureExtra() {
     if (W.OMDA_EXTRA || W.__osExtraLoading) return;
     W.__osExtraLoading = 1;
@@ -628,7 +635,7 @@
   var ST = { brand: "", model: "", serie: "", all: false, ui: 0, mock: false };
 
   function screensPage() {
-    ensureExtra();
+    ensureExtra(); ensureParse();
     var u = ST.ui || 0;
     if (ST.all) return allPage();
     if (ST.model) return u === 2 ? bModel() : u === 3 ? cModel() : u === 0 ? bModel() : aModel();
@@ -971,6 +978,7 @@
     } catch (e) {}
   }
   init();
+  try { ensureParse(); } catch (e) {}
 
   W.OSUI = {
     offersHome: offersHome,
