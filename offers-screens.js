@@ -488,11 +488,8 @@
       + '<div class="os-find"><div class="os-findbar"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></i>'
       + '<input id="osq" type="search" autocomplete="off" enterkeyhint="search" placeholder="اكتب موديل تليفونه (مثال: A15)">'
       + '</div><div id="ososug" class="os-sug"></div></div>'
-      + '<div class="os-fchips">' + '<button class="os-fc on" data-osclear="1">كل الشركات</button>'
-      + bs.map(function (b) { return '<button class="os-fc" data-osb="' + b.id + '">' + E(b.short || b.name) + '</button>'; }).join("")
-      + '</div>'
-      + '<p class="os-lead">أو اختار شركة التليفون من تحت، وبعدها الموديل.</p>'
-      + '<div class="os-grid">' + bs.map(function (b) {
+      + '<p class="os-lead">اختار شركة التليفون من تحت، وبعدها الموديل.</p>'
+      + '<div class="os-grid os-bgrid">' + bs.map(function (b) {
         return '<button class="os-card" data-osb="' + b.id + '">'
           + '<span class="os-cardn"><b>' + E(b.name) + '</b></span>' + chip(b) + '</button>';
       }).join("") + '</div>'
@@ -912,6 +909,10 @@
     '.os-series .os-card{min-height:104px;padding:18px}',
     '.os-series .os-cardn b{font-size:21px}',
     '.os-series .os-cardn small{font-size:13px}',
+    '.os-bgrid{grid-template-columns:1fr 1fr;gap:12px;margin:0 12px}',
+    '.os-bgrid .os-card{flex-direction:column;justify-content:center;align-items:center;gap:10px;aspect-ratio:1/1;min-height:0;padding:14px;text-align:center}',
+    '.os-bgrid .os-cardn{flex:0 0 auto;align-items:center}',
+    '.os-bgrid .os-cardn b{font-size:17px}',
     '.os-series .os-fc b{font-weight:800;font-size:10.5px;opacity:.65;margin-inline-start:2px}',
     '.os-testnote{margin:0 16px 10px;padding:8px 12px;border-radius:12px;background:#FEF3C7;color:#92400E;font-size:12px;line-height:1.6}',
     '.os-fc.on{background:var(--ac);color:var(--acink);border-color:var(--ac)}',
