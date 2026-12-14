@@ -2091,7 +2091,7 @@ function sendMsg(){var b=$("[data-msgsend]");if(b&&b.disabled)return;var n=$("#m
 if(!DB){toast("مفيش اتصال بقاعدة البيانات، جرّب تاني");return}
 if(b){b.disabled=true;b.textContent="جاري الإرسال…"}
 var d={name:n,phone:nz(p),msg:t,status:"new",createdAt:firebase.firestore.FieldValue.serverTimestamp()};if(ME&&ME.uid)d.uid=ME.uid;if(S.shop&&S.shop.n)d.shop=S.shop;
-DB.collection("msgs").add(d).then(function(){doneSheet("وصلت رسالتك","وصلت للوحة الإدارة وهنرد عليك في أقرب وقت.","")}).catch(function(e){if(b){b.disabled=false;b.textContent="ابعت الرسالة"}toast(e&&e.code=="permission-denied"?"الرسالة مش بتتسجل دلوقتي، جرّب تاني بعد شوية":"الرسالة ماتبعتتش، اتأكد من النت وجرّب تاني")})}
+DB.collection("msgs").add(d).then(function(ref){try{tgNotify("msg",ref.id,{name:n,phone:nz(p),msg:t,at:Date.now()})}catch(e){}doneSheet("وصلت رسالتك","وصلت للوحة الإدارة وهنرد عليك في أقرب وقت.","")}).catch(function(e){if(b){b.disabled=false;b.textContent="ابعت الرسالة"}toast(e&&e.code=="permission-denied"?"الرسالة مش بتتسجل دلوقتي، جرّب تاني بعد شوية":"الرسالة ماتبعتتش، اتأكد من النت وجرّب تاني")})}
 function doneSheet(t,x,sub){var s=$("#sheet");if(!s)return;s.innerHTML='<div class="empty" style="padding:24px 8px"><div style="font-size:56px">✅</div><b>'+esc(t)+'</b>'+esc(x)+(sub?'<br><small>'+esc(sub)+'</small>':"")+'<br><button data-close="1">تمام</button></div>';$("#ov").classList.add("show");s.classList.add("show")}
 function esc(x){return String(x||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 /* ===== حذف الحساب نهائيًا ===== */
@@ -2592,12 +2592,27 @@ function pendList(){try{return JSON.parse(localStorage.getItem(PENDK)||"[]")||[]
 function pendSave(a){try{localStorage.setItem(PENDK,JSON.stringify(a))}catch(e){}}
 function pendAdd(o){var a=pendList().filter(function(x){return x.id!==o.id});a.push(o);pendSave(a);return o}
 function pendDel(id){pendSave(pendList().filter(function(x){return x.id!==id}))}
+/* ===== إشعار تليجرام (طلبات + رسايل عملاء): في الخلفية — مايكسرش الحفظ أبدًا ===== */
+function tgNotify(kind,id,fb){
+ try{
+  if(!id)return;
+  var k="omda-tg-"+kind+"-"+id;
+  try{if(localStorage.getItem(k))return}catch(e){}
+  try{localStorage.setItem(k,"1")}catch(e){}
+  fetch("/api/telegram-notify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:kind,id:id,fallback:fb||{}}),keepalive:true}).catch(function(){});
+ }catch(e){}
+}
+function tgOrder(id,pl){
+ var sh=(pl&&pl.shop)||{},its=(pl&&pl.items)||[];
+ tgNotify("order",id,{shop:{n:sh.n||"",p:sh.p||"",c:sh.c||""},items:its.map(function(x){return{n:x.n,q:x.q,price:x.price}}),total:(pl&&pl.total)||0,ship:(pl&&pl.ship)||0,note:(pl&&pl.note)||"",cpn:(pl&&pl.cpn)||"",at:Date.now()});
+}
 var PENDBUSY=0,PENDTRIES={};
 function pendSend(x){var pl=Object.assign({},x.payload,{createdAt:firebase.firestore.FieldValue.serverTimestamp()});
  var w=DB.doc("orders/"+x.id).set(pl),tm=new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},15000)});
  return Promise.race([w,tm]).then(function(){
   if(x.payload&&x.payload.ptsU&&!x.ptsDone){try{ptsMove(-x.payload.ptsU)}catch(e){}}
   PENDTRIES[x.id]=0;pendDel(x.id);try{loadHist()}catch(e){}
+  try{tgOrder(x.id,x.payload)}catch(e){}
  }).catch(function(e){var n=(PENDTRIES[x.id]||0)+1;PENDTRIES[x.id]=n;if(n===3){try{toast("الطلب لسه بيرفع للسيرفر — هنحاول تاني لحد ما يوصل")}catch(_){}}throw e})}
 function flushPend(){if(PENDBUSY||!DB||!AU||!AU.currentUser||!ME||!ME.uid)return Promise.resolve(0);
  var a=pendList().filter(function(x){return x.uid===ME.uid});
