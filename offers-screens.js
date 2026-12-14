@@ -30,7 +30,10 @@
   function isOffer(p) { return !!(p && (p.of === true || p.offer === true)); }
   /* وضع تجربة للمعاينة بس: بيظهر أول منتج مسعّر كعرض من غير أي كتابة في قاعدة البيانات.
      بيتفعّل بـ ?ostest=1 في اللينك أو localStorage.setItem('os_test','1'). بيتشال قبل النشر. */
+  var PROD_HOST = /^(alomda-alpha\.vercel\.app|www\.alomda-alpha\.vercel\.app)$/;
   function testMode() {
+    /* وضع التجربة متقفل خالص على الإنتاج — بيفتح بس على البريفيو */
+    try { if (PROD_HOST.test(location.hostname)) return false; } catch (e) {}
     try { if (/[?&]ostest=1/.test(location.search)) return true; } catch (e) {}
     try { if (localStorage.getItem("os_test") === "1") return true; } catch (e) {}
     return false;
