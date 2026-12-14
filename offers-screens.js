@@ -1,0 +1,674 @@
+/* ============================================================
+   عروض اليوم + قسم الاسكرينات (حماية شاشة)
+   ملف مستقل عن كود المتجر: بيتحمّل بعد index.html، ومش بيغيّر أي
+   منطق أساسي غير ٤ هوكس صغيرة (اتنوا في REPORT).
+   - «عروض اليوم»: بيتقرا من فلاج of على المنتج، وبيتحدد من لوحة الأدمن.
+   - «الاسكرينات»: شركة ← موديل ← الاسكرين المتوافق، والبيانات من screens-data.js
+   ============================================================ */
+(function () {
+  "use strict";
+  var W = window;
+
+  /* ---------- أدوات عامة ---------- */
+  function E(x) {
+    if (W.esc) return W.esc(x);
+    return String(x == null ? "" : x).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function AR(n) { return (Number(n) || 0).toLocaleString("ar-EG"); }
+  function prods() { return W.P || []; }
+  function money(n) { return W.fmt ? W.fmt(n) : (Number(n) || 0) + " ج.م"; }
+  function rerender() { try { W.render(1); } catch (e) {} }
+  function toTop() { try { scrollTo(0, 0); } catch (e) {} }
+  function goTab(t) { try { W.go(t); } catch (e) {} }
+  function cn(id) { return (W.CN && W.CN[id]) || ""; }
+
+  /* ============================================================
+     ١) عروض اليوم
+     ============================================================ */
+  function isOffer(p) { return !!(p && (p.of === true || p.offer === true)); }
+  /* العرض بيظهر للأصناف المسعّرة بس — السعر صفر معناه مش جاهز للبيع */
+  function offerList() {
+    return prods().filter(function (p) { return isOffer(p) && p.active !== false && Number(p.p) > 0; });
+  }
+
+  function offersHome() {
+    var L = offerList();
+    if (!L.length) return "";
+    var strip = L.slice(0, 12).map(function (p) { return W.card ? W.card(p) : ""; }).join("");
+    return '<div class="sec"><h2>🏷️ عروض اليوم</h2><span>اسحب ←</span></div>'
+      + '<div class="hs">' + strip + '</div>'
+      + '<button class="more" data-osoffers="1">شوف كل العروض (' + AR(L.length) + ')</button>';
+  }
+
+  function offersPage() {
+    var L = offerList();
+    var head = '<header class="top"><div><small>عروض متجددة</small><h1>عروض اليوم</h1></div>'
+      + '<div style="display:flex;gap:8px;align-items:center">' + (W.TB ? W.TB() : "") + '</div></header>';
+    if (!L.length) {
+      return head + '<div class="empty"><b>مفيش عروض النهاردة</b>أول ما ينزل عرض هتلاقيه هنا.</div>';
+    }
+    return head
+      + '<p class="os-lead">أي منتج عليه عرض بيظهر هنا بسعره. العروض بتتغيّر من لوحة الإدارة.</p>'
+      + (W.grid ? W.grid(L) : "");
+  }
+
+  /* ============================================================
+     ٢) بيانات الاسكرينات
+     ============================================================ */
+  function DATA() { return W.OMDA_SCREENS || { brands: [] }; }
+  function brands() { return (DATA().brands || []); }
+  function brandOf(id) {
+    var a = brands();
+    for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i];
+    return null;
+  }
+  /* كل مجموعة في الملف = سِت موديلات بيركب عليها نفس الاسكرين */
+  function setsOf(b) {
+    var out = [];
+    (b.groups || []).forEach(function (g) {
+      (g.sets || []).forEach(function (ms) { out.push({ n: g.n, tag: g.tag || "", page: g.page || 0, models: ms }); });
+    });
+    return out;
+  }
+  function modelCount(b) {
+    return setsOf(b).reduce(function (n, s) { return n + s.models.length; }, 0);
+  }
+  function setsWith(b, m) {
+    var q = norm(m);
+    return setsOf(b).filter(function (s) {
+      return s.models.some(function (x) { return norm(x) === q; });
+    });
+  }
+
+  /* --- مطابقة أسماء الموديلات --- */
+  var BRW = {};
+  ("samsung galaxy apple iphone xiaomi redmi poco oppo realme huawei honor vivo infinix tecno nokia htc mobile phone " +
+    "سامسونج سامسونغ جالاكسي جلاكسي ابل ايفون شاومي ريدمي بوكو اوبو ريلمي هواوي هونر فيفو انفينكس انفينيكس تكنو نوكيا موبايل")
+    .split(/\s+/).forEach(function (w) { if (w) BRW[w] = 1; });
+  var DIFF = { pro: 1, plus: 1, max: 1, ultra: 1, mini: 1, lite: 1, fe: 1, prime: 1, neo: 1 };
+
+  function norm(s) {
+    return String(s == null ? "" : s).toLowerCase()
+      .replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 1632; })
+      .replace(/[۰-۹]/g, function (c) { return c.charCodeAt(0) - 1776; })
+      .replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+      .replace(/\s+/g, " ").trim();
+  }
+  /* كلمات الموديل بعد شيل اسم الشركة (Samsung A15 → a15) */
+  function mtok(s) {
+    var raw = norm(s).replace(/\+/g, " plus ").split(/[^a-z0-9\u0621-\u064a]+/);
+    var out = [];
+    raw.forEach(function (w) { if (w && !BRW[w]) out.push(w); });
+    return out;
+  }
+  function hasBrand(name, b) {
+    var n = norm(name), toks = b.brand ? b.brand : brandWords(b.id);
+    for (var i = 0; i < toks.length; i++) if (n.indexOf(toks[i]) > -1) return true;
+    return false;
+  }
+  var BW = {
+    samsung: ["samsung", "سامسونج", "سامسونغ", "galaxy", "جالاكسي", "جلاكسي"],
+    oppo: ["oppo", "اوبو", "أوبو"],
+    realme: ["realme", "ريلمي"],
+    xiaomi: ["xiaomi", "شاومي", "redmi", "ريدمي", "poco", "بوكو", "mi "],
+    huawei: ["huawei", "هواوي"],
+    honor: ["honor", "هونر"],
+    vivo: ["vivo", "فيفو"],
+    infinix: ["infinix", "انفينكس", "إنفينيكس", "إنفنكس"],
+    tecno: ["tecno", "تكنو"],
+    apple: ["iphone", "apple", "ايفون", "آيفون", "ابل"],
+    nokia: ["nokia", "نوكيا", "htc"]
+  };
+  function brandWords(id) { return BW[id] || []; }
+  function anyBrandIn(name) {
+    var n = norm(name);
+    for (var k in BW) { if (BW[k].some(function (w) { return n.indexOf(w) > -1; })) return k; }
+    return "";
+  }
+  /* هل اسم المنتج فيه سلسلة الموديل بنفس الترتيب؟ (ومافيش لاحقة تغيّر الموديل) */
+  function hasSeq(hay, needle) {
+    if (!needle.length) return false;
+    for (var i = 0; i + needle.length <= hay.length; i++) {
+      var ok = true;
+      for (var j = 0; j < needle.length; j++) if (hay[i + j] !== needle[j]) { ok = false; break; }
+      if (!ok) continue;
+      var nxt = hay[i + needle.length];
+      if (nxt && DIFF[nxt]) continue;
+      return true;
+    }
+    return false;
+  }
+  /* منتجات القسم اللي تركب على الموديل ده */
+  function screensFor(b, model) {
+    var q = mtok(model);
+    if (!q.length) return [];
+    return prods().filter(function (p) {
+      if (!p || p.active === false) return false;
+      var nm = String(p.n || "");
+      var ob = anyBrandIn(nm);
+      if (ob && ob !== b.id) return false;               /* ماركة تانية */
+      if (hasSeq(mtok(nm), q)) return true;
+      if (p.cm) {                                        /* موديلات إضافية مكتوبة يدوي */
+        var L = String(p.cm).split(/[,،\n;|]+/);
+        for (var i = 0; i < L.length; i++) {
+          var e = norm(L[i]).trim();
+          if (e === "*" || e === "الكل") return true;
+          if (hasSeq(mtok(e), q)) return true;
+        }
+      }
+      return false;
+    });
+  }
+
+  /* ============================================================
+     عناصر مشتركة
+     ============================================================ */
+  function logo(b) {
+    if (!b || !b.logo || !b.logo.svg) return '<span class="os-mono">' + E((b && b.name || "?").slice(0, 2)) + '</span>';
+    return '<svg class="os-logo" viewBox="' + E(b.logo.vb) + '" role="img" aria-label="' + E(b.en || b.name) + '">' + b.logo.svg + '</svg>';
+  }
+  function chip(b) { return '<span class="os-chip">' + logo(b) + '</span>'; }
+  function head(small, title) {
+    return '<header class="top"><div><small>' + E(small) + '</small><h1>' + E(title) + '</h1></div>'
+      + '<div style="display:flex;gap:8px;align-items:center">' + (W.TB ? W.TB() : "") + '</div></header>';
+  }
+  function allLink() {
+    return '<button class="os-allbtn" data-osall="1">شوف كل الاسكرينات في المتجر</button>';
+  }
+  function mockBar() {
+    if (!ST.mock) return "";
+    return '<div class="os-mock"><span class="os-mlab">موك أب · بيانات تجريبية</span><span>التصميم:</span>'
+      + [1, 2, 3].map(function (n) {
+        return '<button data-osui="' + n + '" class="' + (ST.ui === n ? "on" : "") + '">' + AR(n) + '</button>';
+      }).join("") + '</div>';
+  }
+  function wrap(html) {
+    return '<div class="os-wrap">' + mockBar() + html + '</div>';
+  }
+  function inCart(p) { try { return (W.S && W.S.cart && W.S.cart[p.id]) || 0; } catch (e) { return 0; } }
+  function pRow(p) {
+    var img = p.img
+      ? '<img src="' + E(p.img) + '" alt="' + E(p.n) + '" loading="lazy" decoding="async">'
+      : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>';
+    var out = (Number(p.p) <= 0);
+    var soldOut = (W.sold && W.sold(p)) && !out;
+    var badge = out
+      ? '<span class="os-bdg off">السعر لسه</span>'
+      : soldOut ? '<span class="os-bdg out">نفد</span>' : '<span class="os-bdg in">متوفر</span>';
+    var q = inCart(p), step = Math.max(1, Number(p.m) || 1);
+    var qty = out || soldOut
+      ? '<span class="os-qty dis"><b>—</b></span>'
+      : '<span class="os-qty"><button data-osq="1" data-pid="' + p.id + '" aria-label="زوّد">+</button>'
+        + '<b id="osq-' + p.id + '">' + AR(q) + '</b>'
+        + '<button data-osq="-1" data-pid="' + p.id + '" aria-label="أنقص">−</button></span>';
+    return '<div class="os-p"><span class="os-pi">' + img + '</span>'
+      + '<span class="os-pn"><b>' + E(p.n) + '</b>'
+      + '<span class="os-pmeta">' + badge + '<span class="os-pr">' + money(p.p) + '</span></span></span>'
+      + qty + '</div>';
+  }
+  function noScreen() {
+    return '<div class="os-empty"><b>مفيش اسكرين متوفر للموديل ده دلوقتي</b>'
+      + '<span>ابعتلنا اسم الموديل ونوفّرهولك، أو شوف الموديلات اللي بيركب عليها نفس الاسكرين تحت.</span>'
+      + '<button data-msg="1">ابعتلنا نوفّره لك</button></div>';
+  }
+  function sibBlock(b, m) {
+    var list = setsWith(b, m);
+    if (!list.length) return "";
+    var note = list.length > 1
+      ? '<p class="os-warn">الموديل ده مكتوب في أكتر من مجموعة في الدليل — بنعرض الاتنين زي ما هم من غير ما نختار.</p>'
+      : "";
+    return note + list.map(function (s) {
+      var others = s.models.filter(function (x) { return norm(x) !== norm(m); });
+      if (!others.length) return "";
+      return '<section class="os-grp"><h3>بيركب على نفس الاسكرين'
+        + (s.tag ? ' <em>' + E(s.tag) + '</em>' : '') + '</h3>'
+        + '<p class="os-gnote">المجموعة ' + AR(s.n) + ' في دليل التوافيق — اسكرين واحد لكل الموديلات دي.</p>'
+        + '<div class="os-chips">' + others.map(function (x) {
+          return '<button class="os-m" data-osb="' + b.id + '" data-osm="' + E(x) + '">' + E(x) + '</button>';
+        }).join("") + '</div></section>';
+    }).join("");
+  }
+  function groupsBlock(b, model) {
+    return setsOf(b).map(function (s) {
+      return '<section class="os-grp"><h3>المجموعة ' + AR(s.n)
+        + (s.tag ? ' <em>' + E(s.tag) + '</em>' : '')
+        + (s.page ? ' <span class="os-pg">صفحة ' + AR(s.page) + '</span>' : '') + '</h3>'
+        + '<div class="os-chips">' + s.models.map(function (x) {
+          var on = model && norm(x) === norm(model);
+          return '<button class="os-m' + (on ? " on" : "") + '" data-osb="' + b.id + '" data-osm="' + E(x) + '">' + E(x) + '</button>';
+        }).join("") + '</div></section>';
+    }).join("");
+  }
+
+  /* ============================================================
+     التصميم ١: قائمة شركات كبيرة → موديلات → لوحة توافق
+     ============================================================ */
+  function aHome() {
+    var bs = brands();
+    return wrap(
+      head("حماية شاشة بالجملة", "اسكرينات وحمايات شاشة")
+      + '<p class="os-lead">اختار شركة التليفون، بعدين الموديل، وهنقولك الاسكرين اللي يركب عليه.</p>'
+      + '<div class="os-rows">' + bs.map(function (b) {
+        return '<button class="os-brow" data-osb="' + b.id + '">' + chip(b)
+          + '<span class="os-bn"><b>' + E(b.name) + '</b><small>' + E(b.en) + ' · ' + AR(modelCount(b)) + ' موديل</small></span>'
+          + '<span class="os-chev">‹</span></button>';
+      }).join("") + '</div>'
+      + allLink()
+    );
+  }
+  function aBrand() {
+    var b = brandOf(ST.brand);
+    if (!b) return aHome();
+    return wrap(
+      '<button class="back" data-osback="1">‹ كل الشركات</button>'
+      + '<header class="top"><div style="display:flex;gap:12px;align-items:center">' + chip(b)
+      + '<div><small>' + E(b.en) + '</small><h1>' + E(b.name) + '</h1></div></div></header>'
+      + '<label class="os-search"><input id="osq" type="search" autocomplete="off" placeholder="دوّر على موديلك في ' + E(b.name) + '"></label>'
+      + '<div id="osgroups">' + groupsBlock(b, ST.model) + '</div>'
+    );
+  }
+  function aModel() {
+    var b = brandOf(ST.brand);
+    if (!b) return aHome();
+    var ps = screensFor(b, ST.model);
+    return wrap(
+      '<button class="back" data-osbrand="' + b.id + '">‹ ' + E(b.name) + '</button>'
+      + '<div class="os-hero">' + chip(b) + '<div><small>اسكرين يركب على</small><h1>' + E(ST.model) + '</h1>'
+      + '<span>' + E(b.name) + '</span></div></div>'
+      + '<section class="os-panel"><h3>الاسكرين المتوافق</h3>'
+      + (ps.length ? ps.map(pRow).join("") : noScreen())
+      + '</section>'
+      + sibBlock(b, ST.model)
+    );
+  }
+
+  /* ============================================================
+     النسخة النهائية (خليط): بحث فوري فوق + قايمة الشركات بشعاراتها
+     ============================================================ */
+  function fHome() {
+    var bs = brands();
+    return wrap(
+      head("حماية شاشة بالجملة", "اسكرينات")
+      + '<div class="os-find"><div class="os-findbar"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></i>'
+      + '<input id="osq" type="search" autocomplete="off" enterkeyhint="search" placeholder="اكتب موديل تليفونه (مثال: A15)">'
+      + '</div><div id="ososug" class="os-sug"></div></div>'
+      + '<div class="os-fchips">' + '<button class="os-fc on" data-osclear="1">كل الشركات</button>'
+      + bs.map(function (b) { return '<button class="os-fc" data-osb="' + b.id + '">' + E(b.short || b.name) + '</button>'; }).join("")
+      + '</div>'
+      + '<p class="os-lead">أو اختار شركة التليفون من تحت، وبعدها الموديل.</p>'
+      + '<div class="os-rows">' + bs.map(function (b) {
+        return '<button class="os-brow" data-osb="' + b.id + '">' + chip(b)
+          + '<span class="os-bn"><b>' + E(b.name) + '</b><small>' + E(b.en) + ' · ' + AR(modelCount(b)) + ' موديل</small></span>'
+          + '<span class="os-chev">‹</span></button>';
+      }).join("") + '</div>'
+      + allLink()
+    );
+  }
+
+  /* ============================================================
+     التصميم ٢: بحث فوري بالموديل + شبكة شعارات
+     ============================================================ */
+  function bHome() {
+    var bs = brands();
+    return wrap(
+      head("حماية شاشة بالجملة", "اسكرينات")
+      + '<div class="os-find"><div class="os-findbar"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></i>'
+      + '<input id="osq" type="search" autocomplete="off" enterkeyhint="search" placeholder="اكتب موديل تليفونه (مثال: A15)">'
+      + '</div><div id="ososug" class="os-sug"></div></div>'
+      + '<div class="os-tiles">' + bs.map(function (b) {
+        return '<button class="os-tile" data-osb="' + b.id + '">' + chip(b)
+          + '<b>' + E(b.short || b.name) + '</b><small>' + AR(modelCount(b)) + '</small></button>';
+      }).join("") + '</div>'
+      + allLink()
+    );
+  }
+  function bModel() {
+    var b = brandOf(ST.brand);
+    if (!b) return bHome();
+    var ps = screensFor(b, ST.model);
+    var s = setsWith(b, ST.model)[0] || { models: [ST.model], n: 0 };
+    return wrap(
+      '<button class="back" data-osback="1">‹ رجوع للبحث</button>'
+      + '<div class="os-bcard"><div class="os-btop">' + chip(b)
+      + '<div><small>' + E(b.name) + '</small><h1>' + E(ST.model) + '</h1></div></div>'
+      + '<div class="os-bfit">اسكرين واحد يركب على <b>' + AR(s.models.length) + '</b> موديل'
+      + (s.n ? ' (المجموعة ' + AR(s.n) + ')' : '') + '</div>'
+      + (ps.length ? ps.map(pRow).join("") : noScreen())
+      + '</div>'
+      + sibBlock(b, ST.model)
+    );
+  }
+
+  /* ============================================================
+     التصميم ٣: ٣ خطوات
+     ============================================================ */
+  function stepBar(n) {
+    var L = ["الشركة", "الموديل", "الاسكرين"];
+    return '<div class="os-steps">' + L.map(function (t, i) {
+      var k = i + 1, st = k < n ? "done" : k === n ? "on" : "";
+      return '<div class="os-step ' + st + '"><i>' + (k < n ? "✓" : AR(k)) + '</i><span>' + t + '</span></div>';
+    }).join("") + '</div>';
+  }
+  function cHome() {
+    var bs = brands();
+    return wrap(
+      stepBar(1)
+      + '<div class="os-cq">تليفونه نوعه إيه؟</div>'
+      + '<div class="os-cgrid">' + bs.map(function (b) {
+        return '<button class="os-ctile" data-osb="' + b.id + '">' + chip(b) + '<b>' + E(b.short || b.name) + '</b></button>';
+      }).join("") + '</div>'
+      + allLink()
+    );
+  }
+  function cBrand() {
+    var b = brandOf(ST.brand);
+    if (!b) return cHome();
+    return wrap(
+      stepBar(2)
+      + '<button class="back" data-osback="1">‹ ' + E(b.name) + '</button>'
+      + '<div class="os-cq">موديل التليفون؟</div>'
+      + '<label class="os-search"><input id="osq" type="search" autocomplete="off" placeholder="اكتب الموديل…"></label>'
+      + '<div id="osgroups">' + groupsBlock(b, ST.model) + '</div>'
+    );
+  }
+  function cModel() {
+    var b = brandOf(ST.brand);
+    if (!b) return cHome();
+    var ps = screensFor(b, ST.model);
+    return wrap(
+      stepBar(3)
+      + '<button class="back" data-osbrand="' + b.id + '">‹ غيّر الموديل</button>'
+      + '<div class="os-cdone">' + chip(b) + '<div><small>اسكرين يركب على</small><h1>' + E(ST.model) + '</h1></div></div>'
+      + (ps.length ? ps.map(pRow).join("") : noScreen())
+      + sibBlock(b, ST.model)
+    );
+  }
+
+  /* ============================================================
+     كل منتجات القسم (زي القسم العادي)
+     ============================================================ */
+  function allPage() {
+    var L = prods().filter(function (p) { return p && p.c === "screens" && p.active !== false; });
+    return wrap(
+      '<button class="back" data-osback="1">‹ رجوع للشركات</button>'
+      + '<header class="top"><h1>كل الاسكرينات</h1></header>'
+      + (L.length ? (W.grid ? W.grid(L) : "") : '<div class="empty"><b>القسم لسه مفيهوش منتجات</b></div>')
+    );
+  }
+
+  /* ============================================================
+     الحالة + التوجيه
+     ============================================================ */
+  var ST = { brand: "", model: "", all: false, ui: 0, mock: false };
+
+  function screensPage() {
+    var u = ST.ui || 0;
+    if (ST.all) return allPage();
+    if (ST.model) return u === 2 ? bModel() : u === 3 ? cModel() : u === 0 ? bModel() : aModel();
+    if (ST.brand) return u === 2 ? bHome() : u === 3 ? cBrand() : aBrand();
+    return u === 2 ? bHome() : u === 3 ? cHome() : u === 0 ? fHome() : aHome();
+  }
+
+  function reset() { ST.brand = ""; ST.model = ""; ST.all = false; }
+
+  /* ---------- البحث الفوري (تصميم ٢) ---------- */
+  var IDX = null;
+  function index() {
+    if (IDX) return IDX;
+    IDX = [];
+    brands().forEach(function (b) {
+      setsOf(b).forEach(function (s) {
+        s.models.forEach(function (m) {
+          IDX.push({ b: b.id, m: m, t: mtok(m).join(" "), n: norm(m) });
+        });
+      });
+    });
+    return IDX;
+  }
+  function suggest(q) {
+    var s = norm(q);
+    if (s.length < 2) return [];
+    var toks = mtok(s);
+    var out = [];
+    for (var i = 0; i < index().length && out.length < 14; i++) {
+      var it = index()[i];
+      if (it.n.indexOf(s) === 0 || (" " + it.n).indexOf(" " + s) > -1 || it.t.indexOf(toks.join("")) === 0) {
+        out.push(it);
+      }
+    }
+    return out;
+  }
+  function renderSug() {
+    var box = document.getElementById("ososug");
+    if (!box) return;
+    var q = document.getElementById("osq");
+    var L = suggest(q ? q.value : "");
+    if (!L.length) { box.innerHTML = ""; box.classList.remove("on"); return; }
+    box.innerHTML = L.map(function (it) {
+      var b = brandOf(it.b);
+      return '<button class="os-sugg" data-osb="' + it.b + '" data-osm="' + E(it.m) + '">'
+        + chip(b) + '<span class="os-sn"><b>' + E(it.m) + '</b><small>' + E(b ? b.name : "") + '</small></span>'
+        + '<span class="os-go">›</span></button>';
+    }).join("");
+    box.classList.add("on");
+  }
+
+  /* ---------- فلترة الموديلات في الصفحة (تصميم ١ و٣) ---------- */
+  function filterGroups(q) {
+    var box = document.getElementById("osgroups");
+    if (!box) return;
+    var s = norm(q);
+    var chips = box.querySelectorAll(".os-m");
+    for (var i = 0; i < chips.length; i++) {
+      var t = norm(chips[i].textContent);
+      chips[i].style.display = (!s || t.indexOf(s) > -1) ? "" : "none";
+    }
+    var grps = box.querySelectorAll(".os-grp");
+    for (var j = 0; j < grps.length; j++) {
+      var vis = grps[j].querySelectorAll('.os-m:not([style*="none"])').length;
+      grps[j].style.display = vis ? "" : "none";
+    }
+  }
+
+  /* ---------- الأحداث ---------- */
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest("[data-osb],[data-osbrand],[data-osback],[data-osoffers],[data-osall],[data-osui],[data-cat]") : null;
+    if (!t) return;
+    if (t.hasAttribute("data-osui")) {
+      ST.ui = +t.getAttribute("data-osui") || 1; rerender(); toTop(); return;
+    }
+    if (t.hasAttribute("data-osoffers")) { e.preventDefault(); goTab("offers"); return; }
+    if (t.hasAttribute("data-osall")) { ST.all = true; rerender(); toTop(); return; }
+    if (t.hasAttribute("data-osback")) {
+      e.preventDefault();
+      if (ST.all) { ST.all = false; } else if (ST.model) { ST.model = ""; } else { ST.brand = ""; }
+      rerender(); toTop(); return;
+    }
+    if (t.hasAttribute("data-osbrand")) {
+      e.preventDefault(); ST.model = ""; rerender(); toTop(); return;
+    }
+    if (t.hasAttribute("data-osb")) {
+      e.preventDefault();
+      ST.all = false;
+      ST.brand = t.getAttribute("data-osb");
+      var m = t.getAttribute("data-osm");
+      ST.model = m || "";
+      rerender(); toTop(); return;
+    }
+    if (t.hasAttribute("data-cat")) {
+      var v = t.getAttribute("data-cat");
+      if (v !== "screens") reset();
+    }
+  }, true);
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-osq]") : null;
+    if (!b) return;
+    e.preventDefault();
+    var id = +b.getAttribute("data-pid"), dir = +b.getAttribute("data-osq");
+    var p = prods().filter(function (x) { return x.id === id; })[0];
+    if (!p || !W.S || !W.S.cart) return;
+    var step = Math.max(1, Number(p.m) || 1);
+    var cur = W.S.cart[id] || 0;
+    var next = Math.max(0, cur + dir * step);
+    if (next === 0) { delete W.S.cart[id]; }
+    else if (next > cur) { if (W.add) { W.add(id, step); } }
+    else { W.S.cart[id] = next; }
+    try { W.save && W.save(); } catch (err) {}
+    try { W.nav && W.nav(); } catch (err) {}
+    var el = document.getElementById("osq-" + id);
+    if (el) el.textContent = AR(W.S.cart[id] || 0);
+  }, true);
+
+  document.addEventListener("input", function (e) {
+    var t = e.target;
+    if (!t || t.id !== "osq") return;
+    if ((ST.ui === 0 || ST.ui === 2) && !ST.model && !ST.brand) renderSug();
+    else filterGroups(t.value);
+  });
+
+  /* ---------- ستايل القسم (معزول تحت os-) ---------- */
+  var CSS = [
+    '.os-wrap{padding:0 0 30px}',
+    '.os-lead{margin:4px 16px 14px;color:var(--mut);font-size:13px;line-height:1.75}',
+    '.os-rows{display:flex;flex-direction:column;gap:9px;padding:0 12px}',
+    '.os-brow{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:1px solid var(--ln);background:var(--surf);border-radius:18px;font:inherit;color:var(--ink);text-align:start;cursor:pointer;transition:transform .12s ease,border-color .12s}',
+    '.os-brow:active{transform:scale(.985);border-color:var(--ac)}',
+    '.os-chip{flex:0 0 auto;width:56px;height:56px;border-radius:16px;background:#fff;border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;overflow:hidden}',
+    '.os-logo{width:84%;height:72%;fill:inherit}',
+    '.os-mono{font:800 15px Alexandria,Tahoma,sans-serif;color:#14182B}',
+    '.os-bn{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}',
+    '.os-bn b{font-size:15.5px;font-weight:800}',
+    '.os-bn small{color:var(--mut);font-size:11.5px}',
+    '.os-chev{color:var(--mut);font-size:22px;line-height:1;margin-inline-start:2px}',
+    '.os-allbtn{display:block;width:calc(100% - 24px);margin:16px 12px 0;padding:14px;border:1px dashed var(--ln);background:transparent;color:var(--mut);border-radius:16px;font:inherit;font-weight:700;cursor:pointer}',
+    '.os-search{display:block;margin:10px 12px 6px}',
+    '#view .os-search input#osq{width:100%;box-sizing:border-box;height:48px;border-radius:16px!important;border:1px solid var(--ln)!important;background:var(--surf)!important;color:var(--ink)!important;padding:0 16px;font:inherit;font-size:14px;box-shadow:none!important;margin:0}',
+    '#view .os-search input#osq:focus{outline:none;border-color:var(--ac)!important}',
+    '.os-grp{margin:16px 12px 0;background:var(--surf);border:1px solid var(--ln);border-radius:18px;padding:12px 12px 14px}',
+    '.os-grp h3{margin:0 0 10px;font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}',
+    '.os-grp h3 em{font-style:normal;font-weight:700;font-size:11px;color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent);padding:3px 8px;border-radius:9px}',
+    '.os-pg{font-weight:600;font-size:10.5px;color:var(--mut);margin-inline-start:auto}',
+    '.os-gnote{margin:-4px 0 10px;font-size:11.5px;color:var(--mut);line-height:1.6}',
+    '.os-chips{display:flex;flex-wrap:wrap;gap:7px}',
+    '.os-m{border:1px solid var(--ln);background:var(--bg);color:var(--ink);border-radius:11px;padding:8px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;direction:ltr}',
+    '.os-m.on{background:var(--ac);color:var(--acink);border-color:var(--ac)}',
+    '.os-hero{display:flex;align-items:center;gap:14px;margin:6px 12px 14px;padding:16px;border-radius:22px;background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 70%,#000));color:var(--acink)}',
+    '.os-hero .os-chip{width:60px;height:60px;border:0}',
+    '.os-hero small{display:block;font-size:11px;opacity:.8;margin-bottom:3px}',
+    '.os-hero h1{margin:0;font-size:22px;font-weight:900;direction:ltr;text-align:start}',
+    '.os-hero span{font-size:12px;opacity:.85}',
+    '.os-panel{margin:0 12px;background:var(--surf);border:1px solid var(--ln);border-radius:20px;padding:14px 12px 12px}',
+    '.os-panel>h3{margin:0 0 12px;font-size:14px;font-weight:800}',
+    '.os-p{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--ln)}',
+    '.os-p:first-of-type{border-top:0}',
+    '.os-pi{flex:0 0 auto;width:52px;height:52px;border-radius:13px;background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:20px}',
+    '.os-pi img{width:100%;height:100%;object-fit:cover}',
+    '.os-pn{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}',
+    '.os-pn b{font-size:13.5px;font-weight:700;line-height:1.45}',
+    '.os-pn small{color:var(--mut);font-size:11px}',
+    '.os-pr{font-weight:900;font-size:14px;margin-top:2px}',
+    '.os-sn{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;text-align:start}',
+    '.os-sn b{font-size:13.5px}',
+    '.os-sn small{color:var(--mut);font-size:11px}',
+    '.os-go{color:var(--mut);font-size:19px;line-height:1}',
+    '.os-add{border:0;background:var(--ac);color:var(--acink);border-radius:12px;padding:9px 12px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}',
+    '.os-add[disabled]{background:var(--ln);color:var(--mut);cursor:default}',
+    '.os-empty{margin:4px 0;padding:16px;border:1px dashed var(--ln);border-radius:16px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}',
+    '.os-empty b{font-size:14px}',
+    '.os-empty span{color:var(--mut);font-size:12px;line-height:1.7}',
+    '.os-empty button{border:0;background:var(--ac);color:var(--acink);border-radius:12px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer}',
+    '.os-warn{margin:0 12px 12px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--hot) 26%,transparent);color:var(--ink);font-size:12px;line-height:1.7}',
+    '.os-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 12px}',
+    '.os-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border:1px solid var(--ln);background:var(--surf);border-radius:16px;font:inherit;color:var(--ink);cursor:pointer}',
+    '.os-tile .os-chip{width:46px;height:46px;border-radius:13px}',
+    '.os-tile b{font-size:10.5px;font-weight:800;text-align:center;line-height:1.3}',
+    '.os-tile small{color:var(--mut);font-size:9.5px}',
+    '.os-find{position:sticky;top:0;z-index:5;padding:6px 12px 8px;background:linear-gradient(var(--bg) 70%,transparent)}',
+    '.os-findbar{display:flex;align-items:center;gap:8px;background:var(--surf);border:1px solid var(--ln);border-radius:18px;padding:0 14px;box-shadow:var(--gsh)}',
+    '.os-findbar i{font-style:normal;font-size:16px;opacity:.7}',
+    '#view .os-findbar input#osq{flex:1;min-width:0;height:54px;border:0!important;border-radius:18px!important;background:var(--surf)!important;color:var(--ink)!important;font:inherit;font-size:14.5px;box-shadow:none!important;margin:0;padding:0}',
+    '#view .os-findbar input#osq:focus{outline:none;background:var(--surf)!important}',
+    '.os-sug{display:none;margin-top:8px;background:var(--surf);border:1px solid var(--ln);border-radius:16px;overflow:hidden;box-shadow:var(--gsh)}',
+    '.os-sug.on{display:block}',
+    '.os-sugg{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-top:1px solid var(--ln);background:transparent;color:var(--ink);font:inherit;text-align:start;cursor:pointer}',
+    '.os-sugg:first-child{border-top:0}',
+    '.os-sugg .os-chip{width:34px;height:34px;border-radius:11px}',
+    '.os-mlab{font-weight:800;color:#FFC93C;margin-inline-end:auto}',
+    '.os-pmeta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}',
+    '.os-bdg{font-size:10.5px;font-weight:800;border-radius:8px;padding:2px 7px}',
+    '.os-bdg.in{background:#E3F7EC;color:#12805C}',
+    '.os-bdg.out{background:#FDE8E8;color:#B42318}',
+    '.os-bdg.off{background:#EEF0F5;color:#666D88}',
+    '.os-qty{display:flex;align-items:center;gap:0;border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:var(--surf);flex:0 0 auto}',
+    '.os-qty button{width:32px;height:34px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:17px;font-weight:800;cursor:pointer;line-height:1}',
+    '.os-qty button:active{background:var(--bg)}',
+    '.os-qty b{min-width:26px;text-align:center;font-size:13px;font-weight:800;border-inline:1px solid var(--ln);line-height:34px}',
+    '.os-qty.dis{border-style:dashed;padding:0 10px;color:var(--mut)}',
+    '.os-fchips{display:flex;gap:6px;overflow-x:auto;padding:2px 12px 6px;scrollbar-width:none}',
+    '.os-fchips::-webkit-scrollbar{display:none}',
+    '.os-fc{flex:0 0 auto;border:1px solid var(--ln);background:var(--surf);color:var(--ink);border-radius:11px;padding:7px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}',
+    '.os-fc.on{background:var(--ac);color:var(--acink);border-color:var(--ac)}',
+    '.os-bcard{margin:4px 12px 14px;background:var(--surf);border:1px solid var(--ln);border-radius:22px;padding:16px 14px}',
+    '.os-btop{display:flex;align-items:center;gap:12px;margin-bottom:12px}',
+    '.os-btop small{color:var(--mut);font-size:11.5px}',
+    '.os-btop h1{margin:2px 0 0;font-size:24px;font-weight:900;direction:ltr}',
+    '.os-bfit{background:var(--bg);border-radius:14px;padding:10px 12px;font-size:12.5px;color:var(--mut);margin-bottom:12px}',
+    '.os-bfit b{color:var(--ink);font-size:15px}',
+    '.os-steps{display:flex;align-items:center;gap:6px;padding:14px 16px 6px}',
+    '.os-step{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;opacity:.45}',
+    '.os-step.on,.os-step.done{opacity:1}',
+    '.os-step i{width:26px;height:26px;border-radius:50%;background:var(--ln);color:var(--mut);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:12px}',
+    '.os-step.on i{background:var(--ac);color:var(--acink)}',
+    '.os-step.done i{background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac)}',
+    '.os-step span{font-size:10.5px;font-weight:700;color:var(--mut)}',
+    '.os-step.on span{color:var(--ink)}',
+    '.os-cq{margin:14px 16px 12px;font-size:19px;font-weight:900}',
+    '.os-cgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 12px}',
+    '.os-ctile{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--ln);background:var(--surf);border-radius:18px;font:inherit;color:var(--ink);cursor:pointer}',
+    '.os-ctile .os-chip{width:48px;height:48px;border-radius:13px}',
+    '.os-ctile b{font-size:13.5px;font-weight:800}',
+    '.os-cdone{display:flex;align-items:center;gap:12px;margin:8px 12px 14px;padding:14px;border-radius:20px;background:color-mix(in srgb,var(--ac) 10%,var(--surf));border:1px solid var(--ln)}',
+    '.os-cdone small{color:var(--mut);font-size:11px}',
+    '.os-cdone h1{margin:2px 0 0;font-size:21px;font-weight:900;direction:ltr}',
+    '.os-mock{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:6px;padding:8px 12px;background:#111;color:#fff;font-size:11px;justify-content:center}',
+    '.os-mock button{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:9px;padding:3px 9px;font:inherit;font-size:11px;cursor:pointer}',
+    '.os-mock button.on{background:#FFC93C;color:#111;border-color:#FFC93C;font-weight:800}'
+  ].join("\n");
+  function injectCSS() {
+    if (document.getElementById("os-css")) return;
+    var s = document.createElement("style");
+    s.id = "os-css";
+    s.textContent = CSS;
+    document.head.appendChild(s);
+  }
+
+  /* ---------- التهيئة ---------- */
+  function init() {
+    injectCSS();
+    try {
+      var q = new URLSearchParams(location.search);
+      var v = parseInt(q.get("os"), 10);
+      if (v >= 1 && v <= 3) { ST.ui = v; ST.mock = true; }
+      if (q.get("scr")) {
+        if (W.S) { W.S.tab = "cats"; W.S.cat = "screens"; W.S.sub = ""; }
+        var b = q.get("b"), m = q.get("m");
+        if (b) ST.brand = b;
+        if (m) ST.model = m;
+      }
+    } catch (e) {}
+  }
+  init();
+
+  W.OSUI = {
+    offersHome: offersHome,
+    offersPage: offersPage,
+    screensPage: screensPage,
+    reset: reset,
+    state: ST,
+    _screensFor: screensFor,
+    _data: DATA
+  };
+})();
