@@ -273,11 +273,11 @@
     return note + list.map(function (s) {
       var others = s.models.filter(function (x) { return norm(x) !== norm(m); });
       if (!others.length) return "";
-      return '<section class="os-grp"><h3>بيركب على نفس الاسكرين'
+      return '<section class="os-grp"><h3>يركب على نفس الاسكرين'
         + (s.tag ? ' <em>' + E(s.tag) + '</em>' : '') + '</h3>'
         + '<p class="os-gnote">اسكرين واحد يركب على كل الموديلات دي.</p>'
-        + '<div class="os-chips">' + others.map(function (x) {
-          return '<button class="os-m" data-osb="' + b.id + '" data-osm="' + E(x) + '">' + E(x) + '</button>';
+        + '<div class="os-sibs">' + others.map(function (x) {
+          return '<button class="os-sib" data-osb="' + b.id + '" data-osm="' + E(x) + '">' + E(x) + '</button>';
         }).join("") + '</div></section>';
     }).join("");
   }
@@ -733,6 +733,9 @@
     '.os-pg{font-weight:600;font-size:10.5px;color:var(--mut);margin-inline-start:auto}',
     '.os-gnote{margin:-4px 0 10px;font-size:11.5px;color:var(--mut);line-height:1.6}',
     '.os-chips{display:flex;flex-wrap:wrap;gap:8px}',
+    '.os-sibs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 6px}',
+    '.os-sib{display:flex;align-items:center;justify-content:center;min-height:66px;padding:12px 10px;background:#fff;border:1px solid var(--ln);border-radius:16px;font:inherit;font-size:14px;font-weight:700;line-height:1.35;color:inherit;text-align:center;cursor:pointer}',
+    '.os-sib:active{transform:scale(.99)}',
     '.os-m{border:1px solid var(--ln);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;direction:ltr}',
     '.os-m.on{background:var(--ac);color:var(--acink);border-color:var(--ac)}',
     '.os-hero{display:flex;align-items:center;gap:16px;margin:8px 14px 16px;padding:18px;border-radius:24px;background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 70%,#000));color:var(--acink)}',
