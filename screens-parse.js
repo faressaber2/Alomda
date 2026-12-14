@@ -120,19 +120,40 @@ function bindFields(){
    +'<label>الشركة<select id="s_bd"><option value="">—</option>'+scrBrandsList().map(function(b){
       return '<option value="'+b.id+'">'+E(b.en||b.name)+'</option>'}).join("")+'</select></label>'
    +'<label>الموديل<input id="s_md" list="s_mdl" placeholder="A56 5G"></label></div>'
+   +'<div id="s_bd_txt" style="margin-top:6px;font-size:12.5px;font-weight:700"></div>'
    +'<datalist id="s_mdl"></datalist><small id="s_hint" class="mut" style="display:block;margin-top:6px"></small>'
    +'<div id="s_sug" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>';
   n.parentNode.parentNode.insertBefore(wrap,n.parentNode.nextSibling);
   n.addEventListener("input",function(){doParse(n.value)});
-  $("s_bd").addEventListener("change",function(){scrDatalist();scrHint()});
+  $("s_bd").addEventListener("change",function(){
+    var bd=$("s_bd").value, nm=$("s_n").value;
+    if(bd&&nm){var r=scrParseName(nm);var best=scrBestFor(bd,nm);if($("s_md"))$("s_md").value=best||"";scrDatalist();scrHint()}
+    else{scrDatalist();scrHint()}
+    paintBrand();
+  });
   $("s_md").addEventListener("change",scrHint);
   if(n.value)doParse(n.value);
+}
+function paintBrand(){
+  var el=$("s_bd_txt"); if(!el)return;
+  var bd=$("s_bd")?$("s_bd").value:"";
+  if(!bd){el.textContent="الشركة: — (اتحددت من الاسم)";return}
+  var b=scrBrandsList().find(function(x){return x.id===bd})||{};
+  el.textContent="الشركة: "+(b.name||"")+" · "+(b.en||bd);
+}
+function scrBestFor(bd,name){
+  var t=scrNorm(name), det=scrDetectBrand(t);
+  var rest=det.consumed?t.replace(new RegExp("(^| )"+scrNorm((SCR_BRANDS.find(function(e){return e.id===det.bd})||{k:[""]}).k.find(function(k){var n=scrNorm(k);return n&&t.includes(n)})||"")+"( |$)")," ").replace(/\s+/g," ").trim():t;
+  var toks=rest.split(" ").filter(Boolean);
+  var best="",bs=0;
+  scrModelsOf(bd).forEach(function(m){var sc=scrScoreModel(m,toks);if(sc>bs){bs=sc;best=m}});
+  return bs>=0.55?best:"";
 }
 function doParse(v){
   var r=scrParseName(v);
   if($("s_bd")&&r.bd)$("s_bd").value=r.bd;
   if($("s_md"))$("s_md").value=(r.conf>=0.8&&r.md)?r.md:"";
-  scrDatalist();scrSuggest(r);scrHint();
+  scrDatalist();scrSuggest(r);scrHint();paintBrand();
 }
 window.ADM.scrPick=function(bd,md){if($("s_bd"))$("s_bd").value=bd;if($("s_md"))$("s_md").value=md;scrDatalist();scrHint()};
 /* --- الحفظ: نضيف الشركة والموديل والربط cm على المنتج بعد الحفظ العادي --- */
