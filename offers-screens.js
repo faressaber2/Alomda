@@ -385,8 +385,19 @@
       '<button class="back" data-osback="1">‹ كل الشركات</button>'
       + '<header class="top"><div style="display:flex;gap:12px;align-items:center">' + chip(b)
       + '<div><small>' + E(b.en) + '</small><h1>' + E(b.name) + '</h1></div></div></header>'
-      + '<label class="os-search"><input id="osq" type="search" autocomplete="off" placeholder="دوّر على موديلك في ' + E(b.name) + '"></label>'
       + seriesChips(b)
+    );
+  }
+  /* صفحة السلسلة: أسماء الهواتف كشبكة مربعات، لوحدها */
+  function aSerie() {
+    var b = brandOf(ST.brand);
+    if (!b) return aHome();
+    var nm = ST.serie === "__none" ? "موديلات تانية" : ST.serie;
+    return wrap(
+      '<button class="back" data-osback="1">‹ ' + E(b.name) + '</button>'
+      + '<header class="top"><div style="display:flex;gap:12px;align-items:center">' + chip(b)
+      + '<div><small>' + E(b.en) + '</small><h1>' + E(nm) + '</h1></div></div></header>'
+      + '<label class="os-search"><input id="osq" type="search" autocomplete="off" placeholder="دوّر على موديلك"></label>'
       + '<div id="osgroups">' + groupsBlock(b, ST.model) + '</div>'
     );
   }
@@ -558,7 +569,7 @@
     var u = ST.ui || 0;
     if (ST.all) return allPage();
     if (ST.model) return u === 2 ? bModel() : u === 3 ? cModel() : u === 0 ? bModel() : aModel();
-    if (ST.brand) return u === 2 ? bHome() : u === 3 ? cBrand() : aBrand();
+    if (ST.brand) return u === 2 ? bHome() : u === 3 ? cBrand() : (ST.serie ? aSerie() : aBrand());
     return u === 2 ? bHome() : u === 3 ? cHome() : u === 0 ? fHome() : aHome();
   }
 
@@ -611,7 +622,7 @@
     var box = document.getElementById("osgroups");
     if (!box) return;
     var s = norm(q);
-    var chips = box.querySelectorAll(".os-m");
+    var chips = box.querySelectorAll(".os-m,.os-tile");
     for (var i = 0; i < chips.length; i++) {
       var t = norm(chips[i].textContent);
       chips[i].style.display = (!s || t.indexOf(s) > -1) ? "" : "none";
@@ -634,7 +645,7 @@
     if (t.hasAttribute("data-osall")) { ST.all = true; rerender(); toTop(); return; }
     if (t.hasAttribute("data-osback")) {
       e.preventDefault();
-      if (ST.all) { ST.all = false; } else if (ST.model) { ST.model = ""; } else { ST.brand = ""; }
+      if (ST.all) { ST.all = false; } else if (ST.model) { ST.model = ""; } else if (ST.serie) { ST.serie = ""; } else { ST.brand = ""; }
       rerender(); toTop(); return;
     }
     if (t.hasAttribute("data-osbrand")) {
