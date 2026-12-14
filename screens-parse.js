@@ -202,6 +202,8 @@ const scrScoreModel=(cand,restToks,fullToks)=>{
   const qNB=scrAlnum(restToks.filter(t=>/[a-z0-9]/.test(t)&&!SCR_BRAND_TOK.has(t)));
   if(qNB&&!qAs.some(x=>x[0]===qNB))qAs.push([qNB,0]);
   if(!qAs.length)return 0;
+  /* سرعة: لو الاسم مطابق بالحرف خلاص، مفيش داعي نلف على كل الاحتمالات */
+  if(qAs.some(x=>x[0]===scrAlnum(ct)))return 1.07;
   const qc=restToks.filter(t=>/[a-z0-9]/.test(t)&&!SCR_NOISE.has(t));
   const ccAll=ct.filter(t=>/[a-z0-9]/.test(t));
   const nb=ct.filter(t=>!SCR_BRAND_TOK.has(t));
@@ -213,6 +215,7 @@ const scrScoreModel=(cand,restToks,fullToks)=>{
     const cA=scrAlnum(v), cB=scrNoSufS(cA), cc=v.filter(t=>/[a-z0-9]/.test(t));
     qAs.forEach(([qA,pen])=>{
       const qB=scrNoSufS(qA);
+      if(Math.abs(cB.length-qB.length)>3)return;      /* فرق طول كبير: مش مرشح أصلًا */
       const L=(Math.max(cB.length,qB.length)||1)+2;
       let sc=1-scrLev(cB,qB)/L;
       if(cB===qB)sc+=0.02;
