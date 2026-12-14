@@ -35,7 +35,10 @@ const SCR_BRANDS=[
   {id:"infinix",k:["infinix","انفينيكس","إنفينكس","انفنكس","infinx"]},
   {id:"tecno",k:["tecno","تكنو","تكنا","tekno"]},
   {id:"apple",k:["apple","iphone","ايفون","آيفون","ايفن","iphon","ابل"]},
-  {id:"nokia",k:["nokia","نوكيا","نوكياء"]}
+  {id:"nokia",k:["nokia","نوكيا","نوكياء"]},
+  {id:"motorola",k:["motorola","motrola","موتورولا","موتوريلا","موتوبولا"]},
+  {id:"oneplus",k:["oneplus","one plus","1plus","ون بلس","ونبلس","ون بلس"]},
+  {id:"google",k:["google","googel","جوجل","قوقل","pixel","بيكسل"]}
 ];
 const SCR_SUF=new Set(["5g","4g","lte"]);
 const SCR_BRAND_TOK=new Set(["samsung","galaxy","oppo","realme","xiaomi","redmi","poco","huawei","honor","vivo","infinix","tecno","apple","iphone","nokia","mi"]);
@@ -59,10 +62,22 @@ const scrModelsOf=bid=>{const b=scrBrandsList().find(x=>x.id===bid);const out=ne
 const scrAllModels=()=>{const out=[];scrBrandsList().forEach(b=>scrModelsOf(b.id).forEach(m=>out.push({bd:b.id,m})));return out;};
 const scrDetectBrand=t=>{let bd="",len=0,bk="",alt="";
   SCR_BRANDS.forEach(e=>e.k.forEach(k=>{const n=scrNorm(k);if(!n)return;
+    if(/[^\x00-\x7F]/.test(n)&&n.length<3)return;   /* مفتاح عربي قصير جدًا (مي) بيخطف ماركات تانية */
     const re=new RegExp("(^| )"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"( |$)");
     if(re.test(t)&&n.length>len){bd=e.id;len=n.length;bk=n}
     const kns=n.replace(/ /g,"");
     if(kns!==n&&kns.length>len&&t.split(" ").indexOf(kns)>=0){bd=e.id;len=kns.length;bk=kns}}));
+  if(!bd){ /* مرادفات مولّدة (Samsng / Oppp / Xaimoi / Techno) */
+    const toks=t.split(" ");
+    for(let i=0;i<toks.length&&i<3;i++){
+      const v=SCR_BVAR.get(toks[i]);
+      if(v){bd=v;len=toks[i].length;bk=toks[i];break}
+      if(i+1<toks.length){                       /* مفتاح عربي من كلمتين: ريل مي */
+        const two=toks[i]+" "+toks[i+1], v2=SCR_BVAR.get(two);
+        if(v2){bd=v2;len=two.length;bk=two;break}
+      }
+    }
+  }
   if(bd&&len<=6){ /* الماركة مكتوبة بغلطة في أول كلمة (Xiaoim / شاوىم) — أول كلمة أصدق من مفتاح جوّه الاسم */
     const f1=t.split(" ")[0]||"";
     SCR_BRANDS.forEach(e=>e.k.forEach(k=>{const n=scrNorm(k);if(n.length<3)return;
@@ -90,6 +105,31 @@ const scrDetectBrand=t=>{let bd="",len=0,bk="",alt="";
 const scrFold=s=>s.replace(/[bp]/g,"p").replace(/[fv]/g,"f").replace(/[iey]/g,"i").replace(/[ou]/g,"o")
   .replace(/0/g,"o").replace(/1/g,"l").replace(/[sz]/g,"s").replace(/[ck]/g,"k").replace(/[td]/g,"t")
   .replace(/[mn]/g,"n").replace(/[gj]/g,"k").replace(/q/g,"k").replace(/x/g,"ks").replace(/w/g,"v");
+/* قاموس مرادفات ماركات مولّد: حذف حرف · تكرار حرف · قلب حرفين · حرف صوتي/بصري متشابه */
+const SCR_SIM={a:"eiou",e:"aeiou",i:"ey",o:"ou",u:"o",b:"p",p:"b",c:"k",k:"c",s:"z",z:"s",f:"v",v:"f",
+  m:"n",n:"m",t:"d",d:"t",l:"i",r:"l",y:"i",g:"j",j:"g",w:"v",q:"k",x:"s"};
+const SCR_BVAR=(function(){var m=new Map();
+  SCR_BRANDS.forEach(function(e){e.k.forEach(function(k){var n=scrNorm(k);
+    if(n.length<4)return;
+    var add=function(v){if(v&&v!==n&&!m.has(v))m.set(v,e.id)};
+    if(/[\u0600-\u06FF]/.test(n)){        /* عربي: حذف/تكرار/قلب حرف */
+      for(var q=0;q<n.length;q++){
+        add(n.slice(0,q)+n.slice(q+1));
+        add(n.slice(0,q)+n[q]+n[q]+n.slice(q+1));
+        if(q<n.length-1)add(n.slice(0,q)+n[q+1]+n[q]+n.slice(q+2));
+      }
+      return;
+    }
+    if(/[^a-z]/.test(n))return;
+    for(var i=0;i<n.length;i++){
+      add(n.slice(0,i)+n.slice(i+1));                       /* حذف حرف */
+      add(n.slice(0,i)+n[i]+n[i]+n.slice(i+1));             /* تكرار حرف */
+      if(i<n.length-1)add(n.slice(0,i)+n[i+1]+n[i]+n.slice(i+2));  /* قلب حرفين */
+      var subs=SCR_SIM[n[i]]||"";
+      for(var j=0;j<subs.length;j++)add(n.slice(0,i)+subs[j]+n.slice(i+1)); /* حرف متشابه */
+    }
+  })});
+  return m;})();
 const SCR_NOISE=new Set(["9d","11d","9h","25d","5d","حمايه","زجاج","شاشه","فول","جلو","سكرين","اسكرين","screen","glass","protector","tempered","full","glue","hd","nanо"]);
 const scrAlnum=a=>a.join("").replace(/[^a-z0-9]/g,"");
 const scrCore=a=>scrAlnum(a.filter(t=>!SCR_NOISE.has(t)));
