@@ -2482,7 +2482,7 @@ var GUEST=false,AUTHV=false,NEW=null,FRESH=null,INTRO=1,AR=0,AD=null,ADSHOWN=0,G
 function fbOn(){return !!FB.apiKey}
 if(fbOn())setTimeout(function(){if(!AR){AR=1;render(1)}},8000);
 function authOn(){return !!NEW||(!ME&&(AUTHV||(fbOn()&&AR&&!GUEST)))}
-function ACC(){if(!AU||!ME)return '<button class="li" data-authopen="1"><span>تسجيل الدخول / تسجيل محل جديد</span><small>دخول</small></button>';var s={approved:"مفعّل",blocked:"موقوف"}[ME.s.status]||"";if(AD)s=AD.role=="owner"?"المالك":"مدير";return '<div class="li"><span>'+esc(AD?AD.name:(ME.s.name||"حسابي"))+'</span><small>'+s+'</small></div>'+(AD?'<button class="li" data-admin="1"><span>لوحة الإدارة</span><small>فتح</small></button>':"")+'<button class="li" data-logout="1"><span>تسجيل الخروج</span><small>خروج</small></button>'}
+function ACC(){if(!AU||!ME)return '<button class="li" data-authopen="1"><span>تسجيل الدخول</span><small>دخول</small></button>';var s={approved:"مفعّل",blocked:"موقوف"}[ME.s.status]||"";if(AD)s=AD.role=="owner"?"المالك":"مدير";return '<div class="li"><span>'+esc(AD?AD.name:(ME.s.name||"حسابي"))+'</span><small>'+s+'</small></div>'+(AD?'<button class="li" data-admin="1"><span>لوحة الإدارة</span><small>فتح</small></button>':"")+'<button class="li" data-logout="1"><span>تسجيل الخروج</span><small>خروج</small></button>'}
 function BN(){if(!ME||AD||ME.s.status!="blocked")return"";return '<div class="bn">الحساب موقوف، كلّمنا من «ابعتلنا رسالة».</div>'}
 var AI={phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',store:'<path d="M5 11.5V20h14v-8.500M3.500 9 5.500 4h13l2 5a2.8 2.8 0 0 1-5.6 0 2.8 2.8 0 0 1-5.8 0 2.8 2.8 0 0 1-5.6 0M10 20v-5h4v5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500a7.500 7.500 0 0 1 15 0"/>',pin:'<path d="M12 21s7-6 7-11.500a7 7 0 0 0-14 0C5 15 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',eye:'<path d="M2 12s3.500-6.500 10-6.500S22 12 22 12s-3.500 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.800 1.800M17.200 17.200 19 19M5 19l1.800-1.800M17.200 6.800 19 5"/>',moon:'<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>',ok:'<path d="M5 12.500 9.500 17 19 7.500"/>'};
 function AIC(n,c){return '<svg class="ic '+(c||"")+'" viewBox="0 0 24 24" aria-hidden="true">'+AI[n]+'</svg>'}
@@ -2499,7 +2499,7 @@ if(NEW)return '<div class="au two">'+top+'<div class="au-brand"><h1>العمدة
 return '<div class="au'+(intro?" intro":"")+'">'+top
 +'<div class="au-hero" aria-hidden="true"><svg class="au-cable" viewBox="0 0 330 172"><path class="wire" d="M-40 14C40-14 66 150 152 166S238 22 298 16"/><g class="plug"><rect x="294" y="7" width="26" height="18" rx="6" fill="#FFC93C"/><rect x="319" y="11" width="11" height="10" rx="3" fill="#B9C0D4"/></g></svg>'+AP("a",LC[0])+AP("b",LC[1])+AP("c",LC[2])+'</div>'
 +'<div class="au-brand"><h1>العمدة ستور</h1><p>لأكسسوارات المحمول جملة الجملة</p></div>'
-+'<div class="au-wrap"><div class="au-card"><h2>ادخل أو سجّل محلك</h2><p class="au-sub">لو رقمك جديد هنعملك حساب على طول.</p>'
++'<div class="au-wrap"><div class="au-card"><h2>ادخل لمحلك</h2>'
 +AF("ap","رقم الموبايل","phone",'type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="username" dir="ltr" maxlength="11"','<span class="tick">'+AIC("ok")+'</span>')
 +AF("aw","كلمة السر","lock",'type="password" autocomplete="current-password" dir="ltr"','<button type="button" data-eye="1" aria-label="إظهار كلمة السر" aria-pressed="false">'+AIC("eye")+'</button>')
 +'<p class="ae" id="ae" role="alert"></p><button class="au-go" id="ab" data-auth="1">متابعة</button><button class="au-link" data-msg="1">مش عارف تدخل؟ كلّمنا</button></div></div>'
@@ -2516,8 +2516,7 @@ var mail=em(ph);b.disabled=true;FRESH=null;
 var wd=setTimeout(function(){var x=$("#ab");if(x)x.disabled=false;aerr("السيرفر اتأخر في الرد. جرّب تدوس «متابعة» تاني — ولو كرر معاك قولّنا.")},11000),fin=function(){clearTimeout(wd)};
 AU.signInWithEmailAndPassword(mail,pwf(w)).then(function(){fin();toast("أهلاً بيك")}).catch(function(e){fin();
 if(!/^auth\/(user-not-found|wrong-password|invalid-credential|invalid-login-credentials)$/.test(e.code)){authErr(e);return}
-if(!/^01[0125]\d{8}$/.test(num)){aerr("راجع الرقم: ١١ رقم يبدأ بـ 010 أو 011 أو 012 أو 015.","ap");return}
-FRESH=mail;AU.createUserWithEmailAndPassword(mail,pwf(w)).catch(function(x){FRESH=null;if(x.code=="auth/email-already-in-use")aerr("الرقم ده مسجّل وكلمة السر مش صح.","aw");else authErr(x)})})}
+aerr("الرقم ده مش مسجل عندنا. لو عندك محل ولسه مسجلش، كلّمنا على واتساب.","ap");return})}
 function saveShop(b){aerr("");var need=[["an","اكتب اسم المحل."],["ao","اكتب اسم صاحب المحل."],["ac","اكتب العنوان عشان التوصيل."]],v={},i,k;
 for(i=0;i<need.length;i++){k=need[i][0];v[k]=$("#"+k).value.trim();if(!v[k]){aerr(need[i][1],k);return}}
 var id=NEW.uid;b.disabled=true;
