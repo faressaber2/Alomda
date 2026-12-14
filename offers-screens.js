@@ -323,8 +323,8 @@
     return order.map(function (x) { return map[x]; });
   }
   function noSerieCount(b) {
-    var n = 0;
-    setsOf(b).forEach(function (s) { s.models.forEach(function (m) { if (!serieOf(m)) n++; }); });
+    var n = 0, seen = {};
+    setsOf(b).forEach(function (s) { s.models.forEach(function (m) { var k = norm(m); if (seen[k]) return; seen[k] = 1; if (!serieOf(m)) n++; }); });
     return n;
   }
   function inSerie(b, x) {
@@ -359,8 +359,12 @@
   function seriesChips(b) {
     /* العدّاد من نفس فلترة العرض بالظبط — أي سلسلة عددها صفر متظهرش خالص */
     var cnt = {};
+    var seenC = {};
     setsOf(b).forEach(function (s) {
       s.models.forEach(function (m) {
+        var nk = norm(m);
+        if (seenC[nk]) return;
+        seenC[nk] = 1;
         var k = serKey(b, m).toLowerCase();
         if (!k) return;
         cnt[k] = (cnt[k] || 0) + 1;
@@ -842,8 +846,8 @@
     '.os-card .os-chip{width:44px;height:44px;border-radius:12px}',
     '.os-card.on{border-color:var(--ac);box-shadow:0 0 0 1.5px var(--ac) inset}',
     '.os-mgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0}',
-    '.os-mgrid .os-tile b{font-size:15px;line-height:1.3;font-weight:800}',
-    '.os-tile{display:flex;align-items:center;justify-content:center;aspect-ratio:3/2;min-height:64px;padding:8px;background:#fff;border:1px solid var(--ln);border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.06);font:inherit;color:var(--ink);cursor:pointer;transition:transform .12s ease,border-color .12s}',
+    '.os-mgrid .os-tile b{font-size:15px;line-height:1.3;font-weight:800;text-align:center;overflow-wrap:anywhere}',
+    '.os-tile{display:flex;align-items:center;justify-content:center;min-height:74px;padding:10px 8px;background:#fff;border:1px solid var(--ln);border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.06);font:inherit;color:var(--ink);cursor:pointer;transition:transform .12s ease,border-color .12s}',
     '.os-tile b{font-size:12.5px;font-weight:800;direction:ltr;line-height:1.25;text-align:center;word-break:break-word}',
     '.os-tile:active{transform:scale(.97);border-color:var(--ac)}',
     '.os-tile.on{border-color:var(--ac);box-shadow:0 0 0 1.5px var(--ac) inset}',
