@@ -22,7 +22,7 @@ const scrNorm=s=>{let t=String(s||"");
 const SCR_BRANDS=[
   {id:"samsung",k:["samsung","سامسونج","سامسونغ","سامسونك","سمسونج","samsng","samsong"]},
   {id:"oppo",k:["oppo","اوبو","opoo","opo"]},
-  {id:"realme",k:["realme","ريلمي","ريلمى","ريل مي","realmi","realm"]},
+  {id:"realme",k:["realme","ريلمي","ريلمى","ريل مي","رلي مي","ريل مى","رلي مى","ريال مي","realmi","realm"]},
   {id:"xiaomi",k:["xiaomi","شاومي","شياومي","شاومى","شوومي","mi","مى","xiaom"]},
   {id:"xiaomi",k:["poco","بوكو","بوكو","poko"]},
   {id:"xiaomi",k:["redmi","ريدمي","ريد مى","redmi","redmii"]},
@@ -39,11 +39,13 @@ const SCR_BRAND_TOK=new Set(["samsung","galaxy","oppo","realme","xiaomi","redmi"
 const scrToks=s=>scrNorm(s).split(" ").filter(Boolean);
 const scrNoSuf=ts=>ts.filter(t=>!SCR_SUF.has(t));
 const scrLev=(a,b)=>{const m=a.length,n=b.length;if(!m)return n;if(!n)return m;
-  let prev=Array.from({length:n+1},(_,j)=>j),cur=new Array(n+1);
-  for(let i=1;i<=m;i++){cur[0]=i;for(let j=1;j<=n;j++){const c=a[i-1]===b[j-1]?0:1;
-    cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])cur[j]=Math.min(cur[j],prev[j-2]!==undefined?prev[j-2]+1:cur[j]);}
-    [prev,cur]=[cur,prev];}
-  return prev[n];};
+  const d=[];for(let i=0;i<=m;i++){d[i]=[i];}for(let j=0;j<=n;j++){d[0][j]=j;}
+  for(let i=1;i<=m;i++){for(let j=1;j<=n;j++){
+    const c=a[i-1]===b[j-1]?0:1;
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);
+  }}
+  return d[m][n];};
 const scrSortCh=s=>s.replace(/[^a-z0-9]/g,"").split("").sort().join("");
 const scrBrandsList=()=>((window.OMDA_SCREENS||{}).brands||[]);
 const scrModelsOf=bid=>{const b=scrBrandsList().find(x=>x.id===bid);const out=new Set();
@@ -55,7 +57,9 @@ const scrAllModels=()=>{const out=[];scrBrandsList().forEach(b=>scrModelsOf(b.id
 const scrDetectBrand=t=>{let bd="",len=0,bk="";
   SCR_BRANDS.forEach(e=>e.k.forEach(k=>{const n=scrNorm(k);if(!n)return;
     const re=new RegExp("(^| )"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"( |$)");
-    if(re.test(t)&&n.length>len){bd=e.id;len=n.length;bk=n}}));
+    if(re.test(t)&&n.length>len){bd=e.id;len=n.length;bk=n}
+    const kns=n.replace(/ /g,"");
+    if(kns!==n&&kns.length>len&&t.split(" ").indexOf(kns)>=0){bd=e.id;len=kns.length;bk=kns}}));
   if(!bd){ /* اسم ملزوق بالماركة: OPPOA5 */
     SCR_BRANDS.forEach(e=>e.k.forEach(k=>{const n=scrNorm(k);
       if(n.length>2&&t.indexOf(n)===0&&n.length>len){bd=e.id;len=n.length;bk=n}}));
@@ -65,8 +69,8 @@ const scrDetectBrand=t=>{let bd="",len=0,bk="";
     SCR_BRANDS.forEach(e=>e.k.forEach(k=>{const n=scrNorm(k);if(n.length<3)return;
       const d=scrLev(first,n);if(d<=1&&n.length>len){bd=e.id;len=n.length;bk=first}}));
   }
-  if(!bd){ /* أخطاء كتابة: أقرب اسم ماركة بمسافة تحرير لحد ٢ */
-    const toks=t.split(" ").filter(x=>x.length>2);
+  if(!bd){ /* أخطاء كتابة في أول كلمة بس (اسم الماركة بييجي في الأول) */
+    const toks=(t.split(" ")[0]||"").length>2?[t.split(" ")[0]]:[];
     SCR_BRANDS.forEach(e=>e.k.forEach(k=>{const n=scrNorm(k);if(n.length<3)return;
       toks.forEach(tk=>{const d=scrLev(tk,n);
         if(d<=2&&(n.length-d)>len){bd=e.id;len=n.length-d;bk=tk}})}));
@@ -75,9 +79,21 @@ const scrDetectBrand=t=>{let bd="",len=0,bk="";
 const SCR_NOISE=new Set(["9d","11d","9h","25d","5d","حمايه","زجاج","شاشه","فول","جلو","سكرين","اسكرين","screen","glass","protector","tempered","full","glue","hd","nanо"]);
 const scrAlnum=a=>a.join("").replace(/[^a-z0-9]/g,"");
 const scrCore=a=>scrAlnum(a.filter(t=>!SCR_NOISE.has(t)));
+/* لواحق الموديل: وزن ثانوي — الموديل اللي بيحتفظ باللاحقة اللي في الاسم بيكسب */
+const SCR_SUF2=new Set(["pro","plus","max","ultra","lite","mini","fe","prime","neo","power","play","note","se","gt"]);
+const SCR_SUFALL=new Set([...SCR_SUF,...SCR_SUF2]);
+const scrSufOf=toks=>{const out=new Set();
+  toks.forEach(t=>{
+    if(SCR_SUFALL.has(t)){out.add(t);return}
+    if(t.length<2||/^[0-9]+$/.test(t))return;
+    for(const sf of SCR_SUFALL){
+      if(scrSortCh(t)===scrSortCh(sf)||scrLev(t,sf)<=1){out.add(sf);return}
+    }
+  });
+  return out;};
 const scrSortToks=a=>a.map(t=>t.split("").sort().join("")).join("");
 const scrHasD=s=>/[0-9]/.test(s), scrHasL=s=>/[a-z]/.test(s);
-const scrScoreModel=(cand,restToks)=>{const ct=scrToks(cand);if(!ct.length)return 0;
+const scrScoreBase=(cand,restToks)=>{const ct=scrToks(cand);if(!ct.length)return 0;
   /* بوابة بنيوية: لو الموديل فيه حرف ورقم، لازم الجزء اللي في الاسم فيه الاتنين كمان */
   const cA=scrAlnum(ct), qA=scrCore(restToks);
   if(!qA)return 0;
@@ -93,7 +109,7 @@ const scrScoreModel=(cand,restToks)=>{const ct=scrToks(cand);if(!ct.length)retur
   const qSet=new Set(restToks);
   const noBrand=ct.filter(t=>!SCR_BRAND_TOK.has(t));
   const variants=[[ct,0],[scrNoSuf(ct),1]];
-  if(noBrand.length&&bTok.some(t=>qSet.has(t))){variants.push([noBrand,0]);variants.push([scrNoSuf(noBrand),1]);}
+  if(noBrand.length&&noBrand.length<ct.length){variants.push([noBrand,0]);variants.push([scrNoSuf(noBrand),1]);}
   let best=0;
   variants.forEach(([v,stripped])=>{
     const need=v.join(" ");
@@ -112,6 +128,41 @@ const scrScoreModel=(cand,restToks)=>{const ct=scrToks(cand);if(!ct.length)retur
     }
   });
   return best;};
+/* الوزن النهائي: المطابقة الأساسية + وزن ثانوي للواحق والأرقام (بيكسر التعادل) */
+const scrScoreModel=(cand,restToks)=>{
+  const ct=scrToks(cand);if(!ct.length)return 0;
+  let sc=scrScoreBase(cand,restToks);
+  if(sc<=0)return 0;
+  const qA=scrCore(restToks), cA=scrAlnum(ct);
+  const sufQ=scrSufOf(restToks), sufC=scrSufOf(ct);
+  if(sufQ.size){
+    let hit=0;sufQ.forEach(sf=>{if(sufC.has(sf))hit++});
+    sc+=0.12*(hit/sufQ.size)-0.06;              /* اللاحقة محفوظة +0.06 · ضايعة -0.06 */
+    sufC.forEach(sf=>{if(!sufQ.has(sf))sc-=0.02});
+  }
+  if(cA===qA)sc+=0.06;                          /* الاسم كله مطابق بالحرف */
+  else if(scrAlnum(ct).replace(/[0-9]/g,"")===qA.replace(/[0-9]/g,"")
+       &&(qA.match(/[0-9]+/g)||[]).join("")&&scrSortCh((qA.match(/[0-9]+/g)||[]).join(""))===scrSortCh((cA.match(/[0-9]+/g)||[]).join(""))){
+    sc=Math.max(sc,1.0);                        /* نفس الحروف وأرقام ملخبطة: A5 2200 = A5 2020 */
+  }
+  /* نفس الكلمات بحروف ملخبطة: Nazro = Narzo · Noe6 = Neo6 */
+  if(!(cA===qA)){
+    const qc=restToks.filter(t=>!SCR_NOISE.has(t)&&/[a-z0-9]/.test(t)), cc=ct.filter(t=>/[a-z0-9]/.test(t));
+    if(qc.length===cc.length&&qc.length>1){
+      const pool2=cc.slice();let all=true;
+      qc.forEach(t=>{const i=pool2.findIndex(x=>scrSortCh(x)===scrSortCh(t)||scrLev(x,t)<=1);
+        if(i<0)all=false;else pool2.splice(i,1)});
+      if(all)sc=Math.max(sc,0.97);
+    }
+  }
+  /* كلمة مهمة في الاسم مش موجودة في الموديل: لازم تنقص (مش أي جزء منه ياخد الدرجة الكاملة) */
+  const qCore=restToks.filter(t=>!SCR_NOISE.has(t)&&/[a-z0-9]/.test(t));
+  let miss=0;qCore.forEach(t=>{if(cA.indexOf(t)<0&&ct.indexOf(t)<0)miss++});
+  if(miss)sc-=Math.min(miss*0.07,0.14);
+  const dq=(qA.match(/[0-9]+/g)||[]).join(""), dc=(cA.match(/[0-9]+/g)||[]).join("");
+  if(dq&&dc&&dq!==dc&&scrSortCh(dq)===scrSortCh(dc))sc+=0.03;   /* 2200 = 2020 */
+  if(sc>1.12)sc=1.12; if(sc<0)sc=0;
+  return sc;};
 const scrParseName=name=>{const t=scrNorm(name);
   if(!t)return{bd:"",md:"",best:[],conf:0};
   const det=scrDetectBrand(t);
