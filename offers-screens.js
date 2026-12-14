@@ -315,6 +315,13 @@
         map[key].n++;
       });
     });
+    extraList(b).forEach(function (e) {
+      var k = serKey(b, e.m);
+      if (!k) return;
+      var key = k.toLowerCase();
+      if (!map[key]) { map[key] = { k: k, n: 0 }; order.push(key); }
+      map[key].n++;
+    });
     order.sort(function (a, c) { return map[c].n - map[a].n || (a < c ? -1 : 1); });
     if (b && b.id === 'samsung') {
       var si = order.indexOf("s");
@@ -325,6 +332,7 @@
   function noSerieCount(b) {
     var n = 0, seen = {};
     setsOf(b).forEach(function (s) { s.models.forEach(function (m) { var k = norm(m); if (seen[k]) return; seen[k] = 1; if (!serieOf(m)) n++; }); });
+    extraList(b).forEach(function (e) { var k = norm(e.m); if (seen[k]) return; seen[k] = 1; if (!serieOf(e.m)) n++; });
     return n;
   }
   function inSerie(b, x) {
@@ -332,9 +340,32 @@
     if (ST.serie === "__none") return !serKey(b, x);
     return serKey(b, x).toLowerCase() === ST.serie.toLowerCase();
   }
+  /* ===== موديلات إضافية من GSMArena (2021 → اليوم) — من غير اسكرين مربوط ===== */
+  function extraList(b) {
+    var X = W.OMDA_EXTRA, raw = (X && X.brands && X.brands[b.id]) || "";
+    if (!raw) return [];
+    return raw.split(";").filter(Boolean).map(function (t) {
+      var p = t.split("|");
+      return { m: p[0], y: +p[1] || 0, mo: +p[2] || 0 };
+    });
+  }
+  function extraYears(b) {
+    if (b._xy) return b._xy;
+    var o = {};
+    extraList(b).forEach(function (e) { o[norm(e.m)] = [e.y, e.mo]; });
+    b._xy = o; return o;
+  }
+  function ensureExtra() {
+    if (W.OMDA_EXTRA || W.__osExtraLoading) return;
+    W.__osExtraLoading = 1;
+    var sc = document.createElement("script");
+    sc.src = "screens-extra.js?v=1";
+    sc.onload = function () { IDX = null; rerender(); };
+    document.head.appendChild(sc);
+  }
   function groupsBlock(b, model) {
     /* شبكة واحدة لكل موديلات الشركة (أو السلسلة المختارة) — من غير عناوين مجموعات ولا أرقام صفحات */
-    var YR = (DATA().years || {}), seen = {}, ms = [];
+    var YR = (DATA().years || {}), XY = extraYears(b), seen = {}, ms = [];
     setsOf(b).forEach(function (s) {
       s.models.forEach(function (x) {
         if (!inSerie(b, x)) return;
@@ -343,8 +374,14 @@
         seen[k] = 1; ms.push(x);
       });
     });
+    extraList(b).forEach(function (e) {
+      if (!inSerie(b, e.m)) return;
+      var k = norm(e.m);
+      if (seen[k]) return;
+      seen[k] = 1; ms.push(e.m);
+    });
     ms.sort(function (x, y) {
-      var a = YR[b.id + "|" + x], c = YR[b.id + "|" + y];
+      var a = YR[b.id + "|" + x] || XY[norm(x)], c = YR[b.id + "|" + y] || XY[norm(y)];
       var ka = a ? a[0] * 100 + (a[1] || 0) : 0, kc = c ? c[0] * 100 + (c[1] || 0) : 0;
       if (ka && kc && ka !== kc) return kc - ka;      /* الأحدث إصدارًا الأول (سنة ثم شهر) */
       if (ka && !kc) return -1;
@@ -369,6 +406,14 @@
         if (!k) return;
         cnt[k] = (cnt[k] || 0) + 1;
       });
+    });
+    extraList(b).forEach(function (e) {
+      var nk = norm(e.m);
+      if (seenC[nk]) return;
+      seenC[nk] = 1;
+      var k2 = serKey(b, e.m).toLowerCase();
+      if (!k2) return;
+      cnt[k2] = (cnt[k2] || 0) + 1;
     });
     var L = seriesOf(b).filter(function (s) { return (cnt[s.k.toLowerCase()] || 0) > 0; });
     var none = noSerieCount(b);
@@ -583,6 +628,7 @@
   var ST = { brand: "", model: "", serie: "", all: false, ui: 0, mock: false };
 
   function screensPage() {
+    ensureExtra();
     var u = ST.ui || 0;
     if (ST.all) return allPage();
     if (ST.model) return u === 2 ? bModel() : u === 3 ? cModel() : u === 0 ? bModel() : aModel();
@@ -606,6 +652,12 @@
           seen[k] = 1;
           IDX.push({ b: b.id, m: m, t: mtok(m).join(" "), n: k });
         });
+      });
+      extraList(b).forEach(function (e) {
+        var k = norm(e.m);
+        if (seen[k]) return;
+        seen[k] = 1;
+        IDX.push({ b: b.id, m: e.m, t: mtok(e.m).join(" "), n: k });
       });
     });
     return IDX;
