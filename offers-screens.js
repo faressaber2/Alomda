@@ -285,14 +285,10 @@
   var BCOL = {oppo:'#0B6B4F',realme:'#7A5B00',samsung:'#1428A0',xiaomi:'#A84300',huawei:'#C7000B',honor:'#0B3D91',vivo:'#2A3BCC',infinix:'#0B5C3F',tecno:'#0E4C92',apple:'#111111',nokia:'#124191'};
   function bcol(b) { return (b && BCOL[b.id]) || 'var(--ink)'; }
   /* أسماء سلاسل بعينها تظهر باسم مختلف عن مفتاحها */
-  var SERLABEL = {};
+  var SERLABEL = {'samsung|s':'S Ultra'};
   function serLabel(b, k) { return SERLABEL[(b ? b.id : '') + '|' + String(k || '').toLowerCase()] || k; }
   /* موديلات الألترا بتتجمّع في سلسلة لوحدها «S Ultra» (سامسونج) */
-  function serKey(b, m) {
-    var k = serieOf(m);
-    if (b && b.id === 'samsung' && /ultra/i.test(String(m || ''))) return 'S Ultra';
-    return k;
-  }
+  function serKey(b, m) { return serieOf(m); }
 
 
   /* السلسلة بتتستخرج من اسم الموديل نفسه: أول كلمة/كلمتين حروف قبل أول رقم
@@ -320,8 +316,10 @@
       });
     });
     order.sort(function (a, c) { return map[c].n - map[a].n || (a < c ? -1 : 1); });
-    var ui = order.indexOf("s ultra");
-    if (ui > 0) { order.splice(ui, 1); order.unshift("s ultra"); }
+    if (b && b.id === 'samsung') {
+      var si = order.indexOf("s");
+      if (si > 0) { order.splice(si, 1); order.unshift("s"); }
+    }
     return order.map(function (x) { return map[x]; });
   }
   function noSerieCount(b) {
