@@ -913,7 +913,7 @@
     '.os-bgrid .os-card{flex-direction:column;justify-content:center;align-items:center;gap:10px;aspect-ratio:1/1;min-height:0;padding:14px;text-align:center}',
     '.os-bgrid .os-cardn{flex:0 0 auto;align-items:center}',
     '.os-bgrid .os-cardn b{font-size:13.5px;font-weight:800}',
-    '.os-bgrid .os-card .os-chip{width:50%;height:auto;aspect-ratio:1/1;max-width:120px;border:0;background:transparent;border-radius:0}',
+    '.os-bgrid .os-card .os-chip{width:86%;height:46%;min-height:88px;max-height:118px;border:0;background:transparent;border-radius:0}',
     '.os-bgrid .os-card .os-chip img{width:100%;height:100%;object-fit:contain}',
     '.os-series .os-fc b{font-weight:800;font-size:10.5px;opacity:.65;margin-inline-start:2px}',
     '.os-testnote{margin:0 16px 10px;padding:8px 12px;border-radius:12px;background:#FEF3C7;color:#92400E;font-size:12px;line-height:1.6}',
