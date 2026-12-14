@@ -369,7 +369,7 @@
     if (W.OMDA_EXTRA || W.__osExtraLoading) return;
     W.__osExtraLoading = 1;
     var sc = document.createElement("script");
-    sc.src = "screens-extra.js?v=2";
+    sc.src = "screens-extra.js?v=3";
     sc.onload = function () { IDX = null; rerender(); };
     document.head.appendChild(sc);
   }
