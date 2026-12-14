@@ -322,7 +322,17 @@
     }).join("");
   }
   function seriesChips(b) {
-    var L = seriesOf(b), none = noSerieCount(b);
+    /* العدّاد من نفس فلترة العرض بالظبط — أي سلسلة عددها صفر متظهرش خالص */
+    var cnt = {};
+    setsOf(b).forEach(function (s) {
+      s.models.forEach(function (m) {
+        var k = serieOf(m).toLowerCase();
+        if (!k) return;
+        cnt[k] = (cnt[k] || 0) + 1;
+      });
+    });
+    var L = seriesOf(b).filter(function (s) { return (cnt[s.k.toLowerCase()] || 0) > 0; });
+    var none = noSerieCount(b);
     return '<div class="os-grid os-series">'
       + '<button class="os-card' + (!ST.serie ? " on" : "") + '" data-oss="1"><span class="os-cardn"><b>كل الموديلات</b></span></button>'
       + L.map(function (s) {
