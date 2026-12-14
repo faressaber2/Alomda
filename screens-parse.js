@@ -1,6 +1,8 @@
 /* تحليل اسم الاسكرين → شركة + موديل. ملف مستقل عشان admin.js يفضل تحت حد الحجم. */
 (function(){
-if(!window.ADM||window.__spInit)return; window.__spInit=1;
+if(window.__spInit)return; window.__spInit=1;
+function boot(){
+if(!window.ADM){return setTimeout(boot,300)}
 var E=window.E||function(s){return String(s==null?"":s)};
 /* ===== تحليل اسم الاسكرين: شركة + موديل (مطابقة قوية) ===== */
 const SCR_AR_D="٠١٢٣٤٥٦٧٨٩", SCR_AR_D2="۰۱۲۳۴۵۶۷۸۹";
@@ -152,4 +154,6 @@ window.ADM.scrSave=function(id){
     }catch(e){}
   },900);
 };
+}
+boot();
 })();
