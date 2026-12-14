@@ -435,7 +435,7 @@
       + '<p class="os-lead">اختار شركة التليفون، بعدين الموديل، وهنقولك الاسكرين اللي يركب عليه.</p>'
       + '<div class="os-grid">' + bs.map(function (b) {
         return '<button class="os-card" data-osb="' + b.id + '">'
-          + '<span class="os-cardn"><b>' + E(b.name) + '</b></span>' + chip(b) + '</button>';
+          + '<span class="os-cardn"><b>' + E(b.en || b.name) + '</b></span>' + chip(b) + '</button>';
       }).join("") + '</div>'
       + allLink()
     );
@@ -491,7 +491,7 @@
       + '<p class="os-lead">اختار شركة التليفون من تحت، وبعدها الموديل.</p>'
       + '<div class="os-grid os-bgrid">' + bs.map(function (b) {
         return '<button class="os-card" data-osb="' + b.id + '">'
-          + '<span class="os-cardn"><b>' + E(b.name) + '</b></span>' + chip(b) + '</button>';
+          + '<span class="os-cardn"><b>' + E(b.en || b.name) + '</b></span>' + chip(b) + '</button>';
       }).join("") + '</div>'
       + allLink()
     );
