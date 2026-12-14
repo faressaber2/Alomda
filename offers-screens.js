@@ -284,6 +284,17 @@
   /* لون اسم الموديل = لون شعار الشركة، بدرجة غامقة كفاية على الأبيض (تباين ٦:١ أو أكتر) */
   var BCOL = {oppo:'#0B6B4F',realme:'#7A5B00',samsung:'#1428A0',xiaomi:'#A84300',huawei:'#C7000B',honor:'#0B3D91',vivo:'#2A3BCC',infinix:'#0B5C3F',tecno:'#0E4C92',apple:'#111111',nokia:'#124191'};
   function bcol(b) { return (b && BCOL[b.id]) || 'var(--ink)'; }
+  /* أسماء سلاسل بعينها تظهر باسم مختلف عن مفتاحها */
+  var SERLABEL = {};
+  function serLabel(b, k) { return SERLABEL[(b ? b.id : '') + '|' + String(k || '').toLowerCase()] || k; }
+  /* موديلات الألترا بتتجمّع في سلسلة لوحدها «S Ultra» (سامسونج) */
+  function serKey(b, m) {
+    var k = serieOf(m);
+    if (b && b.id === 'samsung' && /ultra/i.test(String(m || ''))) return 'S Ultra';
+    return k;
+  }
+
+
   /* السلسلة بتتستخرج من اسم الموديل نفسه: أول كلمة/كلمتين حروف قبل أول رقم
      (A10 → A، Reno 2 → Reno، Redmi Note 7 → Redmi Note، iPhone 6 → iPhone).
      اللي اسمه بيبدأ برقم زي 8A أو 6s مالوش سلسلة واضحة → «موديلات تانية». */
@@ -301,7 +312,7 @@
     var map = {}, order = [];
     setsOf(b).forEach(function (s) {
       s.models.forEach(function (m) {
-        var k = serieOf(m);
+        var k = serKey(b, m);
         if (!k) return;
         var key = k.toLowerCase();
         if (!map[key]) { map[key] = { k: k, n: 0 }; order.push(key); }
@@ -309,6 +320,8 @@
       });
     });
     order.sort(function (a, c) { return map[c].n - map[a].n || (a < c ? -1 : 1); });
+    var ui = order.indexOf("s ultra");
+    if (ui > 0) { order.splice(ui, 1); order.unshift("s ultra"); }
     return order.map(function (x) { return map[x]; });
   }
   function noSerieCount(b) {
@@ -316,17 +329,17 @@
     setsOf(b).forEach(function (s) { s.models.forEach(function (m) { if (!serieOf(m)) n++; }); });
     return n;
   }
-  function inSerie(x) {
+  function inSerie(b, x) {
     if (!ST.serie) return true;
-    if (ST.serie === "__none") return !serieOf(x);
-    return serieOf(x).toLowerCase() === ST.serie.toLowerCase();
+    if (ST.serie === "__none") return !serKey(b, x);
+    return serKey(b, x).toLowerCase() === ST.serie.toLowerCase();
   }
   function groupsBlock(b, model) {
     /* شبكة واحدة لكل موديلات الشركة (أو السلسلة المختارة) — من غير عناوين مجموعات ولا أرقام صفحات */
     var YR = (DATA().years || {}), seen = {}, ms = [];
     setsOf(b).forEach(function (s) {
       s.models.forEach(function (x) {
-        if (!inSerie(x)) return;
+        if (!inSerie(b, x)) return;
         var k = norm(x);
         if (seen[k]) return;
         seen[k] = 1; ms.push(x);
@@ -350,7 +363,7 @@
     var cnt = {};
     setsOf(b).forEach(function (s) {
       s.models.forEach(function (m) {
-        var k = serieOf(m).toLowerCase();
+        var k = serKey(b, m).toLowerCase();
         if (!k) return;
         cnt[k] = (cnt[k] || 0) + 1;
       });
@@ -359,7 +372,7 @@
     var none = noSerieCount(b);
     return '<div class="os-grid os-series">'
       + L.map(function (s) {
-        return '<button class="os-card' + (ST.serie.toLowerCase() === s.k.toLowerCase() ? " on" : "") + '" data-oss="' + E(s.k) + '"><span class="os-cardn"><b>' + E(s.k) + '</b><small>' + s.n + ' موديل</small></span></button>';
+        return '<button class="os-card' + (ST.serie.toLowerCase() === s.k.toLowerCase() ? " on" : "") + '" data-oss="' + E(s.k) + '"><span class="os-cardn"><b>' + E(serLabel(b, s.k)) + '</b><small>' + s.n + ' موديل</small></span></button>';
       }).join("")
       + (none ? '<button class="os-card' + (ST.serie === "__none" ? " on" : "") + '" data-oss="__none"><span class="os-cardn"><b>موديلات تانية</b><small>' + none + ' موديل</small></span></button>' : "")
       + '</div>';
@@ -394,7 +407,7 @@
   function aSerie() {
     var b = brandOf(ST.brand);
     if (!b) return aHome();
-    var nm = ST.serie === "__none" ? "موديلات تانية" : ST.serie;
+    var nm = ST.serie === "__none" ? "موديلات تانية" : serLabel(b, ST.serie);
     return wrap(
       '<button class="back" data-osback="1">‹ ' + E(b.name) + '</button>'
       + '<header class="top"><div style="display:flex;gap:12px;align-items:center">' + chip(b)
@@ -838,6 +851,9 @@
     '.os-tile.on{border-color:var(--ac);box-shadow:0 0 0 1.5px var(--ac) inset}',
     '@media (max-width:360px){.os-mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}',
     '.os-series{margin:6px 12px 2px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}',
+    '.os-series .os-card{min-height:104px;padding:18px}',
+    '.os-series .os-cardn b{font-size:21px}',
+    '.os-series .os-cardn small{font-size:13px}',
     '.os-series .os-fc b{font-weight:800;font-size:10.5px;opacity:.65;margin-inline-start:2px}',
     '.os-testnote{margin:0 16px 10px;padding:8px 12px;border-radius:12px;background:#FEF3C7;color:#92400E;font-size:12px;line-height:1.6}',
     '.os-fc.on{background:var(--ac);color:var(--acink);border-color:var(--ac)}',
