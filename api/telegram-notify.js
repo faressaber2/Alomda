@@ -4,8 +4,10 @@
  *
  * POST { kind: "order" | "msg", id: "<doc id>", fallback?: {...} }
  *
- * - بيقرأ الطلب من Firestore بنفسه (service account) عشان الرسالة تطلع من الداتا المحفوظة،
+ * - بيقرأ الطلب/الرسالة من Firestore بنفسه (service account) عشان الرسالة تطلع من الداتا المحفوظة،
  *   ولو القراءة مش متاحة بيرجع للـfallback اللي الصفحة بتبعته.
+ * - رقم الطلب في الرسالة = نفس رقم الفاتورة اللي في لوحة الأدمن (inv.no)، ولو مش موجود
+ *   بيتحسب بنفس طريقة المتجر بالظبط: "#" + آخر 5 حروف من id الطلب.
  * - التوكن والـchat id في متغيرات بيئة على فيرسيل بس:
  *     TELEGRAM_BOT_TOKEN  — توكن البوت من BotFather
  *     TELEGRAM_CHAT_ID    — شات المستخدم (أو أكتر من واحد بفاصلة)
@@ -16,6 +18,7 @@
 const PROJECT = 'yossef-7676e';
 const FIRESTORE = 'https://firestore.googleapis.com/v1';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
+const RULE = '━━━━━━━━━━━━━';
 
 function json(res, status, payload) {
   res.status(status);
@@ -111,60 +114,86 @@ function when(at) {
   }
 }
 
-function buildMsgText(m) {
-  const L = [];
-  L.push('💬 رسالة عميل جديدة');
-  L.push('');
-  L.push('👤 الاسم: ' + (m.name || '—'));
-  L.push('📱 الموبايل: ' + (m.phone || '—'));
-  if (m.shop && m.shop.n) L.push('🏪 المحل: ' + m.shop.n);
-  L.push('🕒 الوقت: ' + when(m.createdAt || m.at));
-  L.push('———————————');
-  L.push(String(m.msg || '(رسالة فاضية)'));
-  return L.join('\n');
+// نفس رقم الطلب اللي بيظهر للعميل وفي لوحة الأدمن
+function orderNo(o) {
+  const inv = o && o.inv && o.inv.no ? String(o.inv.no) : '';
+  if (inv) return inv;
+  const id = String((o && o.id) || '');
+  return id ? '#' + id.slice(-5).toUpperCase() : '';
 }
 
-function buildOrderText(order) {
+function buildOrderText(order, plain) {
+  const esc = (s) => (plain ? String(s == null ? '' : s)
+    : String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
+  const b = (s) => (plain ? esc(s) : '<b>' + esc(s) + '</b>');
   const shop = order.shop || {};
   const items = Array.isArray(order.items) ? order.items : [];
-  const inv = order.inv && order.inv.no ? order.inv.no : '';
-  const no = inv || ('#' + String(order.id || '').slice(-5).toUpperCase());
+  const no = orderNo(order);
   const L = [];
-  L.push('🛒 طلب جديد ' + no);
-  L.push('');
-  L.push('👤 الاسم: ' + (shop.n || order.name || '—'));
-  L.push('📱 الموبايل: ' + (shop.p || order.phone || '—'));
-  L.push('📍 العنوان: ' + (shop.c || order.city || '—'));
-  L.push('🕒 الوقت: ' + when(order.createdAt || order.at));
-  L.push('———————————');
+  L.push('🛒 ' + b('طلب جديد') + (no ? '  ' + esc(no) : ''));
+  L.push(RULE);
+  L.push('👤 ' + b('العميل:') + ' ' + esc(shop.n || order.name || '—'));
+  L.push('📱 ' + b('الموبايل:') + ' ' + esc(shop.p || order.phone || '—'));
+  L.push('📍 ' + b('العنوان:') + ' ' + esc(shop.c || order.city || '—'));
+  L.push('🕒 ' + b('الوقت:') + ' ' + esc(when(order.createdAt || order.at)));
+  L.push(RULE);
+  L.push('🧾 ' + b('الأصناف (' + items.length + '):'));
   if (items.length) {
     items.forEach((x, i) => {
       const q = Number(x.q) || 0;
       const p = Number(x.price) || 0;
-      L.push((i + 1) + ') ' + (x.n || 'صنف') + ' × ' + q + ' = ' + money(q * p) + ' ج.م');
+      L.push((i + 1) + ') ' + esc(x.n || 'صنف') + ' — ' + q + ' × ' + money(p) + ' = ' + b(money(q * p) + ' ج.م'));
     });
   } else {
     L.push('(مفيش أصناف في الطلب)');
   }
-  L.push('———————————');
-  L.push('الإجمالي: ' + money(order.total) + ' ج.م');
-  if (Number(order.ship)) L.push('منها شحن: ' + money(order.ship) + ' ج.م');
-  if (order.cpn) L.push('كوبون: ' + order.cpn);
-  if (order.note) L.push('ملاحظة: ' + order.note);
+  L.push(RULE);
+  L.push('💰 ' + b('الإجمالي: ' + money(order.total) + ' ج.م'));
+  const ship = Number(order.ship) || 0;
+  if (ship) L.push('🚚 منها شحن: ' + money(ship) + ' ج.م');
+  if (order.cpn) L.push('🎟️ كوبون: ' + esc(order.cpn));
+  if (order.note) L.push('📝 ' + b('ملاحظة:') + ' ' + esc(order.note));
   return L.join('\n');
 }
 
-async function sendTelegram(token, chatIds, text) {
+function buildMsgText(m, plain) {
+  const esc = (s) => (plain ? String(s == null ? '' : s)
+    : String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
+  const b = (s) => (plain ? esc(s) : '<b>' + esc(s) + '</b>');
+  const L = [];
+  L.push('💬 ' + b('رسالة عميل جديدة'));
+  L.push(RULE);
+  L.push('👤 ' + b('الاسم:') + ' ' + esc(m.name || '—'));
+  L.push('📱 ' + b('الموبايل:') + ' ' + esc(m.phone || '—'));
+  if (m.shop && m.shop.n) L.push('🏪 ' + b('المحل:') + ' ' + esc(m.shop.n));
+  L.push('🕒 ' + b('الوقت:') + ' ' + esc(when(m.createdAt || m.at)));
+  L.push(RULE);
+  L.push(esc(m.msg || '(رسالة فاضية)'));
+  return L.join('\n');
+}
+
+async function post(token, chat, text, mode) {
+  const body = { chat_id: chat, text, disable_web_page_preview: true };
+  if (mode === 'HTML') body.parse_mode = 'HTML';
+  const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const j = await r.json().catch(() => ({}));
+  return { ok: !!(j && j.ok), status: r.status, error: j && !j.ok ? String(j.description || '') : '' };
+}
+
+async function sendTelegram(token, chatIds, html, plain) {
   const out = [];
   for (const chat of chatIds) {
     try {
-      const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: chat, text, disable_web_page_preview: true })
-      });
-      const j = await r.json().catch(() => ({}));
-      out.push({ chat_id: chat, ok: !!(j && j.ok), status: r.status, error: j && !j.ok ? String(j.description || '') : undefined });
+      let res = await post(token, chat, html, 'HTML');
+      // لو تليجرام رفض التنسيق، نبعتها نص عادي بدل ما تضيع
+      if (!res.ok && /parse entities|can't parse/i.test(res.error)) {
+        res = await post(token, chat, plain, 'plain');
+      }
+      out.push({ chat_id: chat, ok: res.ok, status: res.status, error: res.ok ? undefined : res.error });
     } catch (err) {
       out.push({ chat_id: chat, ok: false, status: 0, error: String(err && err.message ? err.message : err) });
     }
@@ -186,6 +215,7 @@ module.exports = async function handler(req, res) {
   if (typeof body === 'string') {
     try { body = JSON.parse(body); } catch { body = null; }
   }
+
   const kind = body && body.kind === 'msg' ? 'msg' : 'order';
   const collection = kind === 'msg' ? 'msgs' : 'orders';
   const id = body && body.id ? String(body.id).trim() : '';
@@ -218,11 +248,12 @@ module.exports = async function handler(req, res) {
   // ٢) الإرسال — أي فشل بيتسجل وخلاص، مفيش throw
   let results = [];
   try {
-    const text = kind === 'msg' ? buildMsgText(doc) : buildOrderText(doc);
-    results = await sendTelegram(token, chats, text);
+    const html = kind === 'msg' ? buildMsgText(doc, false) : buildOrderText(doc, false);
+    const plain = kind === 'msg' ? buildMsgText(doc, true) : buildOrderText(doc, true);
+    results = await sendTelegram(token, chats, html, plain);
   } catch (err) {
     return json(res, 200, { ok: false, error: 'send_failed', detail: String(err && err.message ? err.message : err) });
   }
   const sent = results.some((r) => r.ok);
-  return json(res, 200, { ok: sent, sent, kind, results });
+  return json(res, 200, { ok: sent, sent, kind, order_no: kind === 'order' ? orderNo(doc) : undefined, results });
 };
