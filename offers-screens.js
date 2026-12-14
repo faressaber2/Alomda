@@ -305,7 +305,15 @@
       var ms = s.models.filter(inSerie);
       if (!ms.length) return "";
       if (ST.serie) {
-        ms = ms.slice().sort(function (x, y) { return numOf(y) - numOf(x); });
+        var YR = (DATA().years || {});
+        ms = ms.slice().sort(function (x, y) {
+          var a = YR[b.id + "|" + x], c = YR[b.id + "|" + y];
+          var ka = a ? a[0] * 100 + (a[1] || 0) : 0, kc = c ? c[0] * 100 + (c[1] || 0) : 0;
+          if (ka && kc && ka !== kc) return kc - ka;      /* الأحدث إصدارًا الأول (سنة ثم شهر) */
+          if (ka && !kc) return -1;
+          if (kc && !ka) return 1;
+          return numOf(y) - numOf(x);                     /* اللي مالوش تاريخ: ترتيب رقمي تنازلي */
+        });
       }
       return '<section class="os-grp"><h3>المجموعة ' + AR(s.n)
         + (s.tag ? ' <em>' + E(s.tag) + '</em>' : '')
