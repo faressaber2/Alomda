@@ -445,8 +445,9 @@
     );
   }
   /* صفحة منتج قياسية: جاليري كبير فوق + الاسم + السعر + التوفر + الكمية + أضف للسلة */
+  function defImg() { try { return window.OMDA_DEF_IMG || ""; } catch (e) { return ""; } }
   function galOf(p) {
-    var main = p.img || "";
+    var main = p.img || defImg();
     var list = (p.imgs && p.imgs.length) ? p.imgs.slice() : (main ? [main] : []);
     if (main && list.indexOf(main) === -1) list.unshift(main);
     if (!list.length) return "";
