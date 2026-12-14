@@ -222,9 +222,6 @@
   }
   function inCart(p) { try { return (W.S && W.S.cart && W.S.cart[p.id]) || 0; } catch (e) { return 0; } }
   function pRow(p) {
-    var img = p.img
-      ? '<img src="' + E(p.img) + '" alt="' + E(p.n) + '" loading="lazy" decoding="async">'
-      : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>';
     var out = (Number(p.p) <= 0);
     var soldOut = (W.sold && W.sold(p)) && !out;
     var badge = out
@@ -236,7 +233,7 @@
       : '<span class="os-qty"><button data-osq="1" data-pid="' + p.id + '" aria-label="زوّد">+</button>'
         + '<b id="osq-' + p.id + '">' + AR(q) + '</b>'
         + '<button data-osq="-1" data-pid="' + p.id + '" aria-label="أنقص">−</button></span>';
-    return '<div class="os-p"><span class="os-pi">' + img + '</span>'
+    return '<div class="os-p">'
       + '<span class="os-pn"><b>' + E(p.n) + '</b>'
       + '<span class="os-pmeta">' + badge + '<span class="os-pr">' + money(p.p) + '</span></span></span>'
       + qty + '</div>';
@@ -425,8 +422,8 @@
     var s = setsWith(b, ST.model)[0] || { models: [ST.model], n: 0 };
     return wrap(
       '<button class="back" data-osback="1">‹ رجوع للبحث</button>'
-      + '<div class="os-bcard"><div class="os-btop">' + chip(b)
-      + '<div><small>' + E(b.name) + '</small><h1>' + E(ST.model) + '</h1></div></div>'
+      + '<div class="os-bcard"><div class="os-btop">'
+      + '<div><h1>' + E(ST.model) + '</h1></div></div>'
       + '<div class="os-bfit">اسكرين واحد يركب على <b>' + AR(s.models.length) + '</b> موديل'
       + (s.n ? ' (المجموعة ' + AR(s.n) + ')' : '') + '</div>'
       + (ps.length ? ps.map(pRow).join("") : noScreen())
