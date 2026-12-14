@@ -176,10 +176,23 @@
   /* وضع تجربة: اسكرينات وهمية للمعاينة بس (مش من الداتابيز ومش بتتباع) */
   function demoScreens(model) {
     if (!testMode()) return [];
-    return [
-      { id: 9001, n: "اسكرين حماية 9D — " + model + " (تجريبي)", p: 120, m: 1, c: "screens", active: true, __demo: 1 },
-      { id: 9002, n: "اسكرين حماية 11D — " + model + " (تجريبي)", p: 150, m: 1, c: "screens", active: true, __demo: 1 }
-    ];
+    /* صور حقيقية من منتج 83 (TEMPERED GLASS SCREEN) — منتج تجريبي للمعاينة بس، مش في الداتابيز */
+    return [{
+      id: 9001,
+      n: "TEMPERED GLASS SCREEN — " + model + " (تجريبي)",
+      p: 1,
+      m: 1,
+      c: "screens",
+      active: true,
+      __demo: 1,
+      img: "https://res.cloudinary.com/hmwyhki7/image/upload/v1797262661/ihacxzoz65z71n95tbsu.jpg",
+      imgs: [
+        "https://res.cloudinary.com/hmwyhki7/image/upload/v1797262661/ihacxzoz65z71n95tbsu.jpg",
+        "https://res.cloudinary.com/hmwyhki7/image/upload/v1797262481/yrcwez7s9wdjkb6npsz4.jpg",
+        "https://res.cloudinary.com/hmwyhki7/image/upload/v1797262857/nyxcos8ggvqi292bd3hl.jpg",
+        "https://res.cloudinary.com/hmwyhki7/image/upload/v1797262865/etokbomqdlnzsnnulkjq.jpg"
+      ]
+    }];
   }
   /* منتجات القسم اللي تركب على الموديل ده */
   function screensFor(b, model) {
@@ -386,7 +399,7 @@
       + '<div class="os-hero">' + chip(b) + '<div><small>اسكرين يركب على</small><h1>' + E(ST.model) + '</h1>'
       + '<span>' + E(b.name) + '</span></div></div>'
       + '<section class="os-panel"><h3>الاسكرين المتوافق</h3>'
-      + (ps.length ? '<div class="os-grid os-pgrid">' + ps.map(pRow).join("") + '</div>' : noScreen())
+      + (ps.length ? ps.map(prodBlock).join("") : noScreen())
       + '</section>'
       + sibBlock(b, ST.model)
     );
@@ -431,6 +444,37 @@
       + allLink()
     );
   }
+  /* صفحة منتج قياسية: جاليري كبير فوق + الاسم + السعر + التوفر + الكمية + أضف للسلة */
+  function galOf(p) {
+    var main = p.img || "";
+    var list = (p.imgs && p.imgs.length) ? p.imgs.slice() : (main ? [main] : []);
+    if (main && list.indexOf(main) === -1) list.unshift(main);
+    if (!list.length) return "";
+    return '<div class="os-gal"><div class="os-gmain"><img id="osgm-' + p.id + '" src="' + E(list[0]) + '" alt="' + E(p.n) + '"></div>'
+      + (list.length > 1 ? '<div class="os-gth">' + list.map(function (u, k) {
+          return '<button class="os-gt' + (k === 0 ? " on" : "") + '" data-osg="' + E(u) + '" data-ost="' + p.id + '"><img src="' + E(u) + '" alt=""></button>';
+        }).join("") + '</div>' : "")
+      + '</div>';
+  }
+  function prodBlock(p) {
+    var out = (Number(p.p) <= 0);
+    var soldOut = (W.sold && W.sold(p)) && !out;
+    var badge = out ? '<span class="os-bdg off">السعر لسه</span>'
+      : soldOut ? '<span class="os-bdg out">نفد</span>' : '<span class="os-bdg in">متوفر</span>';
+    var q = inCart(p), step = Math.max(1, Number(p.m) || 1);
+    return '<section class="os-prod">'
+      + galOf(p)
+      + '<h2 class="os-pname">' + E(p.n) + '</h2>'
+      + '<div class="os-pmeta2">' + badge + '<span class="os-pprice">' + money(p.p) + '</span></div>'
+      + (out || soldOut
+        ? '<div class="os-pbuy"><span class="os-qty dis"><b>—</b></span></div>'
+        : '<div class="os-pbuy"><span class="os-qty"><button data-osq="1" data-pid="' + p.id + '" aria-label="زوّد">+</button>'
+          + '<b id="osq-' + p.id + '">' + AR(q) + '</b>'
+          + '<button data-osq="-1" data-pid="' + p.id + '" aria-label="أنقص">−</button></span>'
+          + '<button class="os-addbtn" data-osadd="' + p.id + '">أضف للسلة</button></div>')
+      + '</section>';
+  }
+
   function bModel() {
     var b = brandOf(ST.brand);
     if (!b) return bHome();
@@ -441,7 +485,7 @@
       + '<div class="os-bcard"><div class="os-btop">'
       + '<div><h1>' + E(ST.model) + '</h1></div></div>'
       + '<div class="os-bfit">اسكرين واحد يركب على <b>' + AR(s.models.length) + '</b> موديل</div>'
-      + (ps.length ? '<div class="os-grid os-pgrid">' + ps.map(pRow).join("") + '</div>' : noScreen())
+      + (ps.length ? ps.map(prodBlock).join("") : noScreen())
       + '</div>'
       + sibBlock(b, ST.model)
     );
@@ -487,7 +531,7 @@
       stepBar(3)
       + '<button class="back" data-osbrand="' + b.id + '">‹ غيّر الموديل</button>'
       + '<div class="os-cdone">' + chip(b) + '<div><small>اسكرين يركب على</small><h1>' + E(ST.model) + '</h1></div></div>'
-      + (ps.length ? '<div class="os-grid os-pgrid">' + ps.map(pRow).join("") + '</div>' : noScreen())
+      + (ps.length ? ps.map(prodBlock).join("") : noScreen())
       + sibBlock(b, ST.model)
     );
   }
@@ -616,6 +660,29 @@
   }, true);
 
   document.addEventListener("click", function (e) {
+    var gt = e.target.closest ? e.target.closest("[data-osg]") : null;
+    if (gt) {
+      e.preventDefault();
+      var im = document.getElementById("osgm-" + gt.getAttribute("data-ost"));
+      if (im) im.src = gt.getAttribute("data-osg");
+      var sib = gt.parentNode.querySelectorAll(".os-gt");
+      for (var i = 0; i < sib.length; i++) sib[i].classList.remove("on");
+      gt.classList.add("on");
+      return;
+    }
+    var ad = e.target.closest ? e.target.closest("[data-osadd]") : null;
+    if (ad) {
+      e.preventDefault();
+      var pid = +ad.getAttribute("data-osadd");
+      var pp = prods().filter(function (x) { return x.id === pid; })[0];
+      var st = pp ? Math.max(1, Number(pp.m) || 1) : 1;
+      if (W.add) { try { W.add(pid, st); } catch (err) {} }
+      try { W.save && W.save(); } catch (err2) {}
+      try { W.nav && W.nav(); } catch (err3) {}
+      var qEl = document.getElementById("osq-" + pid);
+      if (qEl && W.S && W.S.cart) qEl.textContent = AR(W.S.cart[pid] || 0);
+      return;
+    }
     var b = e.target.closest ? e.target.closest("[data-osq]") : null;
     if (!b) return;
     e.preventDefault();
@@ -675,6 +742,19 @@
     '.os-panel{margin:0 14px;background:var(--surf);border:1px solid var(--ln);border-radius:22px;padding:16px 14px 14px}',
     '.os-panel>h3{margin:0 0 12px;font-size:14px;font-weight:800}',
     '.os-p{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px;border:1px solid var(--ln);border-radius:16px;background:#fff}',
+    '.os-prod{margin:12px 0 0;padding:14px 14px 16px;border:1px solid var(--ln);border-radius:20px;background:#fff}',
+    '.os-gal{margin:0 0 14px}',
+    '.os-gmain{aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:var(--bg);display:flex;align-items:center;justify-content:center}',
+    '.os-gmain img{width:100%;height:100%;object-fit:contain}',
+    '.os-gth{display:flex;gap:8px;margin-top:8px;overflow-x:auto}',
+    '.os-gt{flex:0 0 auto;width:56px;height:56px;border-radius:12px;overflow:hidden;border:1px solid var(--ln);background:#fff;padding:0;cursor:pointer}',
+    '.os-gt.on{border-color:var(--ac);box-shadow:0 0 0 1.5px var(--ac) inset}',
+    '.os-gt img{width:100%;height:100%;object-fit:cover}',
+    '.os-pname{margin:0 0 10px;font-size:16px;font-weight:800;line-height:1.5}',
+    '.os-pmeta2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}',
+    '.os-pprice{font-size:19px;font-weight:900}',
+    '.os-pbuy{display:flex;align-items:center;gap:10px}',
+    '.os-addbtn{flex:1;height:48px;border:0;border-radius:14px;background:var(--ac);color:var(--acink);font:inherit;font-size:15px;font-weight:800;cursor:pointer}',
     '.os-pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0}',
     '.os-pn b{font-size:13px;font-weight:800;line-height:1.4}',
     '.os-p .os-qty{align-self:flex-start}',
