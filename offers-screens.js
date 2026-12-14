@@ -173,6 +173,14 @@
     var m = String(x || "").match(/(\d+)/);
     return m ? parseInt(m[1], 10) : -1;
   }
+  /* وضع تجربة: اسكرينات وهمية للمعاينة بس (مش من الداتابيز ومش بتتباع) */
+  function demoScreens(model) {
+    if (!testMode()) return [];
+    return [
+      { id: 9001, n: "اسكرين حماية 9D — " + model + " (تجريبي)", p: 120, m: 1, c: "screens", active: true, __demo: 1 },
+      { id: 9002, n: "اسكرين حماية 11D — " + model + " (تجريبي)", p: 150, m: 1, c: "screens", active: true, __demo: 1 }
+    ];
+  }
   /* منتجات القسم اللي تركب على الموديل ده */
   function screensFor(b, model) {
     var q = mtok(model);
@@ -192,7 +200,7 @@
         }
       }
       return false;
-    }).sort(function (x, y) { return cts(y) - cts(x); });
+    }).sort(function (x, y) { return cts(y) - cts(x); }).concat(demoScreens(model));
   }
 
   /* ============================================================
@@ -378,7 +386,7 @@
       + '<div class="os-hero">' + chip(b) + '<div><small>اسكرين يركب على</small><h1>' + E(ST.model) + '</h1>'
       + '<span>' + E(b.name) + '</span></div></div>'
       + '<section class="os-panel"><h3>الاسكرين المتوافق</h3>'
-      + (ps.length ? ps.map(pRow).join("") : noScreen())
+      + (ps.length ? '<div class="os-grid os-pgrid">' + ps.map(pRow).join("") + '</div>' : noScreen())
       + '</section>'
       + sibBlock(b, ST.model)
     );
@@ -433,7 +441,7 @@
       + '<div class="os-bcard"><div class="os-btop">'
       + '<div><h1>' + E(ST.model) + '</h1></div></div>'
       + '<div class="os-bfit">اسكرين واحد يركب على <b>' + AR(s.models.length) + '</b> موديل</div>'
-      + (ps.length ? ps.map(pRow).join("") : noScreen())
+      + (ps.length ? '<div class="os-grid os-pgrid">' + ps.map(pRow).join("") + '</div>' : noScreen())
       + '</div>'
       + sibBlock(b, ST.model)
     );
@@ -479,7 +487,7 @@
       stepBar(3)
       + '<button class="back" data-osbrand="' + b.id + '">‹ غيّر الموديل</button>'
       + '<div class="os-cdone">' + chip(b) + '<div><small>اسكرين يركب على</small><h1>' + E(ST.model) + '</h1></div></div>'
-      + (ps.length ? ps.map(pRow).join("") : noScreen())
+      + (ps.length ? '<div class="os-grid os-pgrid">' + ps.map(pRow).join("") + '</div>' : noScreen())
       + sibBlock(b, ST.model)
     );
   }
@@ -666,7 +674,10 @@
     '.os-hero span{font-size:12px;opacity:.85}',
     '.os-panel{margin:0 14px;background:var(--surf);border:1px solid var(--ln);border-radius:22px;padding:16px 14px 14px}',
     '.os-panel>h3{margin:0 0 12px;font-size:14px;font-weight:800}',
-    '.os-p{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--ln)}',
+    '.os-p{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px;border:1px solid var(--ln);border-radius:16px;background:#fff}',
+    '.os-pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0}',
+    '.os-pn b{font-size:13px;font-weight:800;line-height:1.4}',
+    '.os-p .os-qty{align-self:flex-start}',
     '.os-p:first-of-type{border-top:0}',
     '.os-pi{flex:0 0 auto;width:58px;height:58px;border-radius:15px;background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:20px}',
     '.os-pi img{width:100%;height:100%;object-fit:cover}',
