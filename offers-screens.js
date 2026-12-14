@@ -722,7 +722,7 @@
     '.os-cardn small{color:var(--mut);font-size:11.5px}',
     '.os-card .os-chip{width:44px;height:44px;border-radius:12px}',
     '.os-card.on{border-color:var(--ac);box-shadow:0 0 0 1.5px var(--ac) inset}',
-    '.os-mgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0}',
+    '.os-mgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0;direction:ltr}',
     '.os-tile{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;padding:6px;background:#fff;border:1px solid var(--ln);border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.06);font:inherit;color:var(--ink);cursor:pointer;transition:transform .12s ease,border-color .12s}',
     '.os-tile b{font-size:12.5px;font-weight:800;direction:ltr;line-height:1.25;text-align:center;word-break:break-word}',
     '.os-tile:active{transform:scale(.97);border-color:var(--ac)}',
