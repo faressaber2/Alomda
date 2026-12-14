@@ -239,6 +239,10 @@ const scrScoreModel=(cand,restToks,fullToks)=>{
         miss++});
       if(miss)sc-=Math.min(miss*0.05,0.15);
       sc+=pen;
+      const dd=scrLev(cB,qB);
+      const dq1=(qA.match(/[0-9]+/g)||[]).join(""), dc1=(cA.match(/[0-9]+/g)||[]).join("");
+      const digBad=dq1&&dc1&&dq1!==dc1&&scrSortCh(dq1)!==scrSortCh(dc1);
+      if(dd>2||digBad)sc=Math.min(sc,0.85);   /* بعيد عن الاسم أو أرقام مختلفة: ممنوع يوصل لدرجة الثقة */
       if(sc>best)best=sc;
     });
   });
@@ -260,11 +264,38 @@ const scrParseName=name=>{const t=scrNorm(name);
   const scored=pool.map(o=>({...o,sc:bestSc(o)})).filter(x=>x.sc>=0.78)
     .sort((a,b)=>Math.abs(a.sc-b.sc)>0.02?b.sc-a.sc:(scrToks(b.m).length-scrToks(a.m).length)||b.sc-a.sc||a.m.length-b.m.length).slice(0,3);
   return {bd:bd||(scored[0]?scored[0].bd:""),md:scored[0]?scored[0].m:"",best:scored,conf:scored[0]?scored[0].sc:0};};
+/* لو الاسم مش موجود في الداتا: نستخرج الموديل من النص بقواعد (حرف السيريز + رقم + لاحقة) */
+const scrGuessModel=(name)=>{
+  const t=scrNorm(name); if(!t)return "";
+  const det=scrDetectBrand(t);
+  const rest=(det.key?t.replace(det.key," "):t).split(" ").filter(x=>x&&!SCR_NOISE.has(x));
+  const out=[];let got=false;
+  for(let i=0;i<rest.length;i++){
+    const w=rest[i];
+    if(!/[a-z0-9]/.test(w))continue;
+    const hasL=/[a-z]/.test(w), hasD=/[0-9]/.test(w);
+    if(!got&&hasD){
+      let base=w;
+      if(!hasL&&out.length&&/^[a-z]$/.test(out[out.length-1]))base=out.pop()+w;   /* A 54 */
+      out.push(base);got=true;continue;
+    }
+    if(got){ if(SCR_SUFALL.has(w)||SCR_SUF.has(w)){out.push(w);continue} break }
+    if(!got&&hasL&&!hasD&&w.length===1&&i+1<rest.length&&/^[0-9]/.test(rest[i+1]))continue; /* حرف سيريز لوحده */
+    if(!got&&hasL&&!hasD){out.push(w);continue}
+  }
+  let g=out.join(" ").trim();
+  if(!g)return "";
+  if(!/[a-z]/i.test(g)||!/[0-9]/.test(g))return "";     /* لازم حرف ورقم */
+  g=g.replace(/\b([a-z])(?=[0-9])/g,function(m){return m.toUpperCase()});   /* A99 */
+  g=g.replace(/\b([0-9]+)([a-z])\b/g,function(m,a,b){return a+b.toUpperCase()});
+  return g;
+};
 const scrDatalist=()=>{const dl=$("s_mdl");if(!dl)return;const bd=gv("s_bd")||"";
   dl.innerHTML=scrModelsOf(bd).sort().map(m=>`<option value="${E(m)}"></option>`).join("")};
 const scrSuggest=r=>{const box=$("s_sug");if(box)box.innerHTML="";};
 const scrHint=()=>{const md=(gv("s_md")||"").trim(),h=$("s_hint");if(!h)return;
   if(!md){h.textContent="مش متأكد من الموديل — اكتبه بنفسك";h.style.color="#b54708";return}
+  if(window.__scrNew){h.textContent="موديل جديد — مش في الداتا · هيتحفظ ويرتبط بالمنتج";h.style.color="#b54708";return}
   const bd=gv("s_bd")||"",L=scrModelsOf(bd);
   const ok=L.some(m=>scrNorm(m)===scrNorm(md));
   h.textContent=ok?"✅ الموديل موجود في الداتا":"مش لاقي الموديل ده في الداتا — تقدر تسيبه زي ما هو";
@@ -314,7 +345,11 @@ function scrBestFor(bd,name){
 function doParse(v){
   var r=scrParseName(v);
   if($("s_bd")&&r.bd)$("s_bd").value=r.bd;
-  if($("s_md"))$("s_md").value=(r.conf>=0.9&&r.md)?r.md:"";
+  var g="";
+  if($("s_md")){
+    if(r.conf>=0.9&&r.md){$("s_md").value=r.md;window.__scrNew=0}
+    else{g=scrGuessModel(v);$("s_md").value=g;window.__scrNew=g?1:0}
+  }
   scrDatalist();scrSuggest(r);scrHint();paintBrand();
 }
 window.ADM.scrPick=function(bd,md){if($("s_bd"))$("s_bd").value=bd;if($("s_md"))$("s_md").value=md;scrDatalist();scrHint()};
