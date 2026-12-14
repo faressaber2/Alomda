@@ -315,20 +315,20 @@
       return '<section class="os-grp"><h3>المجموعة ' + AR(s.n)
         + (s.tag ? ' <em>' + E(s.tag) + '</em>' : '')
         + (s.page ? ' <span class="os-pg">صفحة ' + AR(s.page) + '</span>' : '') + '</h3>'
-        + '<div class="os-chips">' + ms.map(function (x) {
+        + '<div class="os-grid">' + ms.map(function (x) {
           var on = model && norm(x) === norm(model);
-          return '<button class="os-m' + (on ? " on" : "") + '" data-osb="' + b.id + '" data-osm="' + E(x) + '">' + E(x) + '</button>';
+          return '<button class="os-card os-mc' + (on ? " on" : "") + '" data-osb="' + b.id + '" data-osm="' + E(x) + '"><span class="os-cardn"><b>' + E(x) + '</b></span></button>';
         }).join("") + '</div></section>';
     }).join("");
   }
   function seriesChips(b) {
     var L = seriesOf(b), none = noSerieCount(b);
-    return '<div class="os-fchips os-series">'
-      + '<button class="os-fc' + (!ST.serie ? " on" : "") + '" data-oss="1">كل الموديلات</button>'
+    return '<div class="os-grid os-series">'
+      + '<button class="os-card' + (!ST.serie ? " on" : "") + '" data-oss="1"><span class="os-cardn"><b>كل الموديلات</b></span></button>'
       + L.map(function (s) {
-        return '<button class="os-fc' + (ST.serie.toLowerCase() === s.k.toLowerCase() ? " on" : "") + '" data-oss="' + E(s.k) + '">' + E(s.k) + ' <b>' + AR(s.n) + '</b></button>';
+        return '<button class="os-card' + (ST.serie.toLowerCase() === s.k.toLowerCase() ? " on" : "") + '" data-oss="' + E(s.k) + '"><span class="os-cardn"><b>' + E(s.k) + '</b><small>' + AR(s.n) + ' موديل</small></span></button>';
       }).join("")
-      + (none ? '<button class="os-fc' + (ST.serie === "__none" ? " on" : "") + '" data-oss="__none">موديلات تانية <b>' + AR(none) + '</b></button>' : "")
+      + (none ? '<button class="os-card' + (ST.serie === "__none" ? " on" : "") + '" data-oss="__none"><span class="os-cardn"><b>موديلات تانية</b><small>' + AR(none) + ' موديل</small></span></button>' : "")
       + '</div>';
   }
 
@@ -340,10 +340,9 @@
     return wrap(
       head("حماية شاشة بالجملة", "اسكرينات وحمايات شاشة")
       + '<p class="os-lead">اختار شركة التليفون، بعدين الموديل، وهنقولك الاسكرين اللي يركب عليه.</p>'
-      + '<div class="os-rows">' + bs.map(function (b) {
-        return '<button class="os-brow" data-osb="' + b.id + '">' + chip(b)
-          + '<span class="os-bn"><b>' + E(b.name) + '</b><small>' + E(b.en) + ' · ' + AR(modelCount(b)) + ' موديل</small></span>'
-          + '<span class="os-chev">‹</span></button>';
+      + '<div class="os-grid">' + bs.map(function (b) {
+        return '<button class="os-card" data-osb="' + b.id + '">'
+          + '<span class="os-cardn"><b>' + E(b.name) + '</b></span>' + chip(b) + '</button>';
       }).join("") + '</div>'
       + allLink()
     );
@@ -389,10 +388,9 @@
       + bs.map(function (b) { return '<button class="os-fc" data-osb="' + b.id + '">' + E(b.short || b.name) + '</button>'; }).join("")
       + '</div>'
       + '<p class="os-lead">أو اختار شركة التليفون من تحت، وبعدها الموديل.</p>'
-      + '<div class="os-rows">' + bs.map(function (b) {
-        return '<button class="os-brow" data-osb="' + b.id + '">' + chip(b)
-          + '<span class="os-bn"><b>' + E(b.name) + '</b><small>' + E(b.en) + ' · ' + AR(modelCount(b)) + ' موديل</small></span>'
-          + '<span class="os-chev">‹</span></button>';
+      + '<div class="os-grid">' + bs.map(function (b) {
+        return '<button class="os-card" data-osb="' + b.id + '">'
+          + '<span class="os-cardn"><b>' + E(b.name) + '</b></span>' + chip(b) + '</button>';
       }).join("") + '</div>'
       + allLink()
     );
@@ -707,6 +705,17 @@
     '.os-fchips{display:flex;gap:8px;overflow-x:auto;padding:2px 14px 8px;scrollbar-width:none}',
     '.os-fchips::-webkit-scrollbar{display:none}',
     '.os-fc{flex:0 0 auto;border:1px solid var(--ln);background:var(--surf);color:var(--ink);border-radius:12px;padding:9px 14px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}',
+    '.os-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px;align-items:stretch}',
+    '.os-card{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:76px;padding:14px 16px;background:var(--surf);border:1px solid var(--ln);border-radius:18px;box-shadow:0 1px 2px rgba(16,24,40,.06);font:inherit;color:var(--ink);text-align:start;cursor:pointer;transition:transform .12s ease,border-color .12s,box-shadow .12s}',
+    '.os-card:active{transform:scale(.985);border-color:var(--ac)}',
+    '.os-cardn{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}',
+    '.os-cardn b{font-size:15px;font-weight:800;line-height:1.35}',
+    '.os-cardn small{color:var(--mut);font-size:11.5px}',
+    '.os-card .os-chip{width:44px;height:44px;border-radius:12px}',
+    '.os-card.on{border-color:var(--ac);box-shadow:0 0 0 1.5px var(--ac) inset}',
+    '.os-mc{min-height:60px;justify-content:center}',
+    '.os-mc .os-cardn{align-items:center}',
+    '.os-mc .os-cardn b{direction:ltr}',
     '.os-series{margin:6px 12px 2px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}',
     '.os-series .os-fc b{font-weight:800;font-size:10.5px;opacity:.65;margin-inline-start:2px}',
     '.os-testnote{margin:0 16px 10px;padding:8px 12px;border-radius:12px;background:#FEF3C7;color:#92400E;font-size:12px;line-height:1.6}',
