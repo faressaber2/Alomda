@@ -52,18 +52,43 @@ const scrModelsOf=bid=>{const b=scrBrandsList().find(x=>x.id===bid);const out=ne
   raw.split(";").filter(Boolean).forEach(t=>out.add(t.split("|")[0]));
   return [...out];};
 const scrAllModels=()=>{const out=[];scrBrandsList().forEach(b=>scrModelsOf(b.id).forEach(m=>out.push({bd:b.id,m})));return out;};
-const scrDetectBrand=t=>{let bd="",len=0;
+const scrDetectBrand=t=>{let bd="",len=0,bk="";
   SCR_BRANDS.forEach(e=>e.k.forEach(k=>{const n=scrNorm(k);if(!n)return;
     const re=new RegExp("(^| )"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"( |$)");
-    if(re.test(t)&&n.length>len){bd=e.id;len=n.length}}));
+    if(re.test(t)&&n.length>len){bd=e.id;len=n.length;bk=n}}));
+  if(!bd){ /* اسم ملزوق بالماركة: OPPOA5 */
+    SCR_BRANDS.forEach(e=>e.k.forEach(k=>{const n=scrNorm(k);
+      if(n.length>2&&t.indexOf(n)===0&&n.length>len){bd=e.id;len=n.length;bk=n}}));
+  }
+  if(!bd){ /* أول كلمة قريبة من اسم ماركة (OPP / opo) */
+    const first=t.split(" ")[0]||"";
+    SCR_BRANDS.forEach(e=>e.k.forEach(k=>{const n=scrNorm(k);if(n.length<3)return;
+      const d=scrLev(first,n);if(d<=1&&n.length>len){bd=e.id;len=n.length;bk=first}}));
+  }
   if(!bd){ /* أخطاء كتابة: أقرب اسم ماركة بمسافة تحرير لحد ٢ */
     const toks=t.split(" ").filter(x=>x.length>2);
     SCR_BRANDS.forEach(e=>e.k.forEach(k=>{const n=scrNorm(k);if(n.length<3)return;
       toks.forEach(tk=>{const d=scrLev(tk,n);
-        if(d<=2&&(n.length-d)>len){bd=e.id;len=n.length-d;}})}));
+        if(d<=2&&(n.length-d)>len){bd=e.id;len=n.length-d;bk=tk}})}));
   }
-  return {bd,consumed:len};};
+  return {bd,consumed:len,key:bk};};
+const SCR_NOISE=new Set(["9d","11d","9h","25d","5d","حمايه","زجاج","شاشه","فول","جلو","سكرين","اسكرين","screen","glass","protector","tempered","full","glue","hd","nanо"]);
+const scrAlnum=a=>a.join("").replace(/[^a-z0-9]/g,"");
+const scrCore=a=>scrAlnum(a.filter(t=>!SCR_NOISE.has(t)));
+const scrSortToks=a=>a.map(t=>t.split("").sort().join("")).join("");
+const scrHasD=s=>/[0-9]/.test(s), scrHasL=s=>/[a-z]/.test(s);
 const scrScoreModel=(cand,restToks)=>{const ct=scrToks(cand);if(!ct.length)return 0;
+  /* بوابة بنيوية: لو الموديل فيه حرف ورقم، لازم الجزء اللي في الاسم فيه الاتنين كمان */
+  const cA=scrAlnum(ct), qA=scrCore(restToks);
+  if(!qA)return 0;
+  if(scrHasL(cA)&&scrHasD(cA)&&!(scrHasL(qA)&&scrHasD(qA)))return 0;
+  /* مطابقة مضغوطة: «A 5» = «A5» = «a5» حتى لو المسافة اتشالت أو الحروف اتلغبطت */
+  if(cA===qA)return 1;
+  if(scrSortToks(ct)===scrSortToks(restToks.filter(t=>!SCR_NOISE.has(t))))return 0.96;
+  const dl=scrLev(cA,qA);
+  if(cA.length>=4&&dl<=1)return 0.93;
+  if(cA.length>=6&&dl<=2)return 0.82;
+  if(qA.length===cA.length+1&&qA.slice(1)===cA)return 0.9;   /* حرف زايد من اسم الماركة الملزوق */
   const bTok=ct.filter(t=>SCR_BRAND_TOK.has(t));
   const qSet=new Set(restToks);
   const noBrand=ct.filter(t=>!SCR_BRAND_TOK.has(t));
@@ -79,7 +104,7 @@ const scrScoreModel=(cand,restToks)=>{const ct=scrToks(cand);if(!ct.length)retur
         let sc=0;
         if(win===need)sc=1;
         else if(need.length>=3&&/[a-z]/.test(need)&&/[a-z]/.test(win)&&scrSortCh(win)===scrSortCh(need))sc=0.95;
-        else if(need.indexOf(win+" ")===0)sc=0.62+0.3*(win.length/need.length);  /* اسم مختصر لاسم أطول */
+        else if(need.indexOf(win+" ")===0&&w>=2)sc=0.62+0.3*(win.length/need.length);  /* اسم مختصر لاسم أطول (كلمتين على الأقل) */
         else{const L=Math.max(need.length,win.length);const d=scrLev(win,need);sc=1-d/L;}
         if(sc>0)sc-=stripped?0.002:0;
         if(sc>best)best=sc;
@@ -91,20 +116,21 @@ const scrParseName=name=>{const t=scrNorm(name);
   if(!t)return{bd:"",md:"",best:[],conf:0};
   const det=scrDetectBrand(t);
   const bd=det.bd;
-  const rest=det.consumed?t.replace(new RegExp("(^| )"+scrNorm((SCR_BRANDS.find(e=>e.id===bd)||{k:[""]}).k.find(k=>{const n=scrNorm(k);return n&&t.includes(n)})||"")+"( |$)")," ").replace(/\s+/g," ").trim():t;
+  const rest=det.key?t.replace(det.key," ").replace(/\s+/g," ").trim():t;
   const restToks=rest.split(" ").filter(Boolean);
   const pool=bd?scrModelsOf(bd).map(m=>({bd,m})):scrAllModels();
-  const scored=pool.map(o=>({...o,sc:scrScoreModel(o.m,restToks)})).filter(x=>x.sc>0.55)
+  const scored=pool.map(o=>({...o,sc:scrScoreModel(o.m,restToks)})).filter(x=>x.sc>=0.78)
     .sort((a,b)=>b.sc-a.sc||scrToks(b.m).length-scrToks(a.m).length||a.m.length-b.m.length).slice(0,3);
   return {bd:bd||(scored[0]?scored[0].bd:""),md:scored[0]?scored[0].m:"",best:scored,conf:scored[0]?scored[0].sc:0};};
 const scrDatalist=()=>{const dl=$("s_mdl");if(!dl)return;const bd=gv("s_bd")||"";
   dl.innerHTML=scrModelsOf(bd).sort().map(m=>`<option value="${E(m)}"></option>`).join("")};
 const scrSuggest=r=>{const box=$("s_sug");if(box)box.innerHTML="";};
 const scrHint=()=>{const md=(gv("s_md")||"").trim(),h=$("s_hint");if(!h)return;
-  if(!md){h.textContent="اكتب اسم الاسكرين كامل (مثال: Samsung A56 5G 9D) وأنا أطلّع الشركة والموديل";return}
+  if(!md){h.textContent="مش متأكد من الموديل — اكتبه بنفسك";h.style.color="#b54708";return}
   const bd=gv("s_bd")||"",L=scrModelsOf(bd);
   const ok=L.some(m=>scrNorm(m)===scrNorm(md));
-  h.textContent=ok?"✅ الموديل موجود في الداتا":"⚠️ مش لاقي الموديل ده في الداتا، تحب تضيفه؟ سيب الاسم زي ما هو وهيتحفظ كربط يدوي";};
+  h.textContent=ok?"✅ الموديل موجود في الداتا":"مش لاقي الموديل ده في الداتا — تقدر تسيبه زي ما هو";
+  h.style.color=ok?"#067647":"#b54708";};
 
 /* --- ربط بالواجهة: نضيف حقول الشركة/الموديل جوه مودال الاسكرين بعد ما يفتح --- */
 function $(id){return document.getElementById(id)}
@@ -145,12 +171,12 @@ function scrBestFor(bd,name){
   var toks=rest.split(" ").filter(Boolean);
   var best="",bs=0;
   scrModelsOf(bd).forEach(function(m){var sc=scrScoreModel(m,toks);if(sc>bs){bs=sc;best=m}});
-  return bs>=0.55?best:"";
+  return bs>=0.9?best:"";
 }
 function doParse(v){
   var r=scrParseName(v);
   if($("s_bd")&&r.bd)$("s_bd").value=r.bd;
-  if($("s_md"))$("s_md").value=(r.conf>=0.8&&r.md)?r.md:"";
+  if($("s_md"))$("s_md").value=(r.conf>=0.9&&r.md)?r.md:"";
   scrDatalist();scrSuggest(r);scrHint();paintBrand();
 }
 window.ADM.scrPick=function(bd,md){if($("s_bd"))$("s_bd").value=bd;if($("s_md"))$("s_md").value=md;scrDatalist();scrHint()};
