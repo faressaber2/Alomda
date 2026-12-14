@@ -2515,8 +2515,10 @@ aerr("");var ph=$("#ap").value,w=$("#aw").value,num=nz(ph);if(!/^01[0125]\d{8}$/
 var mail=em(ph);b.disabled=true;FRESH=null;
 var wd=setTimeout(function(){var x=$("#ab");if(x)x.disabled=false;aerr("السيرفر اتأخر في الرد. جرّب تدوس «متابعة» تاني — ولو كرر معاك قولّنا.")},11000),fin=function(){clearTimeout(wd)};
 AU.signInWithEmailAndPassword(mail,pwf(w)).then(function(){fin();toast("أهلاً بيك")}).catch(function(e){fin();
-if(!/^auth\/(user-not-found|wrong-password|invalid-credential|invalid-login-credentials)$/.test(e.code)){authErr(e);return}
-aerr("الرقم ده مش مسجل عندنا. لو عندك محل ولسه مسجلش، كلّمنا على واتساب.","ap");return})}
+if(e.code=="auth/user-not-found"){aerr("الرقم ده مش مسجل عندنا. لو عندك محل ولسه مسجلش، كلّمنا على واتساب.","ap");return}
+if(e.code=="auth/wrong-password"||e.code=="auth/invalid-credential"||e.code=="auth/invalid-login-credentials"){aerr("الرقم أو كلمة السر غلط.","aw");return}
+if(e.code=="auth/too-many-requests"){aerr("حاول تاني بعد شوية.");return}
+authErr(e)})}
 function saveShop(b){aerr("");var need=[["an","اكتب اسم المحل."],["ao","اكتب اسم صاحب المحل."],["ac","اكتب العنوان عشان التوصيل."]],v={},i,k;
 for(i=0;i<need.length;i++){k=need[i][0];v[k]=$("#"+k).value.trim();if(!v[k]){aerr(need[i][1],k);return}}
 var id=NEW.uid;b.disabled=true;
