@@ -99,9 +99,7 @@ const scrParseName=name=>{const t=scrNorm(name);
   return {bd:bd||(scored[0]?scored[0].bd:""),md:scored[0]?scored[0].m:"",best:scored,conf:scored[0]?scored[0].sc:0};};
 const scrDatalist=()=>{const dl=$("s_mdl");if(!dl)return;const bd=gv("s_bd")||"";
   dl.innerHTML=scrModelsOf(bd).sort().map(m=>`<option value="${E(m)}"></option>`).join("")};
-const scrSuggest=r=>{const box=$("s_sug");if(!box)return;
-  if(!r.best.length){box.innerHTML="";return}
-  box.innerHTML=r.best.map(x=>`<button type="button" class="b2" style="margin:2px" onclick="ADM.scrPick('${E(x.bd)}','${E(x.m)}')">${E(x.m)} · ${Math.round(x.sc*100)}%</button>`).join("");};
+const scrSuggest=r=>{const box=$("s_sug");if(box)box.innerHTML="";};
 const scrHint=()=>{const md=(gv("s_md")||"").trim(),h=$("s_hint");if(!h)return;
   if(!md){h.textContent="اكتب اسم الاسكرين كامل (مثال: Samsung A56 5G 9D) وأنا أطلّع الشركة والموديل";return}
   const bd=gv("s_bd")||"",L=scrModelsOf(bd);
@@ -117,22 +115,14 @@ function bindFields(){
   var n=$("s_n"); if(!n||$("s_bd"))return;
   var wrap=document.createElement("div");
   wrap.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">'
-   +'<label>الشركة<input id="s_bd_in" list="s_bdl" placeholder="OPPO" autocomplete="off"><input type="hidden" id="s_bd"></label>'
-   +'<datalist id="s_bdl">'+scrBrandsList().map(function(b){return '<option value="'+E(b.en||b.name)+'">'+E(b.name)+'</option>'}).join("")+'</datalist>'
+   +'<div id="s_bd_ro" style="display:flex;align-items:center;justify-content:space-between;border:1px solid #d8dce5;border-radius:12px;padding:10px 12px;background:#f6f7fa;font:inherit;font-weight:700">—</div><input type="hidden" id="s_bd">'
    +'<label>الموديل<input id="s_md" list="s_mdl" placeholder="A56 5G"></label></div>'
    +'<div id="s_bd_txt" style="margin-top:6px;font-size:12.5px;font-weight:700"></div>'
    +'<datalist id="s_mdl"></datalist><small id="s_hint" class="mut" style="display:block;margin-top:6px"></small>'
    +'<div id="s_sug" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>';
   n.parentNode.parentNode.insertBefore(wrap,n.parentNode.nextSibling);
   n.addEventListener("input",function(){doParse(n.value)});
-  $("s_bd_in").addEventListener("input",function(){
-    var v=String($("s_bd_in").value||"").trim(), hit="";
-    scrBrandsList().forEach(function(b){
-      if(scrNorm(b.en||"")===scrNorm(v)||scrNorm(b.name||"")===scrNorm(v)||String(b.en||"").toLowerCase()===v.toLowerCase()) hit=b.id;
-    });
-    if(hit)$("s_bd").value=hit;
-    if(hit){var nm=$("s_n").value;if(nm){var best=scrBestFor(hit,nm);if($("s_md"))$("s_md").value=best||"";}scrDatalist();scrHint();paintBrand();}
-  });
+
   $("s_bd").addEventListener("change",function(){
     var bd=$("s_bd").value, nm=$("s_n").value;
     if(bd&&nm){var r=scrParseName(nm);var best=scrBestFor(bd,nm);if($("s_md"))$("s_md").value=best||"";scrDatalist();scrHint()}
@@ -143,12 +133,11 @@ function bindFields(){
   if(n.value)doParse(n.value);
 }
 function paintBrand(){
-  var el=$("s_bd_txt"); if(!el)return;
+  var el=$("s_bd_ro"); if(!el)return;
   var bd=$("s_bd")?$("s_bd").value:"";
-  if(bd&&$("s_bd_in")&&!$("s_bd_in").value){var b0=scrBrandsList().find(function(x){return x.id===bd});if(b0)$("s_bd_in").value=b0.en||b0.name||""}
-  if(!bd){el.textContent="الشركة: — (اتحددت من الاسم)";return}
-  var b=scrBrandsList().find(function(x){return x.id===bd})||{};
-  el.textContent="الشركة: "+(b.name||"")+" · "+(b.en||bd);
+  var bb=scrBrandsList().find(function(x){return x.id===bd});
+  if(bb){el.textContent=(bb.name||"")+" · "+(bb.en||"");el.style.color="#111";}
+  else{el.textContent="الشركة مش معروفة";el.style.color="#b42318";}
 }
 function scrBestFor(bd,name){
   var t=scrNorm(name), det=scrDetectBrand(t);
@@ -160,7 +149,7 @@ function scrBestFor(bd,name){
 }
 function doParse(v){
   var r=scrParseName(v);
-  if($("s_bd")&&r.bd){$("s_bd").value=r.bd;var b1=scrBrandsList().find(function(x){return x.id===r.bd});if($("s_bd_in"))$("s_bd_in").value=b1?(b1.en||b1.name):""}
+  if($("s_bd")&&r.bd)$("s_bd").value=r.bd;
   if($("s_md"))$("s_md").value=(r.conf>=0.8&&r.md)?r.md:"";
   scrDatalist();scrSuggest(r);scrHint();paintBrand();
 }
