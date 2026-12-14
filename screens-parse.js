@@ -117,14 +117,22 @@ function bindFields(){
   var n=$("s_n"); if(!n||$("s_bd"))return;
   var wrap=document.createElement("div");
   wrap.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">'
-   +'<label>الشركة<select id="s_bd"><option value="">—</option>'+scrBrandsList().map(function(b){
-      return '<option value="'+b.id+'">'+E(b.en||b.name)+'</option>'}).join("")+'</select></label>'
+   +'<label>الشركة<input id="s_bd_in" list="s_bdl" placeholder="OPPO" autocomplete="off"><input type="hidden" id="s_bd"></label>'
+   +'<datalist id="s_bdl">'+scrBrandsList().map(function(b){return '<option value="'+E(b.en||b.name)+'">'+E(b.name)+'</option>'}).join("")+'</datalist>'
    +'<label>الموديل<input id="s_md" list="s_mdl" placeholder="A56 5G"></label></div>'
    +'<div id="s_bd_txt" style="margin-top:6px;font-size:12.5px;font-weight:700"></div>'
    +'<datalist id="s_mdl"></datalist><small id="s_hint" class="mut" style="display:block;margin-top:6px"></small>'
    +'<div id="s_sug" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>';
   n.parentNode.parentNode.insertBefore(wrap,n.parentNode.nextSibling);
   n.addEventListener("input",function(){doParse(n.value)});
+  $("s_bd_in").addEventListener("input",function(){
+    var v=String($("s_bd_in").value||"").trim(), hit="";
+    scrBrandsList().forEach(function(b){
+      if(scrNorm(b.en||"")===scrNorm(v)||scrNorm(b.name||"")===scrNorm(v)||String(b.en||"").toLowerCase()===v.toLowerCase()) hit=b.id;
+    });
+    if(hit)$("s_bd").value=hit;
+    if(hit){var nm=$("s_n").value;if(nm){var best=scrBestFor(hit,nm);if($("s_md"))$("s_md").value=best||"";}scrDatalist();scrHint();paintBrand();}
+  });
   $("s_bd").addEventListener("change",function(){
     var bd=$("s_bd").value, nm=$("s_n").value;
     if(bd&&nm){var r=scrParseName(nm);var best=scrBestFor(bd,nm);if($("s_md"))$("s_md").value=best||"";scrDatalist();scrHint()}
@@ -137,6 +145,7 @@ function bindFields(){
 function paintBrand(){
   var el=$("s_bd_txt"); if(!el)return;
   var bd=$("s_bd")?$("s_bd").value:"";
+  if(bd&&$("s_bd_in")&&!$("s_bd_in").value){var b0=scrBrandsList().find(function(x){return x.id===bd});if(b0)$("s_bd_in").value=b0.en||b0.name||""}
   if(!bd){el.textContent="الشركة: — (اتحددت من الاسم)";return}
   var b=scrBrandsList().find(function(x){return x.id===bd})||{};
   el.textContent="الشركة: "+(b.name||"")+" · "+(b.en||bd);
@@ -151,7 +160,7 @@ function scrBestFor(bd,name){
 }
 function doParse(v){
   var r=scrParseName(v);
-  if($("s_bd")&&r.bd)$("s_bd").value=r.bd;
+  if($("s_bd")&&r.bd){$("s_bd").value=r.bd;var b1=scrBrandsList().find(function(x){return x.id===r.bd});if($("s_bd_in"))$("s_bd_in").value=b1?(b1.en||b1.name):""}
   if($("s_md"))$("s_md").value=(r.conf>=0.8&&r.md)?r.md:"";
   scrDatalist();scrSuggest(r);scrHint();paintBrand();
 }
