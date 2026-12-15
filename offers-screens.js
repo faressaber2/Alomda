@@ -402,16 +402,19 @@
       seen[k] = 1; ms.push(e.m);
     });
     var VRE = /(?:\bpro\b|\bmax\b|\bultra\b|\bplus\b|\+)/i;   /* إصدار أعلى من نفس الرقم */
-    /* ترتيب الإصدارات جوه الجيل الواحد (كل ماركات الرقم — طلب فارس ١٥ ديسمبر):
-       برو ماكس/ألترا/برو بلس/Pro+ (٣) ← برو (٢) ← العادي (١) ← F/FS/c/s/x/Lite/Turbo/SE وأي إصدار تاني (٠) */
-    var VT3 = /(?:pro\s*max|ultra|pro\s*plus|pro\s*\+|\bmax\b|\bplus\b|\+)/i, VT2 = /\bpro\b/i;
+    /* ترتيب الإصدارات جوه الجيل الواحد — كل ماركات الرقم (طلب فارس ١٥ ديسمبر).
+       سلم الإصدارات: ٩ برو ماكس/ألترا/برو بلس/Pro+ ← ٨ Plus/Max ← ٧ Turbo Pro ← ٦ Turbo
+       ← ٥ برو ← ٤ العادي ← ٣ إصدارات الـs (X9s) ← ٢ s+إصدار (X9s Pro) ← ١ F/FS/c/x/Lite/SE وغيره */
+    var VT = [["pro max", 9], ["ultra", 9], ["pro plus", 9], ["pro+", 9], ["plus", 8], ["max", 8],
+              ["turbo pro", 7], ["turbo", 6], ["pro", 5], ["+", 8]];
     function vtier(x) {
       var s = String(x || ""), m = s.match(/\d+/);
-      var v = (m ? s.slice(m.index + m[0].length) : s).replace(/\b(4g|5g)\b/gi, "").trim();
-      if (!v) return 1;
-      if (VT3.test(v)) return 3;
-      if (VT2.test(v)) return 2;
-      return 0;
+      var v = (m ? s.slice(m.index + m[0].length) : s).replace(/\b(4g|5g)\b/gi, "").trim().toLowerCase().replace(/\s+/g, " ");
+      if (!v) return 4;
+      var t = v.split(" ");
+      if (t[0] === "s") return t.length === 1 ? 3 : 2;   /* X9s قبل X9s Pro، والاتنين تحت X9 */
+      for (var i = 0; i < VT.length; i++) if (v.indexOf(VT[i][0]) > -1) return VT[i][1];
+      return 1;
     }
 
     function yv(x) {
@@ -424,13 +427,13 @@
     }
     var NUMGEN = { vivo: 1, oppo: 1, realme: 1, xiaomi: 1, honor: 1, tecno: 1, infinix: 1, nokia: 1 };
     if (NUMGEN[b.id]) {
-      /* ماركات رقمها بيمشي مع الجيل: رقم الموديل تنازليًا، وبعدين طبقة الإصدار، والسنة كسر تعادل بس */
+      /* ماركات رقمها بيمشي مع الجيل: رقم الموديل تنازليًا، وبعدين سلم الإصدارات */
       ms.sort(function (x, y) {
         var na = numOf(x), nc = numOf(y);
         if (na !== nc) return nc - na;
         var ta = vtier(x), tc = vtier(y);
         if (ta !== tc) return tc - ta;
-        return yv(y) - yv(x);
+        return 0;   /* نفس الطبقة: ترتيب المصدر زي ما هو (مش بالسنة) */
       });
     } else {
       /* سامسونج/هواوي/أبل: التاريخ تنازلي، والمجهول تاريخه آخر القايمة */
