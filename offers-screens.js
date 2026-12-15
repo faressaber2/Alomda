@@ -392,15 +392,21 @@
       seen[k] = 1; ms.push(e.m);
     });
     var VRE = /(?:\bpro\b|\bmax\b|\bultra\b|\bplus\b|\+)/i;   /* إصدار أعلى من نفس الرقم */
+    /* اسم العرض: سامسونج كلها «Galaxy …» · «REDMI» تبقى «Redmi» (الاسم الأصلي بيفضل زي ما هو في الداتا) */
+    function osName(bb, m) {
+      var s = String(m || "");
+      if (bb && bb.id === "samsung" && !/^galaxy\s/i.test(s)) return "Galaxy " + s;
+      if (bb && bb.id === "xiaomi") s = s.replace(/^REDMI\b/, "Redmi");
+      return s;
+    }
     ms.sort(function (x, y) {
       var a = YR[b.id + "|" + x] || XY[norm(x)], c = YR[b.id + "|" + y] || XY[norm(y)];
       var ka = a ? a[0] * 100 + (a[1] || 0) : 0, kc = c ? c[0] * 100 + (c[1] || 0) : 0;
       var na = numOf(x), nc = numOf(y);
-      if (ka && kc && ka !== kc) return kc - ka;      /* الاتنين عندهم تاريخ: الأحدث إصدارًا الأول (سنة ثم شهر) */
-      if (na !== nc) return nc - na;                  /* غير كده: رقم الموديل تنازلي (Reno16 قبل Reno15 · A56 قبل A36) */
+      if (na !== nc) return nc - na;                  /* الأساس: رقم الموديل تنازلي (A60 قبل A57 · Reno16 قبل Reno15) */
       var ra = VRE.test(x) ? 1 : 0, rc = VRE.test(y) ? 1 : 0;
       if (ra !== rc) return rc - ra;                  /* نفس الرقم: Pro/Max/Ultra/Plus قبل العادي */
-      if (ka !== kc) return kc - ka;                  /* نفس الرقم: الأحدث تاريخًا الأول */
+      if (ka !== kc) return kc - ka;                  /* نفس الرقم (أو من غير رقم): السنة/الشهر كسر تعادل */
       return 0;
     });
     return '<div class="os-grid os-mgrid">' + ms.map(function (x) {
@@ -409,7 +415,7 @@
       try { has = screensFor(b, x).length > 0; } catch (e) {}
       return '<button class="os-mcard' + (on ? " on" : "") + (has ? "" : " dim") + '" data-osb="' + b.id + '" data-osm="' + E(x) + '">'
         + '<span class="os-mc-logo">' + logo(b) + '</span>'
-        + '<b style="color:' + bcol(b) + '">' + E(x) + '</b>'
+        + '<b style="color:' + bcol(b) + '">' + E(osName(b, x)) + '</b>'
         + (has ? '<span class="os-mc-badge"><i class="os-mc-dot"></i>متاح</span>' : '')
         + '</button>';
     }).join("") + '</div>';
