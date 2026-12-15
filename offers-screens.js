@@ -411,15 +411,25 @@
       }
       return a ? a[0] * 100 + (a[1] || 0) : 0;
     }
-    ms.sort(function (x, y) {
+    var __dated = [], __und = [];
+    ms.forEach(function (x) { (yv(x) ? __dated : __und).push(x); });
+    __dated.sort(function (x, y) {
       var ka = yv(x), kc = yv(y);
-      if (ka !== kc) return kc - ka;                  /* الأساس: سنة الإصدار تنازلي (الأحدث فوق) */
+      if (ka !== kc) return kc - ka;                  /* الأساس: سنة+شهر الإصدار تنازلي (الأحدث فوق) */
       var na = numOf(x), nc = numOf(y);
-      if (na !== nc) return nc - na;                  /* نفس السنة: رقم الموديل تنازلي */
+      if (na !== nc) return nc - na;                  /* نفس التاريخ: رقم الموديل تنازلي */
       var ra = VRE.test(x) ? 1 : 0, rc = VRE.test(y) ? 1 : 0;
-      if (ra !== rc) return rc - ra;                  /* نفس السنة والرقم: Pro/Max/Ultra/Plus قبل العادي */
+      if (ra !== rc) return rc - ra;
       return 0;
     });
+    __und.sort(function (x, y) { return numOf(y) - numOf(x); });
+    var __out = __dated.slice();
+    __und.forEach(function (u) {
+      var n = numOf(u), ix = __out.length;
+      for (var i = 0; i < __out.length; i++) { if (numOf(__out[i]) <= n) { ix = i; break; } }
+      __out.splice(ix, 0, u);
+    });
+    ms = __out;
     return '<div class="os-grid os-mgrid">' + ms.map(function (x) {
       var on = model && norm(x) === norm(model);
       var has = false;
