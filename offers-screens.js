@@ -1161,3 +1161,73 @@
     _data: DATA
   };
 })();
+
+/* ============================================================
+   إصلاحات المتجر (١٥ ديسمبر ٢٠٢٦) — مش خاصة بالاسكرينات
+   ١) تسخين الصور بقى مؤجّل وعلى دفعات صغيرة (مش بيزاحم صور الصفحة).
+   ٢) البحث بيلاقي أسماء الأقسام: «شاحن» → شواحن، «كابلات» → كابلات ووصلات.
+   ============================================================ */
+(function () {
+  var W = window;
+  if (W.__omdaFix) return;
+  W.__omdaFix = 1;
+
+  if (W.warmImgs) {
+    var q = [], t = 0;
+    W.warmImgs = function (list) {
+      try {
+        if (!("serviceWorker" in navigator) || !navigator.serviceWorker.controller) return;
+        var u = [];
+        (list || []).forEach(function (x) { if (!x) return; if (x.img) u.push(x.img); if (x.imgs && x.imgs.length) u.push.apply(u, x.imgs); });
+        if (!u.length) return;
+        u.slice(0, 60).forEach(function (x) { if (q.indexOf(x) < 0) q.push(x); });
+        if (t) return;
+        var start = function () {
+          if (t) return;
+          t = setInterval(function () {
+            if (!q.length) { clearInterval(t); t = 0; return; }
+            var b = q.splice(0, 6);
+            try { navigator.serviceWorker.controller.postMessage({ type: "WARM", urls: b }); } catch (e) {}
+          }, 2500);
+        };
+        if (document.readyState === "complete") setTimeout(start, 6000);
+        else addEventListener("load", function () { setTimeout(start, 6000); }, { once: true });
+      } catch (e) {}
+    };
+  }
+
+  function skel(w) { return String(w || "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[اوي]/g, ""); }
+  function nrm(w) { return String(w || "").toLowerCase().replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 1632; }).replace(/\s+/g, " ").trim(); }
+  function catsFor(qv) {
+    var qq = skel(nrm(qv));
+    if (!qq || qq.length < 2) return [];
+    var ids = [];
+    try {
+      (W.CATS || []).forEach(function (c) {
+        var nm = skel(nrm(c[1]));
+        if (nm && (nm.indexOf(qq) > -1 || qq.indexOf(nm) > -1)) ids.push(c[0]);
+      });
+    } catch (e) {}
+    return ids;
+  }
+  var oldSearch = W.search, oldNote = W.snote;
+  if (oldSearch) W.search = function () {
+    var qv = ((W.S && W.S.q) || "").trim(), ids = catsFor(qv);
+    if (ids.length) {
+      var P = W.P || [];
+      var cp = P.filter(function (p) { return ids.indexOf(p.c) > -1; });
+      if (cp.length) {
+        var a = cp.filter(function (p) { return !(W.sold && W.sold(p)); });
+        var b = cp.filter(function (p) { return (W.sold && W.sold(p)); });
+        var all = a.concat(b);
+        all.meta = { mode: "cat" };
+        return all;
+      }
+    }
+    return oldSearch.apply(this, arguments);
+  };
+  if (oldNote) W.snote = function (r, qv) {
+    if (r && r.meta && r.meta.mode === "cat") return '<p class="mqn">✅ ' + (r.length || 0).toLocaleString("ar-EG") + ' منتج في القسم</p>';
+    return oldNote.apply(this, arguments);
+  };
+})();
