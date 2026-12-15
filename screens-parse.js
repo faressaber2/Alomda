@@ -2,7 +2,6 @@
 (function(){
 if(window.__spInit)return; window.__spInit=1;
 function boot(){
-if(!window.ADM){return setTimeout(boot,300)}
 var E=window.E||function(s){return String(s==null?"":s)};
 /* ===== تحليل اسم الاسكرين: شركة + موديل (مطابقة قوية) ===== */
 const SCR_AR_D="٠١٢٣٤٥٦٧٨٩", SCR_AR_D2="۰۱۲۳۴۵۶۷۸۹";
@@ -302,6 +301,10 @@ const scrHint=()=>{const md=(gv("s_md")||"").trim(),h=$("s_hint");if(!h)return;
   h.textContent=ok?"✅ الموديل موجود في الداتا":"مش لاقي الموديل ده في الداتا — تقدر تسيبه زي ما هو";
   h.style.color=ok?"#067647":"#b54708";};
 
+/* تصدير منطق البارسر للبحث في صفحة الاسكرينات (بعد ما كل الدوال اتعرّفت، وقبل شرط لوحة الأدمن) */
+try{window.SCRP={parse:scrParseName,score:scrScoreModel,norm:scrNorm,alnum:scrAlnum,
+  models:scrModelsOf,detect:scrDetectBrand,brands:scrBrandsList,guess:scrGuessModel};}catch(e){}
+if(!window.ADM){return setTimeout(boot,300)}
 /* --- ربط بالواجهة: نضيف حقول الشركة/الموديل جوه مودال الاسكرين بعد ما يفتح --- */
 function $(id){return document.getElementById(id)}
 function gv(id){var el=$(id);return el?String(el.value||""):""}
@@ -405,8 +408,5 @@ window.ADM.scrSave=function(id){
   },900);
 };
 }
-/* تصدير منطق البارسر فورًا (مش جوه boot اللي مستني لوحة الأدمن) عشان البحث في صفحة الاسكرينات يستخدمه */
-try{window.SCRP={parse:scrParseName,score:scrScoreModel,norm:scrNorm,alnum:scrAlnum,
-  models:scrModelsOf,detect:scrDetectBrand,brands:scrBrandsList,guess:scrGuessModel};}catch(e){}
 boot();
 })();
