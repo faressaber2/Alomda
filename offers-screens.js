@@ -462,8 +462,7 @@
         if (ka !== kc) return kc - ka;
         var na2 = numOf(x), nc2 = numOf(y);
         if (na2 !== nc2) return nc2 - na2;
-        var ta2 = (b.id === "apple") ? atier(x) : vtier(x);   /* نفس تاريخ الإصدار: برو ماكس ← برو ← بلس ← العادي */
-
+        var ta2 = (b.id === "apple") ? atier(x) : vtier(x), tc2 = (b.id === "apple") ? atier(y) : vtier(y);
         if (ta2 !== tc2) return tc2 - ta2;
         return 0;
       });
