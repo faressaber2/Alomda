@@ -403,14 +403,21 @@
     });
     var VRE = /(?:\bpro\b|\bmax\b|\bultra\b|\bplus\b|\+)/i;   /* إصدار أعلى من نفس الرقم */
 
+    function yv(x) {
+      var a = YR[b.id + "|" + x] || XY[norm(x)];
+      if (!a) {
+        var v = [x + " 5G", x + " 4G", String(x).replace(/\s+(4G|5G)$/i, "")];
+        for (var i = 0; i < v.length && !a; i++) a = YR[b.id + "|" + v[i]] || XY[norm(v[i])];
+      }
+      return a ? a[0] * 100 + (a[1] || 0) : 0;
+    }
     ms.sort(function (x, y) {
-      var a = YR[b.id + "|" + x] || XY[norm(x)], c = YR[b.id + "|" + y] || XY[norm(y)];
-      var ka = a ? a[0] * 100 + (a[1] || 0) : 0, kc = c ? c[0] * 100 + (c[1] || 0) : 0;
+      var ka = yv(x), kc = yv(y);
+      if (ka !== kc) return kc - ka;                  /* الأساس: سنة الإصدار تنازلي (الأحدث فوق) */
       var na = numOf(x), nc = numOf(y);
-      if (na !== nc) return nc - na;                  /* الأساس: رقم الموديل تنازلي (A60 قبل A57 · Reno16 قبل Reno15) */
+      if (na !== nc) return nc - na;                  /* نفس السنة: رقم الموديل تنازلي */
       var ra = VRE.test(x) ? 1 : 0, rc = VRE.test(y) ? 1 : 0;
-      if (ra !== rc) return rc - ra;                  /* نفس الرقم: Pro/Max/Ultra/Plus قبل العادي */
-      if (ka !== kc) return kc - ka;                  /* نفس الرقم (أو من غير رقم): السنة/الشهر كسر تعادل */
+      if (ra !== rc) return rc - ra;                  /* نفس السنة والرقم: Pro/Max/Ultra/Plus قبل العادي */
       return 0;
     });
     return '<div class="os-grid os-mgrid">' + ms.map(function (x) {
