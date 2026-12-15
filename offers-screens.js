@@ -423,6 +423,16 @@
       return 1;
     }
 
+    /* ترتيب إصدارات آبل جوه نفس سنة الإصدار: Pro Max ← Pro ← Plus ← العادي ← mini/SE/e/Air */
+    function atier(x) {
+      var s = String(x || "").toLowerCase();
+      if (/pro\s*max/.test(s)) return 5;
+      if (/\bpro\b/.test(s)) return 4;
+      if (/\bplus\b/.test(s)) return 3;
+      if (/\bmini\b/.test(s)) return 1;
+      if (/\bse\b/.test(s) || /\d+e\b/.test(s) || /air/.test(s)) return 0;
+      return 2;
+    }
     function yv(x) {
       var a = YR[b.id + "|" + x] || XY[norm(x)];
       if (!a) {
@@ -450,8 +460,9 @@
         if (ka !== kc) return kc - ka;
         var na2 = numOf(x), nc2 = numOf(y);
         if (na2 !== nc2) return nc2 - na2;
-        var ra2 = VRE.test(x) ? 1 : 0, rc2 = VRE.test(y) ? 1 : 0;
-        if (ra2 !== rc2) return rc2 - ra2;
+        var ta2 = (b.id === "apple") ? atier(x) : vtier(x);   /* نفس تاريخ الإصدار: برو ماكس ← برو ← بلس ← العادي */
+
+        if (ta2 !== tc2) return tc2 - ta2;
         return 0;
       });
       __und.sort(function (x, y) { return numOf(y) - numOf(x); });
