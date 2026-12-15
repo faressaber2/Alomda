@@ -518,6 +518,15 @@
   function aBrand() {
     var b = brandOf(ST.brand);
     if (!b) return aHome();
+    if (b.flat) {   /* ماركة من غير سلاسل (آبل): الموديلات تظهر على طول */
+      return wrap(
+        '<button class="back" data-osback="1">‹ كل الشركات</button>'
+        + '<header class="top"><div style="display:flex;gap:12px;align-items:center">' + chip(b)
+        + '<div><small>' + E(b.en) + '</small><h1>' + E(b.name) + '</h1></div></div></header>'
+        + '<label class="os-search"><input id="osq" type="search" autocomplete="off" placeholder="دوّر على موديلك"></label>'
+        + '<div id="osgroups">' + groupsBlock(b, ST.model) + '</div>'
+      );
+    }
     return wrap(
       '<button class="back" data-osback="1">‹ كل الشركات</button>'
       + '<header class="top"><div style="display:flex;gap:12px;align-items:center">' + chip(b)
@@ -538,16 +547,33 @@
       + '<div id="osgroups">' + groupsBlock(b, ST.model) + '</div>'
     );
   }
+  /* اسكرين الضهر = منتج اسمه/وسمه فيه «ضهر» أو «خلفي» */
+  function isBackScreen(p) {
+    var s = String((p && p.n) || "") + " " + String((p && p.cm) || "");
+    return /ضهر|خلفي|\bback\b/i.test(s);
+  }
   function aModel() {
     var b = brandOf(ST.brand);
     if (!b) return aHome();
     var ps = screensFor(b, ST.model);
+    var back = ps.filter(isBackScreen), front = ps.filter(function (p) { return !isBackScreen(p); });
+    var side = ST.side === "back" ? "back" : "front";
+    var pick = "";
+    if (back.length) {
+      pick = '<div class="os-side">'
+        + '<button class="os-sideb' + (side === "front" ? " on" : "") + '" data-osside="front">اسكرين شاشة</button>'
+        + '<button class="os-sideb' + (side === "back" ? " on" : "") + '" data-osside="back">اسكرين ضهر</button>'
+        + '</div>';
+    }
+    var list = back.length ? (side === "back" ? back : front) : ps;
+    var title = back.length ? (side === "back" ? "اسكرين الضهر المتوافق" : "اسكرين الشاشة المتوافق") : "الاسكرين المتوافق";
     return wrap(
       '<button class="back" data-osbrand="' + b.id + '">‹ ' + E(b.name) + '</button>'
       + '<div class="os-hero">' + chip(b) + '<div><small>اسكرين يركب على</small><h1>' + E(ST.model) + '</h1>'
       + '<span>' + E(b.name) + '</span></div></div>'
-      + '<section class="os-panel"><h3>الاسكرين المتوافق</h3>'
-      + (ps.length ? ps.map(prodBlock).join("") : noScreen())
+      + pick
+      + '<section class="os-panel"><h3>' + title + '</h3>'
+      + (list.length ? list.map(prodBlock).join("") : noScreen())
       + '</section>'
       + sibBlock(b, ST.model)
     );
@@ -697,7 +723,7 @@
   /* ============================================================
      الحالة + التوجيه
      ============================================================ */
-  var ST = { brand: "", model: "", serie: "", all: false, ui: 0, mock: false };
+  var ST = { brand: "", model: "", serie: "", all: false, ui: 0, mock: false, side: "" };
 
   function screensPage() {
     ensureExtra(); ensureParse();
@@ -815,7 +841,7 @@
 
   /* ---------- الأحداث ---------- */
   document.addEventListener("click", function (e) {
-    var t = e.target.closest ? e.target.closest("[data-osb],[data-osbrand],[data-osback],[data-osoffers],[data-osall],[data-osui],[data-cat],[data-oss]") : null;
+    var t = e.target.closest ? e.target.closest("[data-osb],[data-osbrand],[data-osback],[data-osoffers],[data-osall],[data-osui],[data-cat],[data-oss],[data-osside]") : null;
     if (!t) return;
     if (t.hasAttribute("data-osui")) {
       ST.ui = +t.getAttribute("data-osui") || 1; rerender(); toTop(); return;
@@ -830,6 +856,9 @@
     if (t.hasAttribute("data-osbrand")) {
       e.preventDefault(); ST.model = ""; rerender(); toTop(); return;
     }
+    if (t.hasAttribute("data-osside")) {
+      e.preventDefault(); ST.side = t.getAttribute("data-osside"); rerender(); return;
+    }
     if (t.hasAttribute("data-oss")) {
       e.preventDefault();
       var sv = t.getAttribute("data-oss");
@@ -839,9 +868,12 @@
     if (t.hasAttribute("data-osb")) {
       e.preventDefault();
       ST.all = false;
-      ST.brand = t.getAttribute("data-osb");
+      var nb = t.getAttribute("data-osb");
+      if (nb !== ST.brand) ST.serie = "";
+      ST.brand = nb;
       var m = t.getAttribute("data-osm");
       ST.model = m || "";
+      ST.side = "";
       rerender(); toTop(); return;
     }
     if (t.hasAttribute("data-cat")) {
@@ -1010,6 +1042,9 @@
     '.os-card .os-chip{width:44px;height:44px;border-radius:12px}',
     '.os-card.on{border-color:var(--ac);box-shadow:0 0 0 1.5px var(--ac) inset}',
     '.os-mgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0}',
+    '.os-side{display:flex;gap:8px;padding:0 14px 14px;max-width:640px;margin:0 auto}',
+    '.os-sideb{flex:1;padding:12px 10px;border-radius:14px;border:1px solid var(--ln);background:#fff;font:inherit;font-weight:800;color:var(--ink);cursor:pointer}',
+    '.os-sideb.on{background:var(--ink);color:#fff;border-color:var(--ink)}',
     '.os-mcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:relative;min-height:94px;padding:13px 8px;background:#fff;border:1px solid #e8ebf1;border-radius:18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 6px 14px -8px rgba(16,24,40,.18);font:inherit;color:var(--ink);cursor:pointer;transition:transform .12s ease,box-shadow .12s ease}',
     '.os-mcard:active{transform:scale(.98)}',
     '.os-mcard b{font-size:13.5px;font-weight:800;line-height:1.35;text-align:center;letter-spacing:.1px}',
