@@ -393,10 +393,12 @@
     });
     var VRE = /(?:\bpro\b|\bmax\b|\bultra\b|\bplus\b|\+)/i;   /* إصدار أعلى من نفس الرقم */
     /* اسم العرض: سامسونج كلها «Galaxy …» · «REDMI» تبقى «Redmi» (الاسم الأصلي بيفضل زي ما هو في الداتا) */
+    var CASEMAP = {xiaomi:{redmi:"Redmi","9t":"9T"}, huawei:{nova:"Nova",gr3:"GR3",gr5:"GR5"}, vivo:{iqoo:"iQOO"}, honor:{"8a":"8A"}, tecno:{pop:"Pop"}};
     function osName(bb, m) {
       var s = String(m || "");
       if (bb && bb.id === "samsung" && !/^galaxy\s/i.test(s)) return "Galaxy " + s;
-      if (bb && bb.id === "xiaomi") s = s.replace(/^REDMI\b/, "Redmi");
+      var cm = bb && CASEMAP[bb.id];
+      if (cm) s = s.replace(/^\S+/, function (t) { return cm[t.toLowerCase()] || t; });
       return s;
     }
     ms.sort(function (x, y) {
