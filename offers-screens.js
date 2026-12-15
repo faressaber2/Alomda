@@ -442,7 +442,9 @@
       return a ? a[0] * 100 + (a[1] || 0) : 0;
     }
     var NUMGEN = { vivo: 1, oppo: 1, realme: 1, xiaomi: 1, honor: 1, tecno: 1, infinix: 1, nokia: 1 };
-    if (NUMGEN[b.id]) {
+    if (b.id === "apple") {
+      /* آبل: الترتيب متكتب في الداتا نفسها (الأحدث فوق) — منرتبهاش هنا */
+    } else if (NUMGEN[b.id]) {
       /* ماركات رقمها بيمشي مع الجيل: رقم الموديل تنازليًا، وبعدين سلم الإصدارات */
       ms.sort(function (x, y) {
         var na = numOf(x), nc = numOf(y);
