@@ -291,7 +291,17 @@
   var SERLABEL = {'samsung|s':'S Ultra'};
   function serLabel(b, k) { return SERLABEL[(b ? b.id : '') + '|' + String(k || '').toLowerCase()] || k; }
   /* موديلات الألترا بتتجمّع في سلسلة لوحدها «S Ultra» (سامسونج) */
-  function serKey(b, m) { return serieOf(m); }
+  /* اسم العرض: سامسونج كلها «Galaxy …» · «REDMI» تبقى «Redmi» · «nova» تبقى «Nova» (الداتا نفسها متلمستش) */
+  var CASEMAP = {xiaomi:{redmi:"Redmi","9t":"9T"}, huawei:{nova:"Nova",gr3:"GR3",gr5:"GR5"}, vivo:{iqoo:"iQOO"}, honor:{"8a":"8A"}, tecno:{pop:"Pop"}};
+  function osName(bb, m) {
+    var s = String(m || "");
+    if (bb && bb.id === "samsung" && !/^galaxy\s/i.test(s)) return "Galaxy " + s;
+    var cm = bb && CASEMAP[bb.id];
+    if (cm) s = s.replace(/^\S+/, function (t) { return cm[t.toLowerCase()] || t; });
+    return s;
+  }
+  /* مفتاح السلسلة من اسم العرض الموحّد: أي تكرار بسبب فرق حالة الحروف يندمج في سلسلة واحدة */
+  function serKey(b, m) { return serieOf(osName(b, m)); }
 
 
   /* السلسلة بتتستخرج من اسم الموديل نفسه: أول كلمة/كلمتين حروف قبل أول رقم
@@ -392,15 +402,7 @@
       seen[k] = 1; ms.push(e.m);
     });
     var VRE = /(?:\bpro\b|\bmax\b|\bultra\b|\bplus\b|\+)/i;   /* إصدار أعلى من نفس الرقم */
-    /* اسم العرض: سامسونج كلها «Galaxy …» · «REDMI» تبقى «Redmi» (الاسم الأصلي بيفضل زي ما هو في الداتا) */
-    var CASEMAP = {xiaomi:{redmi:"Redmi","9t":"9T"}, huawei:{nova:"Nova",gr3:"GR3",gr5:"GR5"}, vivo:{iqoo:"iQOO"}, honor:{"8a":"8A"}, tecno:{pop:"Pop"}};
-    function osName(bb, m) {
-      var s = String(m || "");
-      if (bb && bb.id === "samsung" && !/^galaxy\s/i.test(s)) return "Galaxy " + s;
-      var cm = bb && CASEMAP[bb.id];
-      if (cm) s = s.replace(/^\S+/, function (t) { return cm[t.toLowerCase()] || t; });
-      return s;
-    }
+
     ms.sort(function (x, y) {
       var a = YR[b.id + "|" + x] || XY[norm(x)], c = YR[b.id + "|" + y] || XY[norm(y)];
       var ka = a ? a[0] * 100 + (a[1] || 0) : 0, kc = c ? c[0] * 100 + (c[1] || 0) : 0;
