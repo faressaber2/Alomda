@@ -362,7 +362,7 @@
     if (W.__spInit || W.__spLoading) return;
     W.__spLoading = 1;
     var sc = document.createElement("script");
-    sc.src = "screens-parse.js?v=15";
+    sc.src = "screens-parse.js?v=16";
     document.head.appendChild(sc);
   }
   function ensureExtra() {
@@ -669,18 +669,52 @@
     });
     return IDX;
   }
+  /* بحث صفحة الاسكرينات: بيستخدم نفس منطق البارسر (window.SCRP) — ماركة + موديل بأي ماركة */
   function suggest(q) {
     var s = norm(q);
     if (s.length < 2) return [];
-    var toks = mtok(s);
-    var out = [];
-    for (var i = 0; i < index().length && out.length < 14; i++) {
-      var it = index()[i];
-      if (it.n.indexOf(s) === 0 || (" " + it.n).indexOf(" " + s) > -1 || it.t.indexOf(toks.join("")) === 0) {
-        out.push(it);
+    var P = (W.SCRP && W.SCRP.parse) ? W.SCRP.parse(q) : null;
+    var bd = P && P.bd ? P.bd : "";
+    var restToks = s.split(" ").filter(Boolean);
+    var res = [], seen = {};
+    function push(b, m, rank, sc) {
+      var k = b + "|" + m;
+      if (seen[k]) return; seen[k] = 1;
+      res.push({ b: b, m: m, r: rank, s: sc || 0 });
+    }
+    var qa = W.SCRP ? W.SCRP.alnum(restToks) : s.replace(/\s+/g, "");
+    var list = index();
+    /* ماركة بس؟ نعرض موديلاتها */
+    if (bd && P && !P.md && qa && bd) {
+      var only = (W.SCRP ? W.SCRP.models(bd) : []) || [];
+      var brandWord = true;
+      for (var z = 0; z < restToks.length; z++) {
+        if (W.SCRP.alnum([restToks[z]]) && W.SCRP.alnum([restToks[z]]).length > 2) brandWord = false;
+      }
+      if (brandWord || only.length) {
+        for (var z2 = 0; z2 < only.length && res.length < 8; z2++) push(bd, only[z2], 1, 0);
+        if (res.length) return res.slice(0, 8);
       }
     }
-    return out;
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      if (bd && it.b !== bd) continue;
+      var ma = W.SCRP ? W.SCRP.alnum([it.m]) : it.t;
+      var rank = -1, sc = 0;
+      if (ma === qa) rank = 0;
+      else if (ma.indexOf(qa) === 0 || it.n.indexOf(s) === 0 || (" " + it.n).indexOf(" " + s) > -1) rank = 1;
+      else if (W.SCRP && W.SCRP.score) {
+        sc = W.SCRP.score(it.m, restToks, s.split(" ").filter(Boolean));
+        if (sc >= 0.9) rank = 2; else if (sc >= 0.78) rank = 3;
+      }
+      if (rank >= 0) push(it.b, it.m, rank, sc);
+    }
+    res.sort(function (a, b) { return (a.r - b.r) || (b.s - a.s) || (a.m.length - b.m.length); });
+    if (!res.length && bd) {  /* مفيش موديل قريب: نجيب أقرب موديلات الماركة */
+      var md = (W.SCRP ? W.SCRP.models(bd) : []) || [];
+      for (var j = 0; j < md.length && res.length < 8; j++) push(bd, md[j], 4, 0);
+    }
+    return res.slice(0, 8);
   }
   function renderSug() {
     var box = document.getElementById("ososug");
@@ -793,11 +827,13 @@
     if (el) el.textContent = AR(W.S.cart[id] || 0);
   }, true);
 
+  var __osT = null;
   document.addEventListener("input", function (e) {
     var t = e.target;
     if (!t || t.id !== "osq") return;
-    if ((ST.ui === 0 || ST.ui === 2) && !ST.model && !ST.brand) renderSug();
-    else filterGroups(t.value);
+    if ((ST.ui === 0 || ST.ui === 2) && !ST.model && !ST.brand) {
+      clearTimeout(__osT); __osT = setTimeout(renderSug, 150);   /* debounce */
+    } else filterGroups(t.value);
   });
 
   /* ---------- ستايل القسم (معزول تحت os-) ---------- */
