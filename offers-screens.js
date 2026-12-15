@@ -298,6 +298,7 @@
      (A10 → A، Reno 2 → Reno، Redmi Note 7 → Redmi Note، iPhone 6 → iPhone).
      اللي اسمه بيبدأ برقم زي 8A أو 6s مالوش سلسلة واضحة → «موديلات تانية». */
   function serieOf(name) {
+    name = String(name || "").replace(/^\s*galaxy\s+/i, "");
     var toks = String(name || "").trim().split(/\s+/);
     var out = [];
     for (var i = 0; i < toks.length && i < 2; i++) {
