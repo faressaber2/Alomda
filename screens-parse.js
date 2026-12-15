@@ -35,10 +35,7 @@ const SCR_BRANDS=[
   {id:"infinix",k:["infinix","انفينيكس","إنفينكس","انفنكس","infinx"]},
   {id:"tecno",k:["tecno","تكنو","تكنا","tekno"]},
   {id:"apple",k:["apple","iphone","ايفون","آيفون","ايفن","iphon","ابل"]},
-  {id:"nokia",k:["nokia","نوكيا","نوكياء"]},
-  {id:"motorola",k:["motorola","motrola","موتورولا","موتوريلا","موتوبولا"]},
-  {id:"oneplus",k:["oneplus","one plus","1plus","ون بلس","ونبلس","ون بلس"]},
-  {id:"google",k:["google","googel","جوجل","قوقل","pixel","بيكسل"]}
+  {id:"nokia",k:["nokia","نوكيا","نوكياء"]}
 ];
 const SCR_SUF=new Set(["5g","4g","lte"]);
 const SCR_BRAND_TOK=new Set(["samsung","galaxy","oppo","realme","xiaomi","redmi","poco","huawei","honor","vivo","infinix","tecno","apple","iphone","nokia","mi"]);
@@ -297,6 +294,7 @@ const scrDatalist=()=>{const dl=$("s_mdl");if(!dl)return;const bd=gv("s_bd")||""
   dl.innerHTML=scrModelsOf(bd).sort().map(m=>`<option value="${E(m)}"></option>`).join("")};
 const scrSuggest=r=>{const box=$("s_sug");if(box)box.innerHTML="";};
 const scrHint=()=>{const md=(gv("s_md")||"").trim(),h=$("s_hint");if(!h)return;
+  if(gv("s_bd")==="apple"){h.textContent="موديل آيفون — مش متاح في قسم الاسكرينات";h.style.color="#b54708";return}
   if(!md){h.textContent="مش متأكد من الموديل — اكتبه بنفسك";h.style.color="#b54708";return}
   if(window.__scrNew){h.textContent="موديل جديد — مش في الداتا · هيتحفظ ويرتبط بالمنتج";h.style.color="#b54708";return}
   const bd=gv("s_bd")||"",L=scrModelsOf(bd);
