@@ -423,12 +423,22 @@
       return 0;
     });
     __und.sort(function (x, y) { return numOf(y) - numOf(x); });
+    /* الموديلات المجهولة تاريخها: في الماركات اللي رقمها بيمشي مع الجيل بنحطها جنب أقرب موديل بتاريخه
+       حسب الرقم؛ وفي سامسونج/هواوي/أبل (رقمها مش بيمشي مع الجيل) بتنزل آخر القايمة زي الأول. */
+    var NUMGEN = { vivo: 1, oppo: 1, realme: 1, xiaomi: 1, honor: 1, tecno: 1, infinix: 1, nokia: 1 };
     var __out = __dated.slice();
-    __und.forEach(function (u) {
-      var n = numOf(u), ix = __out.length;
-      for (var i = 0; i < __out.length; i++) { if (numOf(__out[i]) <= n) { ix = i; break; } }
-      __out.splice(ix, 0, u);
-    });
+    if (NUMGEN[b.id]) {
+      __und.forEach(function (u) {
+        var n = numOf(u), best = -1, bd = 1e9;
+        for (var i = 0; i < __out.length; i++) {
+          var d = Math.abs(numOf(__out[i]) - n);
+          if (d < bd) { bd = d; best = i; }
+        }
+        if (best < 0) { __out.push(u); return; }
+        var ix = numOf(__out[best]) > n ? best + 1 : best;
+        __out.splice(ix, 0, u);
+      });
+    } else { __out = __out.concat(__und); }
     ms = __out;
     return '<div class="os-grid os-mgrid">' + ms.map(function (x) {
       var on = model && norm(x) === norm(model);
