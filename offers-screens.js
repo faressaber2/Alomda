@@ -301,7 +301,13 @@
     return s;
   }
   /* مفتاح السلسلة من اسم العرض الموحّد: أي تكرار بسبب فرق حالة الحروف يندمج في سلسلة واحدة */
-  function serKey(b, m) { return serieOf(osName(b, m)); }
+  /* دمج سيريز جوّه سيريز أكبر بالاسم (فارس: «Find X» الأصلي يبقى آخر موديل في «Find») */
+  var SERALIAS = { oppo: { "find x": "Find" } };
+  function serKey(b, m) {
+    var k = serieOf(osName(b, m));
+    var al = SERALIAS[b && b.id] || {};
+    return al[k.toLowerCase()] || k;
+  }
 
 
   /* السلسلة بتتستخرج من اسم الموديل نفسه: أول كلمة/كلمتين حروف قبل أول رقم
