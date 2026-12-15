@@ -8,64 +8,46 @@
   },
   "samsung": {
    "before": 355,
-   "after": 223
+   "after": 225
   },
   "oppo": {
    "before": 274,
-   "after": 229
+   "after": 236
   },
   "realme": {
    "before": 242,
-   "after": 226
+   "after": 236
   },
   "xiaomi": {
    "before": 326,
-   "after": 297
+   "after": 302
   },
   "infinix": {
    "before": 175,
-   "after": 119
+   "after": 135
   },
   "huawei": {
    "before": 360,
-   "after": 195
+   "after": 233
   },
   "vivo": {
    "before": 403,
-   "after": 377
+   "after": 378
   },
   "honor": {
    "before": 275,
-   "after": 239
+   "after": 243
   },
   "tecno": {
    "before": 158,
-   "after": 144
+   "after": 145
   },
   "nokia": {
    "before": 358,
-   "after": 75
+   "after": 97
   }
  },
  "removed": [
-  {
-   "brand": "samsung",
-   "m": "A40s",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "samsung",
-   "m": "A81",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "samsung",
-   "m": "A91",
-   "y": 0,
-   "reason": "noyear"
-  },
   {
    "brand": "samsung",
    "m": "J4+",
@@ -101,12 +83,6 @@
    "m": "A7 2018",
    "y": 2018,
    "reason": "old"
-  },
-  {
-   "brand": "samsung",
-   "m": "J6 2018",
-   "y": 0,
-   "reason": "noyear"
   },
   {
    "brand": "samsung",
@@ -158,6 +134,12 @@
   },
   {
    "brand": "samsung",
+   "m": "Galaxy A51 5G UW",
+   "y": 2020,
+   "reason": "regional"
+  },
+  {
+   "brand": "samsung",
    "m": "Galaxy A7",
    "y": 2015,
    "reason": "old"
@@ -167,6 +149,12 @@
    "m": "Galaxy A7 Duos",
    "y": 2015,
    "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy A71 5G UW",
+   "y": 2020,
+   "reason": "regional"
   },
   {
    "brand": "samsung",
@@ -524,6 +512,12 @@
   },
   {
    "brand": "samsung",
+   "m": "Galaxy S20 5G UW",
+   "y": 2020,
+   "reason": "regional"
+  },
+  {
+   "brand": "samsung",
    "m": "Galaxy S4 Active LTE-A",
    "y": 2013,
    "reason": "old"
@@ -788,21 +782,15 @@
   },
   {
    "brand": "samsung",
-   "m": "I9506 Galaxy S4",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "samsung",
    "m": "Metro 312",
    "y": 2014,
-   "reason": "old"
+   "reason": "regional"
   },
   {
    "brand": "samsung",
    "m": "Metro 360",
    "y": 0,
-   "reason": "noyear"
+   "reason": "regional"
   },
   {
    "brand": "samsung",
@@ -848,12 +836,6 @@
   },
   {
    "brand": "oppo",
-   "m": "A5s",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "oppo",
    "m": "A7",
    "y": 2018,
    "reason": "old"
@@ -863,12 +845,6 @@
    "m": "F7",
    "y": 2018,
    "reason": "old"
-  },
-  {
-   "brand": "oppo",
-   "m": "F9",
-   "y": 0,
-   "reason": "noyear"
   },
   {
    "brand": "oppo",
@@ -893,12 +869,6 @@
    "m": "A77",
    "y": 2017,
    "reason": "old"
-  },
-  {
-   "brand": "oppo",
-   "m": "A11x",
-   "y": 0,
-   "reason": "noyear"
   },
   {
    "brand": "oppo",
@@ -947,24 +917,6 @@
    "m": "Find 5 Mini",
    "y": 2014,
    "reason": "old"
-  },
-  {
-   "brand": "oppo",
-   "m": "K10 Energy",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "oppo",
-   "m": "K14 Turbo",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "oppo",
-   "m": "K14 Turbo Pro",
-   "y": 0,
-   "reason": "noyear"
   },
   {
    "brand": "oppo",
@@ -1070,12 +1022,6 @@
   },
   {
    "brand": "oppo",
-   "m": "R821T FInd Muse",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "oppo",
    "m": "T29",
    "y": 2012,
    "reason": "old"
@@ -1124,48 +1070,6 @@
   },
   {
    "brand": "realme",
-   "m": "20",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "realme",
-   "m": "30",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "realme",
-   "m": "50",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "realme",
-   "m": "9 4G",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "realme",
-   "m": "60x 5G",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "realme",
-   "m": "N65 5G",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "realme",
-   "m": "70x 5G",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "realme",
    "m": "15 (India)",
    "y": 2025,
    "reason": "regional"
@@ -1175,24 +1079,6 @@
    "m": "GT7 (China)",
    "y": 2025,
    "reason": "regional"
-  },
-  {
-   "brand": "realme",
-   "m": "V21",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "realme",
-   "m": "X9 Pro",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "realme",
-   "m": "XT 730G",
-   "y": 0,
-   "reason": "noyear"
   },
   {
    "brand": "realme",
@@ -1217,18 +1103,6 @@
    "m": "Redmi Note 14 Pro 5G (India)",
    "y": 2024,
    "reason": "regional"
-  },
-  {
-   "brand": "xiaomi",
-   "m": "12 Lite NE",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "xiaomi",
-   "m": "Mi 10 Lite Zoom",
-   "y": 0,
-   "reason": "noyear"
   },
   {
    "brand": "xiaomi",
@@ -1298,18 +1172,6 @@
   },
   {
    "brand": "xiaomi",
-   "m": "Poco X4 NFC",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "xiaomi",
-   "m": "Redmi 11A",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "xiaomi",
    "m": "Redmi 2 Prime",
    "y": 2015,
    "reason": "old"
@@ -1319,12 +1181,6 @@
    "m": "Redmi 2 Pro",
    "y": 2015,
    "reason": "old"
-  },
-  {
-   "brand": "xiaomi",
-   "m": "Redmi 20X",
-   "y": 0,
-   "reason": "noyear"
   },
   {
    "brand": "xiaomi",
@@ -1484,12 +1340,6 @@
   },
   {
    "brand": "infinix",
-   "m": "Smart 6 Plus",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "infinix",
    "m": "X682",
    "y": 0,
    "reason": "technical"
@@ -1556,42 +1406,6 @@
   },
   {
    "brand": "infinix",
-   "m": "Hot 5",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "infinix",
-   "m": "Hot 5 Lite",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "infinix",
-   "m": "Hot 6",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "infinix",
-   "m": "Hot 6 Pro",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "infinix",
-   "m": "Hot 6X",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "infinix",
-   "m": "Hot S3",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "infinix",
    "m": "Note 3",
    "y": 2016,
    "reason": "old"
@@ -1604,57 +1418,15 @@
   },
   {
    "brand": "infinix",
-   "m": "Note 4",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "infinix",
    "m": "Note 4 Pro",
    "y": 2017,
    "reason": "old"
   },
   {
    "brand": "infinix",
-   "m": "Note 5",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "infinix",
-   "m": "Note 5 Stylus",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "infinix",
-   "m": "S2 Pro",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "infinix",
-   "m": "S3X",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "infinix",
-   "m": "Smart 2",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "infinix",
    "m": "Smart 2 HD",
    "y": 2018,
    "reason": "old"
-  },
-  {
-   "brand": "infinix",
-   "m": "Smart 2 Pro",
-   "y": 0,
-   "reason": "noyear"
   },
   {
    "brand": "infinix",
@@ -1667,36 +1439,6 @@
    "m": "Zero 4 Plus",
    "y": 2017,
    "reason": "old"
-  },
-  {
-   "brand": "infinix",
-   "m": "Zero 5",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "infinix",
-   "m": "Zero 5 Pro",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
-   "m": "Y5 Lite 2019",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
-   "m": "Y6 Prime 2019",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
-   "m": "Y5 2018",
-   "y": 0,
-   "reason": "noyear"
   },
   {
    "brand": "huawei",
@@ -1736,24 +1478,6 @@
   },
   {
    "brand": "huawei",
-   "m": "Nova Y70",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
-   "m": "Ascend G525",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
-   "m": "Ascend G535",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
    "m": "Ascend G6",
    "y": 2014,
    "reason": "old"
@@ -1766,12 +1490,6 @@
   },
   {
    "brand": "huawei",
-   "m": "Ascend G628",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
    "m": "Ascend G630",
    "y": 2014,
    "reason": "old"
@@ -1781,12 +1499,6 @@
    "m": "Ascend G7",
    "y": 2014,
    "reason": "old"
-  },
-  {
-   "brand": "huawei",
-   "m": "Ascend G700",
-   "y": 0,
-   "reason": "noyear"
   },
   {
    "brand": "huawei",
@@ -1868,12 +1580,6 @@
   },
   {
    "brand": "huawei",
-   "m": "Ascend W3",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
    "m": "Ascend Y210D",
    "y": 2013,
    "reason": "old"
@@ -1946,12 +1652,6 @@
   },
   {
    "brand": "huawei",
-   "m": "C3200",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
    "m": "Enjoy 5s",
    "y": 2015,
    "reason": "old"
@@ -1976,18 +1676,6 @@
   },
   {
    "brand": "huawei",
-   "m": "G3621L",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
-   "m": "G5500",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
    "m": "G610s",
    "y": 2013,
    "reason": "old"
@@ -2000,21 +1688,9 @@
   },
   {
    "brand": "huawei",
-   "m": "G6153",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
    "m": "G6600 Passport",
    "y": 2009,
    "reason": "old"
-  },
-  {
-   "brand": "huawei",
-   "m": "G6608",
-   "y": 0,
-   "reason": "noyear"
   },
   {
    "brand": "huawei",
@@ -2033,12 +1709,6 @@
    "m": "G7010",
    "y": 2010,
    "reason": "old"
-  },
-  {
-   "brand": "huawei",
-   "m": "G7206",
-   "y": 0,
-   "reason": "noyear"
   },
   {
    "brand": "huawei",
@@ -2081,12 +1751,6 @@
    "m": "Mate 20 Pro",
    "y": 2018,
    "reason": "old"
-  },
-  {
-   "brand": "huawei",
-   "m": "Mate 30 Lite",
-   "y": 0,
-   "reason": "noyear"
   },
   {
    "brand": "huawei",
@@ -2348,84 +2012,6 @@
   },
   {
    "brand": "huawei",
-   "m": "T156",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
-   "m": "T158",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
-   "m": "T161L",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
-   "m": "T201",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
-   "m": "T208",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
-   "m": "T211",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
-   "m": "T261L",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
-   "m": "T330",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
-   "m": "T552",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
-   "m": "U1000",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
-   "m": "U1100",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
-   "m": "U120",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
-   "m": "U121",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
    "m": "U1250",
    "y": 2009,
    "reason": "old"
@@ -2438,51 +2024,9 @@
   },
   {
    "brand": "huawei",
-   "m": "U1310",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
-   "m": "U3100",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
-   "m": "U3300",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
-   "m": "U5510",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
-   "m": "U5900s",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
-   "m": "U7310",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
    "m": "U7510",
    "y": 2009,
    "reason": "old"
-  },
-  {
-   "brand": "huawei",
-   "m": "U7520",
-   "y": 0,
-   "reason": "noyear"
   },
   {
    "brand": "huawei",
@@ -2558,12 +2102,6 @@
   },
   {
    "brand": "huawei",
-   "m": "U8800 Pro",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "huawei",
    "m": "U8850 Vision",
    "y": 2011,
    "reason": "old"
@@ -2585,12 +2123,6 @@
    "m": "U9150",
    "y": 2009,
    "reason": "old"
-  },
-  {
-   "brand": "huawei",
-   "m": "Y300II",
-   "y": 0,
-   "reason": "noyear"
   },
   {
    "brand": "huawei",
@@ -2675,12 +2207,6 @@
    "m": "Y91",
    "y": 2018,
    "reason": "old"
-  },
-  {
-   "brand": "vivo",
-   "m": "Y91c",
-   "y": 0,
-   "reason": "noyear"
   },
   {
    "brand": "vivo",
@@ -2804,12 +2330,6 @@
   },
   {
    "brand": "honor",
-   "m": "8A",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "honor",
    "m": "8C",
    "y": 2018,
    "reason": "old"
@@ -2837,24 +2357,6 @@
    "m": "10 Lite",
    "y": 2018,
    "reason": "old"
-  },
-  {
-   "brand": "honor",
-   "m": "10X",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "honor",
-   "m": "Enjoy 50",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "honor",
-   "m": "Enjoy 60",
-   "y": 0,
-   "reason": "noyear"
   },
   {
    "brand": "honor",
@@ -3020,12 +2522,6 @@
   },
   {
    "brand": "tecno",
-   "m": "KD7",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "tecno",
    "m": "Camon 11",
    "y": 2018,
    "reason": "old"
@@ -3101,18 +2597,6 @@
    "m": "Pouvoir 2 Pro",
    "y": 2018,
    "reason": "old"
-  },
-  {
-   "brand": "nokia",
-   "m": "HTC Desire 12 Plus",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "nokia",
-   "m": "235 4G (2026)",
-   "y": 0,
-   "reason": "noyear"
   },
   {
    "brand": "nokia",
@@ -3446,12 +2930,6 @@
   },
   {
    "brand": "nokia",
-   "m": "3510i",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "nokia",
    "m": "3530",
    "y": 0,
    "reason": "technical"
@@ -3503,12 +2981,6 @@
    "m": "5140",
    "y": 0,
    "reason": "technical"
-  },
-  {
-   "brand": "nokia",
-   "m": "5140i",
-   "y": 0,
-   "reason": "noyear"
   },
   {
    "brand": "nokia",
@@ -3764,12 +3236,6 @@
   },
   {
    "brand": "nokia",
-   "m": "6230i",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "nokia",
    "m": "6233",
    "y": 0,
    "reason": "technical"
@@ -3854,12 +3320,6 @@
   },
   {
    "brand": "nokia",
-   "m": "6310i",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "nokia",
    "m": "6500",
    "y": 0,
    "reason": "technical"
@@ -3899,12 +3359,6 @@
    "m": "6610",
    "y": 0,
    "reason": "technical"
-  },
-  {
-   "brand": "nokia",
-   "m": "6610i",
-   "y": 0,
-   "reason": "noyear"
   },
   {
    "brand": "nokia",
@@ -3971,12 +3425,6 @@
    "m": "6822",
    "y": 0,
    "reason": "technical"
-  },
-  {
-   "brand": "nokia",
-   "m": "7.3",
-   "y": 0,
-   "reason": "noyear"
   },
   {
    "brand": "nokia",
@@ -4112,9 +3560,9 @@
   },
   {
    "brand": "nokia",
-   "m": "8.1 Plus",
-   "y": 0,
-   "reason": "noyear"
+   "m": "8 V 5G UW",
+   "y": 2020,
+   "reason": "regional"
   },
   {
    "brand": "nokia",
@@ -4181,42 +3629,6 @@
    "m": "8910",
    "y": 0,
    "reason": "technical"
-  },
-  {
-   "brand": "nokia",
-   "m": "8910i",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "nokia",
-   "m": "9.3 PureView",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "nokia",
-   "m": "9000 Communicator",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "nokia",
-   "m": "9110i Communicator",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "nokia",
-   "m": "9210 Communicator",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "nokia",
-   "m": "9210i Communicator",
-   "y": 0,
-   "reason": "noyear"
   },
   {
    "brand": "nokia",
@@ -4604,18 +4016,6 @@
   },
   {
    "brand": "nokia",
-   "m": "N70",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "nokia",
-   "m": "N71",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "nokia",
    "m": "N72",
    "y": 2006,
    "reason": "old"
@@ -4652,12 +4052,6 @@
   },
   {
    "brand": "nokia",
-   "m": "N80",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "nokia",
    "m": "N800",
    "y": 2007,
    "reason": "old"
@@ -4682,33 +4076,9 @@
   },
   {
    "brand": "nokia",
-   "m": "N87",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "nokia",
    "m": "N9",
    "y": 2011,
    "reason": "old"
-  },
-  {
-   "brand": "nokia",
-   "m": "N90",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "nokia",
-   "m": "N91",
-   "y": 0,
-   "reason": "noyear"
-  },
-  {
-   "brand": "nokia",
-   "m": "N92",
-   "y": 0,
-   "reason": "noyear"
   },
   {
    "brand": "nokia",
@@ -4775,12 +4145,6 @@
    "m": "X2-05",
    "y": 2011,
    "reason": "old"
-  },
-  {
-   "brand": "nokia",
-   "m": "X3 Touch and Type S",
-   "y": 0,
-   "reason": "noyear"
   },
   {
    "brand": "nokia",
