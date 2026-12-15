@@ -402,6 +402,17 @@
       seen[k] = 1; ms.push(e.m);
     });
     var VRE = /(?:\bpro\b|\bmax\b|\bultra\b|\bplus\b|\+)/i;   /* إصدار أعلى من نفس الرقم */
+    /* ترتيب الإصدارات جوه الجيل الواحد: برو ماكس/ألترا/بلس (٣) ← برو (٢) ← العادي (١) ← F/FS/c وغيرها (٠) */
+    var VT3 = /(?:pro\s*max|ultra|pro\s*plus|\bmax\b|\bplus\b)/i, VT2 = /\bpro\b/i;
+    var VTIER = { oppo: 1 };   /* مقصور على أوبو بطلب فارس — باقي الماركات زي ما هي */
+    function vtier(x) {
+      var s = String(x || ""), m = s.match(/\d+/);
+      var v = (m ? s.slice(m.index + m[0].length) : s).replace(/\b(4g|5g)\b/gi, "").trim();
+      if (!v) return 1;
+      if (VT3.test(v)) return 3;
+      if (VT2.test(v)) return 2;
+      return 0;
+    }
 
     function yv(x) {
       var a = YR[b.id + "|" + x] || XY[norm(x)];
@@ -417,8 +428,13 @@
       ms.sort(function (x, y) {
         var na = numOf(x), nc = numOf(y);
         if (na !== nc) return nc - na;
-        var ra = VRE.test(x) ? 1 : 0, rc = VRE.test(y) ? 1 : 0;
-        if (ra !== rc) return rc - ra;
+        if (VTIER[b.id]) {
+          var ta = vtier(x), tc = vtier(y);
+          if (ta !== tc) return tc - ta;
+        } else {
+          var ra = VRE.test(x) ? 1 : 0, rc = VRE.test(y) ? 1 : 0;
+          if (ra !== rc) return rc - ra;
+        }
         return yv(y) - yv(x);
       });
     } else {
