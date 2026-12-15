@@ -328,8 +328,38 @@ function bindFields(){
     paintBrand();
   });
   $("s_md").addEventListener("change",scrHint);
+  if($("s_p")&&!String($("s_p").value||"").trim())$("s_p").value=75;   /* سعر مبدئي للاسكرينة */
   if(n.value)doParse(n.value);
 }
+/* سعر الاسكرينة الجماعي: خانة + زرار يطبّق على كل منتجات قسم screens */
+function injectBulk(){
+  if(document.getElementById("scr_bulk"))return;
+  var btn=null,bs=document.querySelectorAll("button");
+  for(var i=0;i<bs.length;i++){if((bs[i].textContent||"").indexOf("اسكرين جديد")>=0){btn=bs[i];break}}
+  if(!btn||!btn.parentNode)return;
+  var box=document.createElement("div");
+  box.id="scr_bulk";
+  box.style.cssText="display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap";
+  box.innerHTML='<label style="font-weight:700;font-size:13px">سعر الاسكرينة'
+    +'<input id="scr_bulk_p" type="number" min="0" step="1" value="75" style="width:90px;margin-inline-start:6px;padding:8px;border:1px solid #d8dce5;border-radius:10px;font:inherit"></label>'
+    +'<button id="scr_bulk_go" style="padding:9px 14px;border-radius:10px;border:0;background:#111;color:#fff;font-weight:800;font:inherit">طبّق على كل الاسكرينات</button>'
+    +'<small id="scr_bulk_msg" style="color:#667085;font-weight:700"></small>';
+  btn.parentNode.insertBefore(box,btn);
+  document.getElementById("scr_bulk_go").onclick=function(){
+    var v=Number(document.getElementById("scr_bulk_p").value||0);
+    var msg=document.getElementById("scr_bulk_msg");
+    var P=(window.P||[]).filter(function(x){return x&&x.c==="screens"});
+    if(!P.length){msg.textContent="مفيش اسكرينات";return}
+    msg.textContent="جاري التطبيق على "+P.length+" اسكرين…";
+    var ok=0,left=P.length;
+    P.forEach(function(pr){
+      window.DB.doc("products/"+pr.id).update({p:v}).then(function(){pr.p=v;ok++}).catch(function(){}).then(function(){
+        left--; if(!left)msg.textContent="اتطبق على "+ok+" من "+P.length+" اسكرين";
+      });
+    });
+  };
+}
+setInterval(injectBulk,1500);
 function paintBrand(){
   var el=$("s_bd_ro"); if(!el)return;
   var bd=$("s_bd")?$("s_bd").value:"";
