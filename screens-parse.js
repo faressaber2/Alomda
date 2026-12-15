@@ -2,9 +2,6 @@
 (function(){
 if(window.__spInit)return; window.__spInit=1;
 function boot(){
-  /* نصدّر منطق البارسر للبحث في صفحة الاسكرينات (نفس الدالة، مش نسخة مكررة) */
-  try{window.SCRP={parse:scrParseName,score:scrScoreModel,norm:scrNorm,alnum:scrAlnum,
-    models:scrModelsOf,detect:scrDetectBrand,brands:scrBrandsList,guess:scrGuessModel};}catch(e){}
 if(!window.ADM){return setTimeout(boot,300)}
 var E=window.E||function(s){return String(s==null?"":s)};
 /* ===== تحليل اسم الاسكرين: شركة + موديل (مطابقة قوية) ===== */
@@ -408,5 +405,8 @@ window.ADM.scrSave=function(id){
   },900);
 };
 }
+/* تصدير منطق البارسر فورًا (مش جوه boot اللي مستني لوحة الأدمن) عشان البحث في صفحة الاسكرينات يستخدمه */
+try{window.SCRP={parse:scrParseName,score:scrScoreModel,norm:scrNorm,alnum:scrAlnum,
+  models:scrModelsOf,detect:scrDetectBrand,brands:scrBrandsList,guess:scrGuessModel};}catch(e){}
 boot();
 })();
