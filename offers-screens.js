@@ -402,9 +402,9 @@
       seen[k] = 1; ms.push(e.m);
     });
     var VRE = /(?:\bpro\b|\bmax\b|\bultra\b|\bplus\b|\+)/i;   /* إصدار أعلى من نفس الرقم */
-    /* ترتيب الإصدارات جوه الجيل الواحد: برو ماكس/ألترا/بلس (٣) ← برو (٢) ← العادي (١) ← F/FS/c وغيرها (٠) */
-    var VT3 = /(?:pro\s*max|ultra|pro\s*plus|\bmax\b|\bplus\b)/i, VT2 = /\bpro\b/i;
-    var VTIER = { oppo: 1 };   /* مقصور على أوبو بطلب فارس — باقي الماركات زي ما هي */
+    /* ترتيب الإصدارات جوه الجيل الواحد (كل ماركات الرقم — طلب فارس ١٥ ديسمبر):
+       برو ماكس/ألترا/برو بلس/Pro+ (٣) ← برو (٢) ← العادي (١) ← F/FS/c/s/x/Lite/Turbo/SE وأي إصدار تاني (٠) */
+    var VT3 = /(?:pro\s*max|ultra|pro\s*plus|pro\s*\+|\bmax\b|\bplus\b|\+)/i, VT2 = /\bpro\b/i;
     function vtier(x) {
       var s = String(x || ""), m = s.match(/\d+/);
       var v = (m ? s.slice(m.index + m[0].length) : s).replace(/\b(4g|5g)\b/gi, "").trim();
@@ -424,17 +424,12 @@
     }
     var NUMGEN = { vivo: 1, oppo: 1, realme: 1, xiaomi: 1, honor: 1, tecno: 1, infinix: 1, nokia: 1 };
     if (NUMGEN[b.id]) {
-      /* ماركات رقمها بيمشي مع الجيل: الترتيب برقم الموديل تنازليًا فقط (التواريخ مش بتستخدم في الترتيب) */
+      /* ماركات رقمها بيمشي مع الجيل: رقم الموديل تنازليًا، وبعدين طبقة الإصدار، والسنة كسر تعادل بس */
       ms.sort(function (x, y) {
         var na = numOf(x), nc = numOf(y);
         if (na !== nc) return nc - na;
-        if (VTIER[b.id]) {
-          var ta = vtier(x), tc = vtier(y);
-          if (ta !== tc) return tc - ta;
-        } else {
-          var ra = VRE.test(x) ? 1 : 0, rc = VRE.test(y) ? 1 : 0;
-          if (ra !== rc) return rc - ra;
-        }
+        var ta = vtier(x), tc = vtier(y);
+        if (ta !== tc) return tc - ta;
         return yv(y) - yv(x);
       });
     } else {
