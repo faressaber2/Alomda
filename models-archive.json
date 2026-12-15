@@ -1,0 +1,4804 @@
+{
+ "generated": "2026-12-15",
+ "rule": "2022+ or linked; technical/regional/5G-dup/non-model names removed",
+ "counts": {
+  "apple": {
+   "before": 2,
+   "after": 2
+  },
+  "samsung": {
+   "before": 355,
+   "after": 223
+  },
+  "oppo": {
+   "before": 274,
+   "after": 229
+  },
+  "realme": {
+   "before": 242,
+   "after": 226
+  },
+  "xiaomi": {
+   "before": 326,
+   "after": 297
+  },
+  "infinix": {
+   "before": 175,
+   "after": 119
+  },
+  "huawei": {
+   "before": 360,
+   "after": 195
+  },
+  "vivo": {
+   "before": 403,
+   "after": 377
+  },
+  "honor": {
+   "before": 275,
+   "after": 239
+  },
+  "tecno": {
+   "before": 158,
+   "after": 144
+  },
+  "nokia": {
+   "before": 358,
+   "after": 75
+  }
+ },
+ "removed": [
+  {
+   "brand": "samsung",
+   "m": "A40s",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "samsung",
+   "m": "A81",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "samsung",
+   "m": "A91",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "samsung",
+   "m": "J4+",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "J6+",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "J4 Core",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "A6+",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "J8",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "A7 2018",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "J6 2018",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "samsung",
+   "m": "A8 2018",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "A8+ 2018",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "C3590",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Ch@t 333",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy A3",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy A3 Duos",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy A5",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy A5 Duos",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy A7",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy A7 Duos",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy A8",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy A8 Duos",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy A8s",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Ace 3",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Ace 4",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Ace 4 LTE G313",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Ace Style LTE G357",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy C5",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy C5 Pro",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy C7",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy C7 Pro",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy C9 Pro",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Core I8260",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy E5",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy E7",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Exhibit T599",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Express 2",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Fame Lite Duos S6792L",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Fame Lite S6790",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Folder2",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Fresh S7390",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Grand 2",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy J1",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy J1 Ace",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy J1 Nxt",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy J1 mini prime",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy J2",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy J2 Prime",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy J3 Emerge",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy J3 Pro",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy J5",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy J7",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy J7 Max",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy J7 Nxt",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy J7 Pro",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy J7 V",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Mega 2",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Mega 5.8 I9150",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Mega 6.3 I9200",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Note 3",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Note 4",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Note 4 Duos",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Note5",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Note5 Duos",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Note7",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Note8",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Note9",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy On5",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy On5 Pro",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy On6",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy On7",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy On7 Pro",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy On8",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Pocket 2",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Pocket Neo S5310",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Prevail 2",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Round G910S",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy S Duos 2 S7582",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy S Duos 3",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy S4 Active LTE-A",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy S4 mini I9195I",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy S4 zoom",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy S5 LTE-A G901F",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy S5 Neo",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy S5 Plus",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy S5 mini",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy S5 mini Duos",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy S6",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy S6 Duos",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy S6 active",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy S6 edge",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy S6 edge+ Duos",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy S7",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy S7 active",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy S7 edge",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy S8",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy S8 Active",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy S9",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Star 2 Plus",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Star Pro S7260",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Star S5280",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Trend II Duos S7572",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Win I8550",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Win Pro G3812",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy XCover 3",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy XCover 4",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Galaxy Xcover 3 G389F",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Gear 2",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Gear 2 Neo",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Gear S2",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Gear S2 3G",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Gear S2 classic",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Gear S2 classic 3G",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Gear S3 classic",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Gear S3 frontier",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Gravity Q T289",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Guru Music 2",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "I9190 Galaxy S4 mini",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "I9230 Galaxy Golden",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "I9295 Galaxy S4 Active",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "I9500 Galaxy S4",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "I9502 Galaxy S4",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "I9505 Galaxy S4",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "I9506 Galaxy S4",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "samsung",
+   "m": "Metro 312",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Metro 360",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "samsung",
+   "m": "Xcover 550",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Z1",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Z2",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Z3",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Z3 Corporate",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "samsung",
+   "m": "Z4",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "A3s",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "A5s",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "oppo",
+   "m": "A7",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "F7",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "F9",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "oppo",
+   "m": "A31",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "A57",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "A59",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "A77",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "A11x",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "oppo",
+   "m": "A33",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "A53",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "A3",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "A6x (India)",
+   "y": 2025,
+   "reason": "regional"
+  },
+  {
+   "brand": "oppo",
+   "m": "Reno15 (China)",
+   "y": 2025,
+   "reason": "regional"
+  },
+  {
+   "brand": "oppo",
+   "m": "Reno15 Pro (China)",
+   "y": 2025,
+   "reason": "regional"
+  },
+  {
+   "brand": "oppo",
+   "m": "Find 5",
+   "y": 2012,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "Find 5 Mini",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "K10 Energy",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "oppo",
+   "m": "K14 Turbo",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "oppo",
+   "m": "K14 Turbo Pro",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "oppo",
+   "m": "N1",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "N1 mini",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "N3",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "Neo 3",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "Neo 5",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "R1 R829T",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "R1001 Joy",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "R15x",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "R1S",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "R2001 Yoyo",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "R3",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "R5",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "R601",
+   "y": 2012,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "R811 Real",
+   "y": 2012,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "R815T Clover",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "R817 Real",
+   "y": 2012,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "R819",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "R821T FInd Muse",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "oppo",
+   "m": "T29",
+   "y": 2012,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "U3",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "U701 Ulike",
+   "y": 2012,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "U705T Ulike 2",
+   "y": 2012,
+   "reason": "old"
+  },
+  {
+   "brand": "oppo",
+   "m": "Reno7 Pro 5G",
+   "y": 2021,
+   "reason": "5g-dup"
+  },
+  {
+   "brand": "realme",
+   "m": "Realme 2",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "realme",
+   "m": "2 Pro",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "realme",
+   "m": "C1",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "realme",
+   "m": "20",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "realme",
+   "m": "30",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "realme",
+   "m": "50",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "realme",
+   "m": "9 4G",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "realme",
+   "m": "60x 5G",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "realme",
+   "m": "N65 5G",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "realme",
+   "m": "70x 5G",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "realme",
+   "m": "15 (India)",
+   "y": 2025,
+   "reason": "regional"
+  },
+  {
+   "brand": "realme",
+   "m": "GT7 (China)",
+   "y": 2025,
+   "reason": "regional"
+  },
+  {
+   "brand": "realme",
+   "m": "V21",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "realme",
+   "m": "X9 Pro",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "realme",
+   "m": "XT 730G",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "realme",
+   "m": "C63 5G",
+   "y": 2024,
+   "reason": "5g-dup"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Mi 8 Lite",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Redmi Note 14 5G (India)",
+   "y": 2024,
+   "reason": "regional"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Redmi Note 14 Pro 5G (India)",
+   "y": 2024,
+   "reason": "regional"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "12 Lite NE",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Mi 10 Lite Zoom",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Mi 1S",
+   "y": 2012,
+   "reason": "old"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Mi 2",
+   "y": 2012,
+   "reason": "old"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Mi 2A",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Mi 3",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Mi 4",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Mi 4c",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Mi 4i",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Mi 4s",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Mi 5",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Mi 5s",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Mi Note 2",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Poco X4 NFC",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Redmi 11A",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Redmi 2 Prime",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Redmi 2 Pro",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Redmi 20X",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Redmi 3 Pro",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Redmi 3s",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Redmi 3s Prime",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Redmi 3x",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Redmi 4 Prime",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Redmi Note 3",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Redmi Note 4G",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "xiaomi",
+   "m": "Note 11 5G",
+   "y": 2021,
+   "reason": "5g-dup"
+  },
+  {
+   "brand": "infinix",
+   "m": "X624",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X625",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X626",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X627",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X650",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X653",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X657",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X662",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X665B",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X652",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X655",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X656",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X660",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X663",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X680",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X688",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X689",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X6823",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "Smart 6 Plus",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "infinix",
+   "m": "X682",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X683",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X687",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X6812",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X690",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X692",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X693",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X695",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "X697",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "infinix",
+   "m": "Hot 4",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "infinix",
+   "m": "Hot 4 Pro",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "infinix",
+   "m": "Hot 5",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "infinix",
+   "m": "Hot 5 Lite",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "infinix",
+   "m": "Hot 6",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "infinix",
+   "m": "Hot 6 Pro",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "infinix",
+   "m": "Hot 6X",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "infinix",
+   "m": "Hot S3",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "infinix",
+   "m": "Note 3",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "infinix",
+   "m": "Note 3 Pro",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "infinix",
+   "m": "Note 4",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "infinix",
+   "m": "Note 4 Pro",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "infinix",
+   "m": "Note 5",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "infinix",
+   "m": "Note 5 Stylus",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "infinix",
+   "m": "S2 Pro",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "infinix",
+   "m": "S3X",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "infinix",
+   "m": "Smart 2",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "infinix",
+   "m": "Smart 2 HD",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "infinix",
+   "m": "Smart 2 Pro",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "infinix",
+   "m": "Zero 4",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "infinix",
+   "m": "Zero 4 Plus",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "infinix",
+   "m": "Zero 5",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "infinix",
+   "m": "Zero 5 Pro",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "Y5 Lite 2019",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "Y6 Prime 2019",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "Y5 2018",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "Y6 2018",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Y7 2018",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Y9 2019",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Nova 3",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Nova 3i",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Mate 20 Lite",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Nova Y70",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend G525",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend G535",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend G6",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend G620s",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend G628",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend G630",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend G7",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend G700",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend G730",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend G740",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend GX1",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend Mate2 4G",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend Mate7",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend Mate7 Monarch",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend P2",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend P6",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend P6 S",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend P7",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend P7 Sapphire Edition",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend P7 mini",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend W2",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend W3",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend Y210D",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend Y220",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend Y221",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend Y300",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend Y320",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend Y330",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend Y511",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend Y520",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend Y530",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend Y540",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend Y550",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Ascend Y600",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "C3200",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "Enjoy 5s",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Enjoy 6",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Enjoy 6s",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Enjoy 9",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "G3621L",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "G5500",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "G610s",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "G6150",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "G6153",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "G6600 Passport",
+   "y": 2009,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "G6608",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "G6620",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "G7002",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "G7010",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "G7206",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "G8",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "G9 Plus",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "IDEOS S7",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "IDEOS S7 Slim",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "IDEOS S7 Slim CDMA",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Mate 20",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Mate 20 Pro",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Mate 30 Lite",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "Mate 8",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad 10 Link+",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad 7 Vogue",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad 7 Youth",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad 7 Youth2",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad M1",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad M2 10.0",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad M2 7.0",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad M2 8.0",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad M3 8.4",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad M3 Lite 10",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad M3 Lite 8",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad M5 10",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad M5 8",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad M5 lite",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad T1 10",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad T1 7.0",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad T1 7.0 Plus",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad T1 8.0",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad T2 10.0 Pro",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad T2 7.0",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad T2 7.0 Pro",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad T3 10",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad T3 7.0",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad T3 8.0",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad T5",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad X1",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "MediaPad X2",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Nexus 6P",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "P Smart+ 2019",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "P10 Lite",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "P20",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "P20 Pro",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "P20 lite",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "P8",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "P8lite",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "P8lite ALE-L04",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "P8max",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "P9",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "P9 Plus",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "P9 lite",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "P9 lite mini",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Premia 4G M931",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "T156",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "T158",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "T161L",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "T201",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "T208",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "T211",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "T261L",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "T330",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "T552",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "U1000",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "U1100",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "U120",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "U121",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "U1250",
+   "y": 2009,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "U1270",
+   "y": 2009,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "U1310",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "U3100",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "U3300",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "U5510",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "U5900s",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "U7310",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "U7510",
+   "y": 2009,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "U7520",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "U8100",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "U8110",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "U8150 IDEOS",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "U8180 IDEOS X1",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "U8220",
+   "y": 2009,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "U8230",
+   "y": 2009,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "U8300",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "U8500 IDEOS X2",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "U8510 IDEOS X3",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "U8650 Sonic",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "U8687 Cronos",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "U8800 IDEOS X5",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "U8800 Pro",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "U8850 Vision",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "U9000 IDEOS X6",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "U9130 Compass",
+   "y": 2009,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "U9150",
+   "y": 2009,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Y300II",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "huawei",
+   "m": "Y360",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Y3II",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Y560",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Y5II",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Y6",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Y6 Pro",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Y625",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Y635",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Y6II Compact",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Y7",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "Y7 Prime",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "nova 4",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "huawei",
+   "m": "P40 Lite 5G",
+   "y": 2020,
+   "reason": "5g-dup"
+  },
+  {
+   "brand": "vivo",
+   "m": "Y91",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "vivo",
+   "m": "Y91c",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "vivo",
+   "m": "Y91i",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "vivo",
+   "m": "Y93",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "vivo",
+   "m": "Y95",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "vivo",
+   "m": "Y15s",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "vivo",
+   "m": "Y31",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "vivo",
+   "m": "Y35",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "vivo",
+   "m": "Y51",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "vivo",
+   "m": "Y27",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "vivo",
+   "m": "Y28",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "vivo",
+   "m": "Y31 (2021)",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "vivo",
+   "m": "V11i",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "vivo",
+   "m": "Y53i",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "vivo",
+   "m": "Y71i",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "vivo",
+   "m": "Y81",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "vivo",
+   "m": "Y81i",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "vivo",
+   "m": "Y83",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "vivo",
+   "m": "Y93s",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "vivo",
+   "m": "Z1 Lite",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "vivo",
+   "m": "Z3",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "vivo",
+   "m": "Z3i",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "8A",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "honor",
+   "m": "8C",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "7C",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "7S",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "8X",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "10 Lite",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "10X",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "honor",
+   "m": "Enjoy 50",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "honor",
+   "m": "Enjoy 60",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "honor",
+   "m": "Play9C (China)",
+   "y": 2024,
+   "reason": "regional"
+  },
+  {
+   "brand": "honor",
+   "m": "2",
+   "y": 2012,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "3",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "3C",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "3C Play",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "3X G750",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "3X Pro",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "4 Play",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "4C",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "4X",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "5A",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "5X",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "5c",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "6",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "6 Plus",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "6C Pro",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "7",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "7i",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "8",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "8 Pro",
+   "y": 2017,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "8X Max",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "Holly 2 Plus",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "Holly 3",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "Magic 2",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "Note 8",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "U8860",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "honor",
+   "m": "V8",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "tecno",
+   "m": "KD7",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "tecno",
+   "m": "Camon 11",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "tecno",
+   "m": "Camon 11 Pro",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "tecno",
+   "m": "F2",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "tecno",
+   "m": "Phantom 6",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "tecno",
+   "m": "Phantom 6 Plus",
+   "y": 2016,
+   "reason": "old"
+  },
+  {
+   "brand": "tecno",
+   "m": "Phantom 8",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "tecno",
+   "m": "Pop 1",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "tecno",
+   "m": "Pop 1 Lite",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "tecno",
+   "m": "Pop 1 Pro",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "tecno",
+   "m": "Pop 1s",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "tecno",
+   "m": "Pouvoir 1",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "tecno",
+   "m": "Pouvoir 2",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "tecno",
+   "m": "Pouvoir 2 Pro",
+   "y": 2018,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "HTC Desire 12 Plus",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "nokia",
+   "m": "235 4G (2026)",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "nokia",
+   "m": "3210",
+   "y": 2024,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "100",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "101",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "106",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "107 Dual SIM",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "108 Dual SIM",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "1100",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "1101",
+   "y": 2005,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "1110",
+   "y": 2005,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "1110i",
+   "y": 2006,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "1112",
+   "y": 2006,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "1200",
+   "y": 2007,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "1208",
+   "y": 2007,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "130",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "130 Dual SIM",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "1600",
+   "y": 2005,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "1650",
+   "y": 2007,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "207",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "208",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "2100",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "2110",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "215",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "215 Dual SIM",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "220",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "222",
+   "y": 2015,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "225",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "225 Dual SIM",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "2300",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "2310",
+   "y": 2006,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "2600",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "2610",
+   "y": 2006,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "2626",
+   "y": 2006,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "2630",
+   "y": 2007,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "2650",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "2652",
+   "y": 2005,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "2660",
+   "y": 2007,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "2760",
+   "y": 2007,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "3100",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "3108",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "3109 classic",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "3110",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "3110 classic",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "3120",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "3128",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "3200",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "3220",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "3230",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "3250",
+   "y": 2005,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "3300",
+   "y": 2003,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "3310",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "3330",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "3350",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "3410",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "3500 classic",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "3510",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "3510i",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "nokia",
+   "m": "3530",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "3610",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "3650",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "3660",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "500",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "5070",
+   "y": 2007,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "5100",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "5110",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "5140",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "5140i",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "nokia",
+   "m": "515",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "5200",
+   "y": 2006,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "5210",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "5233",
+   "y": 2010,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "5250",
+   "y": 2010,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "5300",
+   "y": 2006,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "5310 XpressMusic",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "5500 Sport",
+   "y": 2006,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "5510",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "5610 XpressMusic",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "5700",
+   "y": 2007,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "600",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "6020",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6021",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6030",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6060",
+   "y": 2005,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6070",
+   "y": 2006,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6080",
+   "y": 2006,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6085",
+   "y": 2006,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6086",
+   "y": 2006,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6100",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6101",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6103",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6108",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6110",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6110 Navigator",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "6111",
+   "y": 2005,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6120 classic",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "6121 classic",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "6125",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6126",
+   "y": 2006,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6130",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6131",
+   "y": 2006,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6131 NFC",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "6133",
+   "y": 2006,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6136",
+   "y": 2006,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6150",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6151",
+   "y": 2006,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6170",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6210",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6220",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6230",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6230i",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "nokia",
+   "m": "6233",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6234",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6250",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6260",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6263",
+   "y": 2007,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6267",
+   "y": 2007,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6270",
+   "y": 2005,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6280",
+   "y": 2005,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6282",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6288",
+   "y": 2006,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6290",
+   "y": 2006,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6300",
+   "y": 2006,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6301",
+   "y": 2007,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6310",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6310i",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "nokia",
+   "m": "6500",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6500 classic",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "6500 slide",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "6510",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6555",
+   "y": 2007,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6600",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6610",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6610i",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "nokia",
+   "m": "6620",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6630",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6650",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6670",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6680",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6681",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6708",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6800",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6810",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6820",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "6822",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "7.3",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "nokia",
+   "m": "700",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "701",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "702T",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "7110",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "7200",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "7210",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "7250",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "7250i",
+   "y": 2003,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "7260",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "7270",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "7280",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "7360",
+   "y": 2005,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "7370",
+   "y": 2005,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "7380",
+   "y": 2005,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "7390",
+   "y": 2006,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "7500 Prism",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "7600",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "7610",
+   "y": 2004,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "7650",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "7700",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "7710",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "7900 Prism",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "8.1 Plus",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "nokia",
+   "m": "8110",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "8250",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "8310",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "8600 Luna",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "8800",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "8800 Sirocco",
+   "y": 2006,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "8810",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "8850",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "8855",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "8890",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "8910",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "8910i",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "nokia",
+   "m": "9.3 PureView",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "nokia",
+   "m": "9000 Communicator",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "nokia",
+   "m": "9110i Communicator",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "nokia",
+   "m": "9210 Communicator",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "nokia",
+   "m": "9210i Communicator",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "nokia",
+   "m": "9300",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "9300i",
+   "y": 2005,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "9500",
+   "y": 0,
+   "reason": "technical"
+  },
+  {
+   "brand": "nokia",
+   "m": "Asha 210",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Asha 230",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Asha 500",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Asha 500 Dual SIM",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Asha 501",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Asha 502 Dual SIM",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Asha 503",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Asha 503 Dual SIM",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "C1-01",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "C1-02",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "C2-01",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "C2-02",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "C2-03",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "C2-05",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "C2-06",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "C3-01 Gold Edition",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "C3-01 Touch and Type",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "C5",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "C5 5MP",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "C5-03",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "C5-04",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "C5-05",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "C5-06",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "C6",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "C6-01",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "C7",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "C7 Astound",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "E5",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "E50",
+   "y": 2006,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "E51",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "E6",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "E60",
+   "y": 2005,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "E61",
+   "y": 2005,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "E61i",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "E62",
+   "y": 2006,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "E65",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "E7",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "E70",
+   "y": 2005,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "E73 Mode",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "E90",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Lumia 1020",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Lumia 1320",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Lumia 1520",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Lumia 2520",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Lumia 520",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Lumia 525",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Lumia 530",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Lumia 530 Dual SIM",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Lumia 625",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Lumia 630",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Lumia 630 Dual SIM",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Lumia 635",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Lumia 638",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Lumia 720",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Lumia 730 Dual SIM",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Lumia 735",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Lumia 830",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Lumia 925",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Lumia 928",
+   "y": 2013,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "Lumia 930",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "N1",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "N70",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "nokia",
+   "m": "N71",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "nokia",
+   "m": "N72",
+   "y": 2006,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "N73",
+   "y": 2006,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "N75",
+   "y": 2006,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "N76",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "N77",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "N8",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "N80",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "nokia",
+   "m": "N800",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "N81",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "N81 8GB",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "N810",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "N87",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "nokia",
+   "m": "N9",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "N90",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "nokia",
+   "m": "N91",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "nokia",
+   "m": "N92",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "nokia",
+   "m": "N93",
+   "y": 2006,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "N93i",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "N95",
+   "y": 2006,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "N95 8GB",
+   "y": 2007,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "N950",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "T7",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "X1-01",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "X2 Dual SIM",
+   "y": 2014,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "X2-00",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "X2-01",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "X2-05",
+   "y": 2011,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "X3 Touch and Type S",
+   "y": 0,
+   "reason": "noyear"
+  },
+  {
+   "brand": "nokia",
+   "m": "X3-02 Touch and Type",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "X5-01",
+   "y": 2010,
+   "reason": "old"
+  },
+  {
+   "brand": "nokia",
+   "m": "X7-00",
+   "y": 2011,
+   "reason": "old"
+  }
+ ]
+}
