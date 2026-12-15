@@ -391,13 +391,17 @@
       if (seen[k]) return;
       seen[k] = 1; ms.push(e.m);
     });
+    var VRE = /(?:\bpro\b|\bmax\b|\bultra\b|\bplus\b|\+)/i;   /* إصدار أعلى من نفس الرقم */
     ms.sort(function (x, y) {
       var a = YR[b.id + "|" + x] || XY[norm(x)], c = YR[b.id + "|" + y] || XY[norm(y)];
       var ka = a ? a[0] * 100 + (a[1] || 0) : 0, kc = c ? c[0] * 100 + (c[1] || 0) : 0;
-      if (ka && kc && ka !== kc) return kc - ka;      /* الأحدث إصدارًا الأول (سنة ثم شهر) */
-      if (ka && !kc) return -1;
-      if (kc && !ka) return 1;
-      return numOf(y) - numOf(x);                     /* اللي مالوش تاريخ: ترتيب رقمي تنازلي */
+      var na = numOf(x), nc = numOf(y);
+      if (ka && kc && ka !== kc) return kc - ka;      /* الاتنين عندهم تاريخ: الأحدث إصدارًا الأول (سنة ثم شهر) */
+      if (na !== nc) return nc - na;                  /* غير كده: رقم الموديل تنازلي (Reno16 قبل Reno15 · A56 قبل A36) */
+      var ra = VRE.test(x) ? 1 : 0, rc = VRE.test(y) ? 1 : 0;
+      if (ra !== rc) return rc - ra;                  /* نفس الرقم: Pro/Max/Ultra/Plus قبل العادي */
+      if (ka !== kc) return kc - ka;                  /* نفس الرقم: الأحدث تاريخًا الأول */
+      return 0;
     });
     return '<div class="os-grid os-mgrid">' + ms.map(function (x) {
       var on = model && norm(x) === norm(model);
