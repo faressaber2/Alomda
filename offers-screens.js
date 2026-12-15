@@ -652,12 +652,23 @@
     if (!b) return bHome();
     var ps = screensFor(b, ST.model);
     var s = setsWith(b, ST.model)[0] || { models: [ST.model], n: 0 };
+    var back = ps.filter(isBackScreen), front = ps.filter(function (p) { return !isBackScreen(p); });
+    var side = ST.side === "back" ? "back" : "front";
+    var pick = "";
+    if (back.length) {
+      pick = '<div class="os-side">'
+        + '<button class="os-sideb' + (side === "front" ? " on" : "") + '" data-osside="front">اسكرين شاشة</button>'
+        + '<button class="os-sideb' + (side === "back" ? " on" : "") + '" data-osside="back">اسكرين ضهر</button>'
+        + '</div>';
+    }
+    var list = back.length ? (side === "back" ? back : front) : ps;
     return wrap(
       '<button class="back" data-osback="1">‹ رجوع للبحث</button>'
       + '<div class="os-bcard"><div class="os-btop">'
       + '<div><h1>' + E(ST.model) + '</h1></div></div>'
       + '<div class="os-bfit">اسكرين واحد يركب على <b>' + AR(s.models.length) + '</b> موديل</div>'
-      + (ps.length ? ps.map(prodBlock).join("") : noScreen())
+      + pick
+      + (list.length ? list.map(prodBlock).join("") : noScreen())
       + '</div>'
       + sibBlock(b, ST.model)
     );
