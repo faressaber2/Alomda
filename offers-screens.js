@@ -291,7 +291,17 @@
   var SERLABEL = {'samsung|s':'S Ultra'};
   function serLabel(b, k) { return SERLABEL[(b ? b.id : '') + '|' + String(k || '').toLowerCase()] || k; }
   /* موديلات الألترا بتتجمّع في سلسلة لوحدها «S Ultra» (سامسونج) */
-  function serKey(b, m) { return serieOf(m); }
+  /* اسم العرض: سامسونج كلها «Galaxy …» · «REDMI» تبقى «Redmi» · «nova» تبقى «Nova» (الداتا نفسها متلمستش) */
+  var CASEMAP = {xiaomi:{redmi:"Redmi","9t":"9T"}, huawei:{nova:"Nova",gr3:"GR3",gr5:"GR5"}, vivo:{iqoo:"iQOO"}, honor:{"8a":"8A"}, tecno:{pop:"Pop"}};
+  function osName(bb, m) {
+    var s = String(m || "");
+    if (bb && bb.id === "samsung" && !/^galaxy\s/i.test(s)) return "Galaxy " + s;
+    var cm = bb && CASEMAP[bb.id];
+    if (cm) s = s.replace(/^\S+/, function (t) { return cm[t.toLowerCase()] || t; });
+    return s;
+  }
+  /* مفتاح السلسلة من اسم العرض الموحّد: أي تكرار بسبب فرق حالة الحروف يندمج في سلسلة واحدة */
+  function serKey(b, m) { return serieOf(osName(b, m)); }
 
 
   /* السلسلة بتتستخرج من اسم الموديل نفسه: أول كلمة/كلمتين حروف قبل أول رقم
@@ -391,13 +401,17 @@
       if (seen[k]) return;
       seen[k] = 1; ms.push(e.m);
     });
+    var VRE = /(?:\bpro\b|\bmax\b|\bultra\b|\bplus\b|\+)/i;   /* إصدار أعلى من نفس الرقم */
+
     ms.sort(function (x, y) {
       var a = YR[b.id + "|" + x] || XY[norm(x)], c = YR[b.id + "|" + y] || XY[norm(y)];
       var ka = a ? a[0] * 100 + (a[1] || 0) : 0, kc = c ? c[0] * 100 + (c[1] || 0) : 0;
-      if (ka && kc && ka !== kc) return kc - ka;      /* الأحدث إصدارًا الأول (سنة ثم شهر) */
-      if (ka && !kc) return -1;
-      if (kc && !ka) return 1;
-      return numOf(y) - numOf(x);                     /* اللي مالوش تاريخ: ترتيب رقمي تنازلي */
+      var na = numOf(x), nc = numOf(y);
+      if (na !== nc) return nc - na;                  /* الأساس: رقم الموديل تنازلي (A60 قبل A57 · Reno16 قبل Reno15) */
+      var ra = VRE.test(x) ? 1 : 0, rc = VRE.test(y) ? 1 : 0;
+      if (ra !== rc) return rc - ra;                  /* نفس الرقم: Pro/Max/Ultra/Plus قبل العادي */
+      if (ka !== kc) return kc - ka;                  /* نفس الرقم (أو من غير رقم): السنة/الشهر كسر تعادل */
+      return 0;
     });
     return '<div class="os-grid os-mgrid">' + ms.map(function (x) {
       var on = model && norm(x) === norm(model);
@@ -405,7 +419,7 @@
       try { has = screensFor(b, x).length > 0; } catch (e) {}
       return '<button class="os-mcard' + (on ? " on" : "") + (has ? "" : " dim") + '" data-osb="' + b.id + '" data-osm="' + E(x) + '">'
         + '<span class="os-mc-logo">' + logo(b) + '</span>'
-        + '<b style="color:' + bcol(b) + '">' + E(x) + '</b>'
+        + '<b style="color:' + bcol(b) + '">' + E(osName(b, x)) + '</b>'
         + (has ? '<span class="os-mc-badge"><i class="os-mc-dot"></i>متاح</span>' : '')
         + '</button>';
     }).join("") + '</div>';
