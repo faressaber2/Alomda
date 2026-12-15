@@ -411,35 +411,32 @@
       }
       return a ? a[0] * 100 + (a[1] || 0) : 0;
     }
-    var __dated = [], __und = [];
-    ms.forEach(function (x) { (yv(x) ? __dated : __und).push(x); });
-    __dated.sort(function (x, y) {
-      var ka = yv(x), kc = yv(y);
-      if (ka !== kc) return kc - ka;                  /* الأساس: سنة+شهر الإصدار تنازلي (الأحدث فوق) */
-      var na = numOf(x), nc = numOf(y);
-      if (na !== nc) return nc - na;                  /* نفس التاريخ: رقم الموديل تنازلي */
-      var ra = VRE.test(x) ? 1 : 0, rc = VRE.test(y) ? 1 : 0;
-      if (ra !== rc) return rc - ra;
-      return 0;
-    });
-    __und.sort(function (x, y) { return numOf(y) - numOf(x); });
-    /* الموديلات المجهولة تاريخها: في الماركات اللي رقمها بيمشي مع الجيل بنحطها جنب أقرب موديل بتاريخه
-       حسب الرقم؛ وفي سامسونج/هواوي/أبل (رقمها مش بيمشي مع الجيل) بتنزل آخر القايمة زي الأول. */
     var NUMGEN = { vivo: 1, oppo: 1, realme: 1, xiaomi: 1, honor: 1, tecno: 1, infinix: 1, nokia: 1 };
-    var __out = __dated.slice();
     if (NUMGEN[b.id]) {
-      __und.forEach(function (u) {
-        var n = numOf(u), best = -1, bd = 1e9;
-        for (var i = 0; i < __out.length; i++) {
-          var d = Math.abs(numOf(__out[i]) - n);
-          if (d < bd) { bd = d; best = i; }
-        }
-        if (best < 0) { __out.push(u); return; }
-        var ix = numOf(__out[best]) > n ? best + 1 : best;
-        __out.splice(ix, 0, u);
+      /* ماركات رقمها بيمشي مع الجيل: الترتيب برقم الموديل تنازليًا فقط (التواريخ مش بتستخدم في الترتيب) */
+      ms.sort(function (x, y) {
+        var na = numOf(x), nc = numOf(y);
+        if (na !== nc) return nc - na;
+        var ra = VRE.test(x) ? 1 : 0, rc = VRE.test(y) ? 1 : 0;
+        if (ra !== rc) return rc - ra;
+        return yv(y) - yv(x);
       });
-    } else { __out = __out.concat(__und); }
-    ms = __out;
+    } else {
+      /* سامسونج/هواوي/أبل: التاريخ تنازلي، والمجهول تاريخه آخر القايمة */
+      var __dated = [], __und = [];
+      ms.forEach(function (x) { (yv(x) ? __dated : __und).push(x); });
+      __dated.sort(function (x, y) {
+        var ka = yv(x), kc = yv(y);
+        if (ka !== kc) return kc - ka;
+        var na2 = numOf(x), nc2 = numOf(y);
+        if (na2 !== nc2) return nc2 - na2;
+        var ra2 = VRE.test(x) ? 1 : 0, rc2 = VRE.test(y) ? 1 : 0;
+        if (ra2 !== rc2) return rc2 - ra2;
+        return 0;
+      });
+      __und.sort(function (x, y) { return numOf(y) - numOf(x); });
+      ms = __dated.concat(__und);
+    }
     return '<div class="os-grid os-mgrid">' + ms.map(function (x) {
       var on = model && norm(x) === norm(model);
       var has = false;
