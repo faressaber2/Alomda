@@ -1166,6 +1166,41 @@
    ١) تسخين الصور بقى مؤجّل وعلى دفعات صغيرة (مش بيزاحم صور الصفحة).
    ٢) البحث بيلاقي أسماء الأقسام: «شاحن» → شواحن، «كابلات» → كابلات ووصلات.
    ============================================================ */
+/* ---- تنسيقات المتجر (مش خاصة بالاسكرينات) — بتتحقن مرة واحدة ---- */
+  (function () {
+    if (document.getElementById("omda-css-fix")) return;
+    var st = document.createElement("style");
+    st.id = "omda-css-fix";
+    st.textContent = [
+      /* صف السلة: الصورة في عمود لوحدها ومش بتغطي الاسم ولا السعر */
+      ".row{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px}",
+      ".row .th{width:46px;height:46px;border-radius:11px}",
+      ".row .inf{min-width:0;flex:1 1 auto}",
+      ".row .inf h3{font-size:12.5px;line-height:1.35;margin:0 0 2px;white-space:normal;overflow-wrap:anywhere}",
+      ".row .inf small{display:block;font-size:10.5px;line-height:1.4;white-space:normal;overflow-wrap:anywhere}",
+      ".row .inf b{display:block;margin-top:3px;font-size:13px}",
+      ".row .rowq{gap:3px}",
+      ".row .qs,.row .qp{width:30px;height:30px;min-width:30px}",
+      ".row .qin{width:40px;min-width:40px;height:30px}",
+      /* أسماء الأقسام تظهر كاملة بدل ما تتقطع */
+      ".cgrid b,.cstrip b,.tile b{white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.35;min-height:0}",
+      /* الديسكتوب: عرض معقول بدل عمود الموبايل */
+      "@media(min-width:900px){",
+      "#app{max-width:1080px;padding-inline:24px}",
+      "#app .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}",
+      "#app .art{aspect-ratio:auto;height:170px}",
+      "#app .card{padding:12px}",
+      "#app .cgrid{grid-template-columns:repeat(6,minmax(0,1fr))}",
+      "#app .cbig{max-width:720px;margin-inline:auto}",
+      "#app .cbig button{padding:10px}",
+      "#app .cbig button > div{aspect-ratio:auto !important;height:230px !important;overflow:hidden;border-radius:18px}",
+      "#app .cbig img{width:100%;height:100%;object-fit:cover;border-radius:18px}",
+      ".dock{max-width:520px}",
+      "}"
+    ].join("\n");
+    document.head.appendChild(st);
+  })();
+
 (function () {
   var W = window;
   if (W.__omdaFix) return;
