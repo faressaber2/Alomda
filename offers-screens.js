@@ -42,9 +42,9 @@
     if (!testMode()) return "";
     return '<p class="os-testnote">وضع تجربة: منتج مسعّر ظاهر كعرض للمعاينة بس — مفيش أي كتابة في الداتابيز.</p>';
   }
-  /* العرض بيظهر للأصناف المسعّرة بس — السعر صفر معناه مش جاهز للبيع */
+  /* العرض بيظهر لأي منتج عليه علامة عرض — المتجر كتالوج، فالسعر صفر مش شرط */
   function offerList() {
-    var L = prods().filter(function (p) { return isOffer(p) && p.active !== false && Number(p.p) > 0; });
+    var L = prods().filter(function (p) { return isOffer(p) && p.active !== false; });
     if (testMode()) {
       var t = prods().filter(function (p) { return p.active !== false && Number(p.p) > 0 && !isOffer(p); })[0];
       if (t && L.indexOf(t) === -1) L = [t].concat(L);
