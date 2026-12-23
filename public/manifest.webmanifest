@@ -61,6 +61,55 @@
       "type": "image/png",
       "form_factor": "narrow",
       "label": "السلة"
+    },
+    {
+      "src": "store/play/03-product.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "صفحة المنتج"
+    },
+    {
+      "src": "store/play/05-orders.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "طلباتي"
+    },
+    {
+      "src": "store/play/06-grid.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "شبكة المنتجات"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "السلة",
+      "short_name": "السلة",
+      "description": "السلة والطلب",
+      "url": "./#cart",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "الأقسام",
+      "short_name": "الأقسام",
+      "description": "كل الأقسام والمنتجات",
+      "url": "./#cats",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }
