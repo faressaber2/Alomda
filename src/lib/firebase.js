@@ -329,6 +329,14 @@ export function createFirebase(env) {
 
   /* تحميل بيانات المحل بعد الدخول */
   function loadShop(uid) {
+    /* سلة الزائر: بتتحفظ تحت مفتاح guest، فلازم ناخدها قبل ما نستبدل الحالة بحالة الحساب */
+    var _gc = null;
+    try {
+      if (!env.LASTUID) {
+        var _g = JSON.parse(localStorage.getItem(env.ukey(null)) || "null");
+        if (_g && _g.cart && Object.keys(_g.cart).length) _gc = _g;
+      }
+    } catch (e) {}
     return fetchShopDocs(uid).then(function (r) {
       var d = r[0], a = r[1], u = env.AU.currentUser;
       if (!u || u.uid != uid) return;
@@ -353,6 +361,19 @@ export function createFirebase(env) {
         if (env.LASTUID !== uid) {
           env.resetAsst();
           env.loadState(uid);
+          /* اللي كان بيضيف للسلة وهو زائر وبعدها دخل: بننقل سلته لحسابه بدل ما تضيع */
+          if (_gc) {
+            var _c = env.S.cart || {};
+            Object.keys(_gc.cart).forEach(function (k) {
+              _c[k] = Math.max(+_c[k] || 0, +_gc.cart[k] || 0);
+            });
+            (_gc.favs || []).forEach(function (f) {
+              if (env.S.favs.indexOf(f) < 0) env.S.favs.push(f);
+            });
+            env.S.cart = _c;
+            try { localStorage.removeItem(env.ukey(null)); } catch (e) {}
+            env.save();
+          }
         }
         env.render(1);
         if (env.AD && !env.ADSHOWN) {

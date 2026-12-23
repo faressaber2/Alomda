@@ -439,6 +439,9 @@ function __fb() {
     save: function () {
       return save();
     },
+    ukey: function (u) {
+      return ukey(u);
+    },
     get AU() {
       return AU;
     },
