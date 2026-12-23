@@ -410,6 +410,8 @@ export function Orders() {
         <div className="empty">
           <b>سجّل دخولك الأول</b>الطلبات بتظهر على حسابك.
           <br />
+          <button data-authopen="1">تسجيل الدخول</button>
+          <br />
           <button data-tab="home" onClick={() => tabClick("home")}>رجوع للمتجر</button>
         </div>
       </>

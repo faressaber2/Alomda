@@ -2167,7 +2167,8 @@ function init() {
     } else if (d.logout) {
       clearState();
       resetAsst();
-      GUEST = false;
+      /* بعد الخروج نرجّعه يتصفح المتجر كضيف بدل ما نحبس الشاشة على الدخول */
+      GUEST = true;
       AUTHV = false;
       ADSHOWN = 0;
       $("#adm").hidden = true;

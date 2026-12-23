@@ -113,7 +113,7 @@ env.DB.collection("msgs").add(d).then(function(ref){try{env.tgNotify("msg",ref.i
  Promise.all(jobs).then(function(){
   if(fail)throw {code:"omda/partial"};
   return u.delete()}).then(function(){
-  env.clearState();env.resetAsst();if(env.AU)env.AU.signOut();env.setME(null);env.setGUEST(false);env.setAUTHV(false);env.setADSHOWN(0);var a=document.querySelector("#adm");if(a)a.hidden=true;env.closeSheet();env.toast("اتحذف حسابك وكل بياناته");env.render(1);env.scrollTo(0,0)
+  env.clearState();env.resetAsst();if(env.AU)env.AU.signOut();env.setME(null);env.setGUEST(true);env.setAUTHV(false);env.setADSHOWN(0);var a=document.querySelector("#adm");if(a)a.hidden=true;env.closeSheet();env.toast("اتحذف حسابك وكل بياناته");env.render(1);env.scrollTo(0,0)
  }).catch(function(e){if(b){b.disabled=false;b.textContent="أيوه، احذف حسابي"}env.closeSheet();
   var c=e&&e.code;
   env.toast(c=="auth/requires-recent-login"?"لأمان حسابك: اعمل خروج ودخول تاني وبعدين احذف الحساب":c=="omda/partial"?"فيه بيانات ماتمسحتش، فالحساب لسه موجود. جرّب تاني أو كلّمنا على واتساب":"الحساب ماتحذفش، جرّب تاني أو كلّمنا على واتساب")})}

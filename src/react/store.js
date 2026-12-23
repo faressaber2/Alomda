@@ -12,7 +12,9 @@ export function initStore(w) {
   W.AU = null;
   W.ME = null;
   /* حالة الدخول والشاشة */
-  W.GUEST = false;
+  /* التطبيق بيفتح على المتجر من غير تسجيل إجباري: الزائر بيتصفح كضيف،
+     والدخول بيتطلب بس عند تأكيد الطلب أو لما يدوس «تسجيل الدخول» في «حسابي». */
+  W.GUEST = true;
   W.AUTHV = false;
   W.NEW = null;
   W.FRESH = null;
