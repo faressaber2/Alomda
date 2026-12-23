@@ -44,7 +44,11 @@ function oById(i){var o=(env.S.hist||[])[i];return o||null}
 
 function addHist(o){env.S.hist=[o].concat((env.S.hist||[]).filter(function(x){return x.id!==o.id})).slice(0,10);env.setHF(null);env.save()}
 
-function readCatCache(){try{localStorage.removeItem("omda-pc");var c=JSON.parse(localStorage.getItem("omda-pc2")||"null");if(c&&c.list&&c.list.length&&(Date.now()-(c.at||0))<86400000){c.list.forEach(function(p){p.m=p.m||1;try{env.catFix(p)}catch(e){}});return c.list}}catch(e){}return null}
+function catCacheRaw(){try{var c=JSON.parse(localStorage.getItem("omda-pc2")||"null");return c&&c.list&&c.list.length?c:null}catch(e){return null}}
+/* كاش الكتالوج: صالح ٣٠ يوم، والتحديث بيحصل بس لما نسخة السيرفر (pv) تتغيّر */
+function readCatCache(){try{localStorage.removeItem("omda-pc");var c=catCacheRaw();if(c&&(Date.now()-(c.at||0))<2592000000){c.list.forEach(function(p){p.m=p.m||1;try{env.catFix(p)}catch(e){}});return c.list}}catch(e){}return null}
+function catCachePv(){var c=catCacheRaw();return c?+c.pv||0:-1}
+function catCacheAt(){var c=catCacheRaw();return c?+c.at||0:0}
 
 function writeCatCache(list,pv){try{localStorage.setItem("omda-pc2",JSON.stringify({at:Date.now(),pv:pv||0,list:list}))}catch(e){}}
 
@@ -57,5 +61,5 @@ function oEditTot(items){
  return {sub:sub,n:n,dr:dr,ds:ds,cds:cds,ship:ship,all:Math.max(0,net-cds)+ship};
 }
 
-return {count:count,bsList:bsList,oById:oById,addHist:addHist,readCatCache:readCatCache,writeCatCache:writeCatCache,oEditTot:oEditTot}
+return {count:count,bsList:bsList,oById:oById,addHist:addHist,readCatCache:readCatCache,writeCatCache:writeCatCache,catCachePv:catCachePv,catCacheAt:catCacheAt,oEditTot:oEditTot}
 }

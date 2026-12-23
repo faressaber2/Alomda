@@ -295,6 +295,10 @@ function smallCats() {
 /* → src/lib/shop.js */function readCatCache() {
   return __sh().readCatCache();
 }
+/* نسخة الكتالوج المحفوظة (pv) — للمقارنة من غير تحميل */
+function catCachePv() {
+  try { return __sh().catCachePv(); } catch (e) { return -1; }
+}
 /* → src/lib/categories.js */
 function catSig(l) {
   return window.__omda.categories.catSig(l);
@@ -404,6 +408,9 @@ function __fb() {
     },
     readCatCache: function () {
       return readCatCache();
+    },
+    catCachePv: function () {
+      return catCachePv();
     },
     useCatalog: function (l, s) {
       return useCatalog(l, s);
@@ -1386,6 +1393,7 @@ function init() {
   window.loadBest = loadBest;
   window.loadProducts = loadProducts;
   window.readCatCache = readCatCache;
+  window.catCachePv = catCachePv;
   window.catSig = catSig;
   window.warmImgs = warmImgs;
   window.writeCatCache = writeCatCache;

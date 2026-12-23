@@ -23,6 +23,7 @@ export function createFirebase(env) {
         env.warmImgs(_cc);
       } catch (e) {}
     }
+    try { window.__omdaBootCatalog = 1; } catch (e) {}
     if (!env.DB) {
       _bd = true;
       env.setP([]);
@@ -33,23 +34,70 @@ export function createFirebase(env) {
       } catch (e) {}
       return;
     }
+    /* مراقبة نسخة الكتالوج تبدأ فورًا — مش مربوطة بنجاح قراءة الإعدادات */
+    try { watchCatalog(env.catCachePv ? env.catCachePv() : 0); } catch (e) {}
+    /* بصمة البيلد: طلب صغير جدًا (JSON ~60 بايت) — لو اتغيّرت معناها نسخة جديدة، فنجبر تحميل كتالوج جديد */
+    var _buildP = fetch("/api/version", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (v) {
+        var prev = "";
+        try { prev = localStorage.getItem("omda-build") || ""; } catch (e) {}
+        var now = (v && v.build) || "";
+        var changed = !!(now && prev && prev !== now);
+        try { if (now) localStorage.setItem("omda-build", now); } catch (e) {}
+        return changed;
+      })
+      .catch(function () { return false; });
     env.DB.doc("settings/main")
       .get()
       .then(function (d) {
         _bd = true;
         var x = d && d.exists ? d.data() : null;
         env.applySettings(x);
-        loadProducts(x ? +x.pv || 0 : 0);
+        var _pv0 = x ? +x.pv || 0 : 0;
+        loadProducts(_pv0, false);                       /* الإقلاع مش مستني فحص النسخة */
+        watchCatalog(_pv0);
+        _buildP.then(function (changed) { if (changed) loadProducts(_pv0, true); });
       })
       .catch(function () {
         _bd = true;
-        loadProducts(0);
+        loadProducts(0, false);
+        _buildP.then(function (changed) { if (changed) loadProducts(0, true); });
       });
   }
 
   /* تحميل المنتجات (مع بديل من الكاش لو الشبكة اتأخرت) */
-  function loadProducts(pv) {
+  /* مراقبة نسخة الكتالوج: قراءة مستند صغير (settings/main) كل دقيقة وعند الرجوع للتاب.
+     أي تعديل من الأدمن بيزوّد pv، فالعميل بيحمّل الكتالوج الجديد من غير ما المستخدم يعمل حاجة. */
+  var _pvSeen = null, _pvTimer = 0;
+  function watchCatalog(pv) {
+    _pvSeen = pv;
+    if (_pvTimer) return;
+    var check = function () {
+      if (!env.DB || document.hidden) return;
+      try {
+        env.DB.doc("settings/main").get().then(function (d) {
+          var np = d && d.exists ? +d.data().pv || 0 : 0;
+          if (np !== _pvSeen) { _pvSeen = np; loadProducts(np, true); }
+        }).catch(function () {});
+      } catch (e) {}
+    };
+    _pvTimer = setInterval(check, 60000);
+    try {
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
+      window.addEventListener("focus", check);
+      window.addEventListener("online", check);
+    } catch (e) {}
+    try { window.__omdaPvCheck = check; } catch (e) {}
+  }
+
+  function loadProducts(pv, force) {
     if (!env.DB) return;
+    /* نفس النسخة المحفوظة = مفيش أي طلب للكتالوج (ثاني فتحة بتبقى من الكاش) */
+    try {
+      var cpv = env.catCachePv ? env.catCachePv() : -1;
+      if (!force && cpv === pv && env.P && env.P.length && env.CACHED) return;
+    } catch (e) {}
     if (env.PFAIL) {
       env.setPFAIL(false);
       env.setPLOAD(true);

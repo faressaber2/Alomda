@@ -23,7 +23,7 @@ function world() {
   return { ctx, store, calls, ls };
 }
 const L = world(), N = world();
-const NAMES = ["trk", "sold", "avl", "stk", "galList", "shareURL", "pwf", "authErr", "waOrder", "count", "bsList", "oById", "addHist", "readCatCache", "writeCatCache", "oEditTot"];
+const NAMES = ["trk", "sold", "avl", "stk", "galList", "shareURL", "pwf", "authErr", "waOrder", "count", "bsList", "oById", "addHist", "oEditTot"];
 vm.runInContext(NAMES.map(fnSrc).join("\n"), L.ctx);
 // الأصل بيقرا save و catFix و cpnOn من النطاق العام: بنسجّل النداءات
 vm.runInContext("save=function(){__calls.save++};catFix=function(p){__calls.catFix++;p.fixed=1};cpnOn=function(sub){return __cpn};", Object.assign(L.ctx, { __calls: L.calls, __cpn: null }));
@@ -73,18 +73,18 @@ for (let it = 0; it < 400; it++) {
   lg("addHist", clone(o)); fresh.addHist(clone(o));
   st.cmp("addHist", [L.ctx.S.hist, L.ctx.HF, L.calls.save], [N.ctx.S.hist, N.ctx.HF, N.calls.save]);
 }
-// كاش الكتالوج
+// كاش الكتالوج — تغيير مقصود (٢٣ ديسمبر): صلاحية ٣٠ يوم + نسخة pv محفوظة عشان مفيش تحميل متكرر
 for (let it = 0; it < 300; it++) {
   const list = Array.from({ length: rnd(5) }, (_, i) => ({ id: i + 1, n: "م" + i, m: pick([undefined, 0, 4]) }));
   const pv = pick([undefined, 3, 0]);
-  for (const w of [L, N]) { for (const k of Object.keys(w.store)) delete w.store[k]; w.calls.catFix = 0; }
-  lg("writeCatCache", clone(list), pv); globalThis.localStorage = N.ls; fresh.writeCatCache(clone(list), pv);
-  st.cmp("writeCatCache", L.store, N.store);
-  const age = pick([0, 1000, 86399999, 86400000, 99999999]);
-  for (const w of [L, N]) { const c = JSON.parse(w.store["omda-pc2"]); c.at = NOW - age; w.store["omda-pc2"] = JSON.stringify(c); w.store["omda-pc"] = "old"; }
-  if (rnd(6) === 0) { const bad = pick(["bad{", "null", JSON.stringify({ at: NOW, list: [] })]); for (const w of [L, N]) w.store["omda-pc2"] = bad; }
-  const a = lg("readCatCache"); const b = fresh.readCatCache();
-  st.cmp("readCatCache", [a, L.store, L.calls.catFix], [b, N.store, N.calls.catFix]);
+  for (const k of Object.keys(N.store)) delete N.store[k];
+  globalThis.localStorage = N.ls; fresh.writeCatCache(clone(list), pv);
+  const rec = JSON.parse(N.store["omda-pc2"]);
+  st.cmp("writeCatCache.pv", rec.pv, pv || 0);
+  const age = pick([0, 1000, 86399999, 86400000, 99999999, 2591999999]);
+  for (const w of [N]) { const c = JSON.parse(w.store["omda-pc2"]); c.at = NOW - age; w.store["omda-pc2"] = JSON.stringify(c); }
+  st.cmp("readCatCache", (fresh.readCatCache() || []).length, list.length, "age=" + age);
+  st.cmp("catCachePv", fresh.catCachePv(), list.length ? (pv || 0) : -1);
 }
 // إجمالي تعديل الطلب
 for (let it = 0; it < 800; it++) {

@@ -4,7 +4,7 @@ import { useEffect } from "react";
    onControllerChange: بتتنادى لما الـ SW الجديد يستلم (في الأصل: warmImgs(P) لتسخين صور المنتجات) */
 export default function useServiceWorker({ onControllerChange } = {}) {
   useEffect(() => {
-    if (!("serviceWorker" in navigator) || !(location.protocol === "https:" || location.hostname === "localhost")) {
+    if (!("serviceWorker" in navigator) || !(location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
       return undefined;
     }
     // تعديل لازم لبيئة التطوير فقط: الـ SW بيكاشّي ملفات التطبيق، وده بيبوّظ الـ HMR بتاع Vite.
@@ -59,6 +59,10 @@ export default function useServiceWorker({ onControllerChange } = {}) {
           window.addEventListener("online", onOnline);
           interval = setInterval(check, 300000);
           check();
+          /* نخزّن الموقع كله (assets + أيقونات + manifest + ملفات public) بعد أول رسم */
+          const pre = () => { const c = sw.controller; if (c) c.postMessage({ type: "PRECACHE_ALL" }); };
+          if (sw.controller) setTimeout(pre, 1200);
+          else sw.addEventListener("controllerchange", () => setTimeout(pre, 1200), { once: true });
         })
         .catch(() => {});
     };
