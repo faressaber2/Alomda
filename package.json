@@ -1,0 +1,26 @@
+{
+  "name": "alomda-store",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "العمدة ستور — React + Vite + Tailwind CSS",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node tests/searchEngine.test.mjs && node tests/pricing.test.mjs && node tests/packages.test.mjs && node tests/promos.test.mjs && node tests/assistantLogic.test.mjs && node tests/assistantCards.test.mjs && node tests/categories.test.mjs && node tests/models.test.mjs && node tests/orders.test.mjs && node tests/localState.test.mjs && node tests/pending.test.mjs && node tests/shop.test.mjs && node tests/boot.smoke.test.mjs && node tests/screenParse.test.mjs",
+    "test:e2e": "node tests/e2e/build.mjs && node tests/e2e/compare.mjs",
+    "test:e2e:auth": "node tests/e2e/build.mjs && AUTH=1 node tests/e2e/compare.mjs && AUTH=signup node tests/e2e/compare.mjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "vite": "^5.4.11"
+  }
+}

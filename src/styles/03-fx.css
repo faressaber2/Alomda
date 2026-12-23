@@ -1,0 +1,135 @@
+/* ===== حركة وتأثيرات ===== */
+:root{--ez:cubic-bezier(.22,1,.36,1);--ez2:cubic-bezier(.32,.72,0,1)}
+/* شريط التنقل السفلي: مؤشر منزلق + تمدد الاسم */
+#nav{position:relative}
+#nav.nt,#nav.nt *{transition:none!important}
+.dk-i{position:absolute;left:0;top:8px;height:48px;width:0;border-radius:22px;background:var(--hot);box-shadow:0 4px 14px color-mix(in srgb,var(--c2) 55%,transparent);z-index:0;pointer-events:none;will-change:transform,width;transition:transform .36s var(--ez),width .36s var(--ez),opacity .2s}
+:root[data-m="dark"] .dk-i{background:var(--c2);box-shadow:0 4px 16px color-mix(in srgb,var(--c2) 55%,transparent)}
+:root[data-m] .dock button.on{background:transparent;box-shadow:none}
+.dock button{z-index:1;transition:transform .18s var(--ez),color .3s,padding .36s var(--ez)}
+.dock button:active{transform:scale(.88)}
+.dock span.l{max-width:0;opacity:0;transition:max-width .36s var(--ez),opacity .18s}
+.dock button.on span.l{max-width:var(--w,70px);opacity:1;transition:max-width .36s var(--ez),opacity .3s .08s}
+.dock button.on svg{animation:dkIcon .5s var(--ez)}
+@keyframes dkIcon{0%{transform:translateY(3px) scale(.8)}55%{transform:translateY(-2px) scale(1.14)}100%{transform:none}}
+.badge.bump{animation:bdg .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes bdg{0%{transform:scale(.4)}100%{transform:none}}
+/* النافذة السفلية والتنبيه */
+#ov{display:block;opacity:0;visibility:hidden;transition:opacity .28s,visibility 0s .28s}
+#ov.show{opacity:1;visibility:visible;transition:opacity .28s}
+#sheet{transition:transform .42s var(--ez2)}
+/* ===== صفحة المنتج الكاملة ===== */
+body.pvp #app,body.pvp #view{padding:0}
+.pv{min-height:100dvh;background:var(--bg);padding-bottom:104px}
+.pv-gal{position:relative;overflow:hidden;background:var(--surf);border-bottom:1px solid var(--ln)}
+.pv .gal{border-radius:0;margin-bottom:0}
+.pv .gal img{height:auto;aspect-ratio:1;border-radius:0}
+.pv .gald{margin:8px 0 0;padding-bottom:8px}
+.pv .big{position:relative;overflow:hidden;display:grid;place-items:center;font-size:90px;height:auto;aspect-ratio:1;border-radius:0;background:linear-gradient(145deg,hsl(var(--h) 90% var(--art)),hsl(calc(var(--h) + 30) 85% var(--art2)))}
+.pv .big img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pv-top{position:fixed;top:0;inset-inline:0;z-index:40;display:flex;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 0;pointer-events:none;max-width:560px;margin:0 auto}
+.pv-top button{pointer-events:auto;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.84);color:#14182B;display:grid;place-items:center;box-shadow:0 4px 16px rgba(15,23,42,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer}
+.pv-top button:active{transform:scale(.94)}
+:root[data-m="dark"] .pv-top button{background:rgba(16,22,46,.8);color:#fff;border-color:rgba(255,255,255,.24)}
+.pv-body{padding:18px 18px 6px;display:flex;flex-direction:column;gap:10px}
+.pv-chips{display:flex;gap:6px;flex-wrap:wrap}
+.pv-chip{font-size:12px;font-weight:600;padding:5px 11px;border-radius:99px;background:var(--glass);border:1px solid var(--glassb);color:var(--mut)}
+.pv-name{font-size:22px;line-height:1.45;margin:0;font-weight:700}
+.pv-price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pv-price b{font-size:26px}
+.pv-stock{font-size:12.5px;color:var(--mut);margin:0}
+.pv-stock.out{color:#E5354B;font-weight:700}
+.pv-desc{white-space:pre-line;line-height:1.95;font-size:14.5px;margin:2px 0 0;padding:13px 15px;border-radius:16px;background:var(--glass);border:1px solid var(--glassb);color:var(--ink);overflow-wrap:anywhere}
+.pv-bar{position:fixed;bottom:0;inset-inline:0;z-index:35;display:flex;gap:10px;align-items:center;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--surf) 94%,transparent);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border-top:1px solid var(--ln)}
+.pv-bar .cta{flex:1;background:var(--ac);color:var(--acink);padding:14px;font-size:16px;border:0;border-radius:16px;font-weight:700;cursor:pointer}
+.pv-bar .cta:disabled{opacity:.5}
+/* ===== لوك زجاجي (فروستد) للأسطح ===== */
+.card,.tile,.row,.sum,.list,.pill,.fav,.chips button,.pal,.info>div,.prog,.search input,.pv-chip,.pv-desc,.ohc,.fld,.sug,.csm{
+ -webkit-backdrop-filter:blur(18px) saturate(165%)!important;
+ backdrop-filter:blur(18px) saturate(165%)!important;
+}
+.card,.tile,.row,.sum,.list,.pill,.fav,.chips button,.pal,.info>div,.prog,.search input,.pv-chip,.pv-desc,.ohc,.fld{
+ background-color:color-mix(in srgb,var(--surf) 54%,transparent)!important;
+ border:1px solid color-mix(in srgb,var(--surf) 72%,var(--c1) 12%)!important;
+ box-shadow:0 8px 26px color-mix(in srgb,var(--c1) 13%,transparent),inset 0 1px 0 rgba(255,255,255,.65)!important;
+}
+.top{background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border-radius:0 0 20px 20px;margin:0 -8px;padding-inline:10px}
+.top .pill{background-color:color-mix(in srgb,var(--surf) 62%,transparent)!important}
+#sheet{background:color-mix(in srgb,var(--surf) 72%,transparent)!important;-webkit-backdrop-filter:blur(26px) saturate(170%)!important;backdrop-filter:blur(26px) saturate(170%)!important}
+.pv-bar{background:color-mix(in srgb,var(--surf) 66%,transparent)!important}
+.dock>div{background:color-mix(in srgb,var(--surf) 56%,transparent)!important;-webkit-backdrop-filter:blur(24px) saturate(180%)!important;backdrop-filter:blur(24px) saturate(180%)!important;border:1px solid color-mix(in srgb,var(--surf) 74%,var(--c1) 12%)!important}
+:root[data-m="dark"] .card,:root[data-m="dark"] .tile,:root[data-m="dark"] .row,:root[data-m="dark"] .sum,:root[data-m="dark"] .list,:root[data-m="dark"] .pill,:root[data-m="dark"] .fav,:root[data-m="dark"] .chips button,:root[data-m="dark"] .pal,:root[data-m="dark"] .info>div,:root[data-m="dark"] .prog,:root[data-m="dark"] .search input,:root[data-m="dark"] .pv-chip,:root[data-m="dark"] .pv-desc,:root[data-m="dark"] .ohc,:root[data-m="dark"] .fld{background-color:color-mix(in srgb,var(--surf) 58%,transparent)!important;border-color:rgba(255,255,255,.22)!important}
+:root[data-m="dark"] .top{background:color-mix(in srgb,var(--bg) 52%,transparent)}
+:root[data-m="dark"] .pv-bar,:root[data-m="dark"] .dock>div{background:color-mix(in srgb,var(--surf) 66%,transparent)!important;border-color:rgba(255,255,255,.2)!important}
+#toast{transform:translateY(12px) scale(.96);transition:opacity .25s,transform .35s var(--ez)}
+#toast.show{transform:none}
+/* ضغطة الأزرار */
+.fav,.back,.li,.pal,.wa,.gc,.mkc,.pl,.swb,.qty button,.more,.empty button,.cstrip button,.cbig button,.subs button{transition:transform .15s var(--ez),background .25s,color .25s,border-color .25s}
+.fav:active,.back:active,.pal:active,.wa:active,.gc:active,.mkc:active,.pl:active,.swb:active,.qty button:active,.more:active,.empty button:active,.cstrip button:active,.cbig button:active{transform:scale(.94)}
+.li:active{background:color-mix(in srgb,var(--c2) 16%,transparent)}
+@media (hover:hover){.card:hover,.tile:hover{transform:translateY(-3px)}}
+/* القلب والإضافة للسلة */
+.fav.fpop{animation:favPop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes favPop{0%{transform:scale(.6)}60%{transform:scale(1.3)}100%{transform:none}}
+.add.adp{animation:addOk .42s var(--ez)}
+@keyframes addOk{0%{transform:scale(.9)}50%{transform:scale(1.06)}100%{transform:none}}
+.fly{position:fixed;left:0;top:0;width:16px;height:16px;border-radius:50%;background:var(--c2);box-shadow:0 2px 10px color-mix(in srgb,var(--c2) 70%,transparent);z-index:45;pointer-events:none}
+/* ظهور الصور وحركة البانر */
+.art img,.th img,#sheet .big img{opacity:0;transition:opacity .45s ease}
+.art img.ld,.th img.ld,#sheet .big img.ld{opacity:1}
+.dart{animation:dfloat 4.5s ease-in-out infinite}
+@keyframes dfloat{0%,100%{transform:rotate(-12deg) translateY(0)}50%{transform:rotate(-8deg) translateY(-7px)}}
+/* أثناء الانتقال: نوقف البلور مؤقتًا عشان الحركة تفضل سلسة */
+.fx-go .card,.fx-go .tile,.fx-go .row,.fx-go .sum,.fx-go .list,.fx-go .gc,.fx-go .info>div,.fx-go .prog,.fx-go .mkc,.fx-go .chips button,.fx-go .search input,.fx-go .pill,.fx-go .fav,.fx-go .pal,.fx-go .cbig button{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* ===== زجاج + حركة في كل حاجة ===== */
+.card,.tile,.gc,.mkc{position:relative}
+.card::after,.tile::after,.gc::after,.mkc::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;opacity:0;background:linear-gradient(115deg,transparent 38%,#FFFFFF 50%,transparent 62%);background-size:260% 100%;background-position:160% 0}
+.card:active::after,.tile:active::after,.gc:active::after,.mkc:active::after{animation:sheen .75s var(--ez)}
+@media (hover:hover){.card:hover::after,.tile:hover::after,.gc:hover::after,.mkc:hover::after{animation:sheen .9s var(--ez)}}
+@keyframes sheen{from{opacity:.9;background-position:160% 0}to{opacity:.9;background-position:-60% 0}}
+.card,.tile,.row,.sum,.list,.gc,.info>div,.prog,.mkc{box-shadow:0 10px 34px color-mix(in srgb,var(--c1) 16%,transparent),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.18)}
+.card,.tile{transition:transform .35s var(--ez),box-shadow .35s var(--ez),background .25s,color .25s,padding .25s}
+@media (hover:hover){.card:hover,.tile:hover{box-shadow:0 18px 44px color-mix(in srgb,var(--c1) 26%,transparent),inset 0 1px 0 rgba(255,255,255,.95)}}
+.art{transition:transform .5s var(--ez)}
+.card:hover .art{transform:scale(1.04)}
+.card:active .art{transform:scale(.97)}
+/* ظهور تدريجي عند التمرير */
+.rv{opacity:0;transform:translateY(26px) scale(.97)}
+.rv.in{opacity:1;transform:none;transition:opacity .55s var(--ez),transform .6s var(--ez)}
+/* بانر وأزرار حيّة */
+.deal{background-size:220% 220%;animation:dealFlow 9s ease-in-out infinite alternate}
+@keyframes dealFlow{from{background-position:0% 40%}to{background-position:100% 60%}}
+.gt2{animation:ring 2.4s ease-out infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c2) 60%,transparent)}70%,100%{box-shadow:0 0 0 12px transparent}}
+.empty>div{animation:bob 2.8s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.splash h1{animation:spl 1.2s ease-in-out infinite alternate}
+@keyframes spl{from{opacity:.55;transform:scale(.97)}to{opacity:1;transform:scale(1.03)}}
+.off{animation:offp 2.2s ease-in-out infinite}
+@keyframes offp{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.row{transition:transform .3s var(--ez)}
+.row:active{transform:scale(.985)}
+.chips button,.subs button{transition:transform .15s var(--ez),background .3s,color .3s,border-color .3s}
+.chips button:active,.subs button:active{transform:scale(.93)}
+/* موجة الضغط */
+.add,.cta,.wa,.empty button,.gt2,.more,.mbtn,.pill{position:relative;overflow:hidden}
+.rip{position:absolute;border-radius:50%;pointer-events:none;background:#FFFFFF;transform:scale(0);animation:rip .6s var(--ez) forwards}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}.art img,.th img,#sheet .big img{opacity:1}}
+
+/* ==== إصلاحات فحص الجودة ==== */
+.card .pr{display:flex;flex-wrap:wrap;column-gap:8px;row-gap:2px;align-items:baseline;min-width:0}
+.card .pr b,.card .pr s{white-space:nowrap;line-height:1.35}
+#sheet{max-height:calc(100dvh - 12px);overflow-y:auto;overscroll-behavior:contain}
+.ckfoot{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.ckfoot .sum{margin:0}
+.ckfoot .sum .t{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#view{padding-bottom:0}
+@media(max-width:520px){#view{padding-bottom:0}}
+.rowq{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.qs,.qp{width:31px;height:31px;border-radius:10px;border:1px solid var(--ln);background:var(--surf);color:var(--ink);font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.qs:active,.qp:active{transform:scale(.94)}
+#toast{pointer-events:none}
+/* إخفاء برومبت OneSignal الإنجليزي — بانرنا العربي هو اللي بيظهر */
+#onesignal-slidedown-container,[id^="onesignal-slidedown"],.onesignal-slidedown-dialog{display:none!important;visibility:hidden!important}

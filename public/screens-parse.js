@@ -240,8 +240,12 @@ const scrScoreModel=(cand,restToks,fullToks)=>{
       sc+=pen;
       const dd=scrLev(cB,qB);
       const dq1=(qA.match(/[0-9]+/g)||[]).join(""), dc1=(cA.match(/[0-9]+/g)||[]).join("");
-      const digBad=dq1&&dc1&&dq1!==dc1&&scrSortCh(dq1)!==scrSortCh(dc1);
-      if(dd>2||digBad)sc=Math.min(sc,0.85);   /* بعيد عن الاسم أو أرقام مختلفة: ممنوع يوصل لدرجة الثقة */
+      /* [تعديل مقصود عن الأصل] مطابقة الأرقام بقت شرط: لو رقم الموديل في الاسم مش موجود في المرشّح
+         (ولا هو بادئة له) يبقى المرشّح غلط — بنرفضه خالص بدل ما نديله ٠٫٨٥.
+         كده «نوت ٣٠» مش هتتحوّل لـ Note 10، مع السماح بـ «A54» ← «A54 5G» و«2200» ← «2020». */
+      const numOk=!dq1||!dc1||dq1===dc1||dc1.indexOf(dq1)===0||dq1.indexOf(dc1)===0||scrSortCh(dq1)===scrSortCh(dc1);
+      if(dd>2)sc=Math.min(sc,0.85);
+      if(!numOk)sc=0;
       if(sc>best)best=sc;
     });
   });
@@ -262,7 +266,20 @@ const scrParseName=name=>{const t=scrNorm(name);
   const bestSc=o=>{let b=0;rests.forEach((r,i)=>{const v=scrScoreModel(o.m,r.split(" ").filter(Boolean),fullToks)-i*0.04;if(v>b)b=v});return b};
   const scored=pool.map(o=>({...o,sc:bestSc(o)})).filter(x=>x.sc>=0.78)
     .sort((a,b)=>Math.abs(a.sc-b.sc)>0.02?b.sc-a.sc:(scrToks(b.m).length-scrToks(a.m).length)||b.sc-a.sc||a.m.length-b.m.length).slice(0,3);
-  return {bd:bd||(scored[0]?scored[0].bd:""),md:scored[0]?scored[0].m:"",best:scored,conf:scored[0]?scored[0].sc:0};};
+  /* [تعديل مقصود عن الأصل] لو الاسم مش في الدليل، بنستخرج الموديل من الاسم بقواعد بدل ما نرجّع فاضي */
+  if(!scored.length){
+    let g=scrGuessModel(name)||"";
+    if(!g){
+      /* الاسم رقم لوحده (مثال: «ايفون 15») — نستخدم أشهر بادئة عند نفس الشركة في الدليل */
+      const nums=(t.replace(det.key||""," ").match(/[0-9]+/g)||[]).join(" ");
+      if(nums&&bd){const cnt={};scrModelsOf(bd).forEach(m=>{const w=String(m).split(" ")[0];cnt[w]=(cnt[w]||0)+1});
+        const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];g=top?top+" "+nums:nums}
+      else if(nums)g=nums;
+    }
+    /* تنسيق الاسم زي الدليل: أول حرف كبير في كل كلمة */
+    g=String(g).replace(/\S+/g,w=>w===w.toLowerCase()?w.charAt(0).toUpperCase()+w.slice(1):w);
+    return {bd:bd,md:g,best:[],conf:0,guess:1};}
+  return {bd:bd||scored[0].bd,md:scored[0].m,best:scored,conf:scored[0].sc};};
 /* لو الاسم مش موجود في الداتا: نستخرج الموديل من النص بقواعد (حرف السيريز + رقم + لاحقة) */
 const scrGuessModel=(name)=>{
   const t=scrNorm(name); if(!t)return "";
@@ -397,7 +414,9 @@ window.ADM.scrSave=function(id){
   setTimeout(function(){
     try{
       var P=(window.C&&window.C.products)||[];
-      var p=P.filter(function(x){return x&&String(x.n||"")===nm}).sort(function(a,b){return (b.id||0)-(a.id||0)})[0];
+      /* نربط بنفس المنتج اللي اتفتح في المحرر (id) — والاسم بديل احتياطي بس */
+      var p=(id?P.filter(function(x){return x&&String(x.id)===String(id)})[0]:null)
+        || P.filter(function(x){return x&&String(x.n||"")===nm}).sort(function(a,b){return (b.id||0)-(a.id||0)})[0];
       if(!p||!p.id)return;
       var patch={bd:bd,md:md,cm:md};
       window.DB.doc("products/"+p.id).update(patch).then(function(){

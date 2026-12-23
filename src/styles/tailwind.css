@@ -1,0 +1,6 @@
+/* Tailwind بيتحمّل الأول، وبعده ستايل الموقع الأصلي (01..04) —
+   عشان الستايل الأصلي يكسب دايماً ومفيش حاجة في الشكل تتغيّر.
+   الـ preflight مقفول من tailwind.config.js. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

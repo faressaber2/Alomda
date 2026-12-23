@@ -64,14 +64,25 @@ function estTokens(text) {
   return Math.ceil(String(text || '').length / CHARS_PER_TOKEN);
 }
 
+// الـids بترجع للتطبيق بنفس نوعها الأصلي (رقم أو نص) زي ما جت في بيانات المنتجات:
+// التطبيق بيطابقها بـ === فلو رجّعناها نصوص ("12") والمنتج رقمه 12 الكروت كانت بتختفي من الشات.
+// الخريطة: مفتاح نصي ← الـ id الأصلي. (id = 0 مقبول، الفاضي بس هو اللي بيتتجاهل)
+function idIndex(products) {
+  const m = new Map();
+  (Array.isArray(products) ? products : []).forEach((x) => {
+    if (x && x.id !== undefined && x.id !== null && x.id !== '') m.set(String(x.id), x.id);
+  });
+  return m;
+}
+
 // الموديل بيحط في آخر الرد سطر @@PRODUCTS: id1, id2@@ — بنشيله من النص
 // وبنسيب الـids بس لو موجودة فعلاً في منتجات المتجر (مفيش اختراع منتجات).
 function splitProductIds(text, products) {
   const raw = String(text || '');
   const m = raw.match(/@@\s*PRODUCTS?\s*:\s*([^@]*)@@/i);
   if (!m) return { reply: raw.trim(), ids: [] };
-  const known = new Set((Array.isArray(products) ? products : []).map((x) => x && x.id).filter(Boolean));
-  const ids = m[1].split(/[,\n]/).map((x) => x.trim().replace(/^["'`]|["'`]$/g, '')).filter((x) => known.has(x));
+  const known = idIndex(products);
+  const ids = m[1].split(/[,\n]/).map((x) => x.trim().replace(/^["'`]|["'`]$/g, '')).filter((x) => known.has(x)).map((x) => known.get(x));
   const reply = raw.replace(m[0], '').replace(/\n{3,}/g, '\n\n').trim();
   return { reply, ids: ids.slice(0, 6) };
 }
@@ -90,7 +101,7 @@ function splitHandoff(text) {
 // (@@PRODUCTS: ids@@ / @@HANDOFF: ملخص@@) لو الموديل رجع نص عادي.
 function parseModelOutput(text, products) {
   const raw = String(text || '').trim();
-  const known = new Set((Array.isArray(products) ? products : []).map((x) => x && x.id).filter(Boolean).map(String));
+  const known = idIndex(products);
   const a = raw.indexOf('{');
   const b = raw.lastIndexOf('}');
   if (a > -1 && b > a) {
@@ -99,7 +110,8 @@ function parseModelOutput(text, products) {
     if (obj && typeof obj === 'object' && typeof obj.reply === 'string') {
       const ids = (Array.isArray(obj.products) ? obj.products : [])
         .map((x) => String(x == null ? '' : x).trim().replace(/^["'`]|["'`]$/g, ''))
-        .filter((x) => known.has(x));
+        .filter((x) => known.has(x))
+        .map((x) => known.get(x));
       const handoff = typeof obj.handoff === 'string' ? obj.handoff.replace(/\s+/g, ' ').trim().slice(0, 300) : '';
       return { reply: String(obj.reply).trim(), ids: ids.slice(0, 6), handoff };
     }

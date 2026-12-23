@@ -1,66 +1,37 @@
-# العمدة ستور — ملفات الموقع
+# العمدة ستور — React + Vite + Tailwind
 
-موقع متجر العمدة: واجهة ستاتيك (HTML + JS + CSS) + Firebase (تسجيل الدخول وقاعدة البيانات) + شوية دوال سيرفرلس في مجلد `api/` + Service Worker للكاش.
+الموقع شغّال بنفس ميزاته الأصلية على الـ stack الجديد، والتحويل لـ React بيتم جزء جزء فوقه.
+**الحالة التفصيلية والجرد الكامل لكل دالة وكل ميزة: `MIGRATION.md`.**
 
-مفيش هنا أي أسرار: لا ملفات `.env`، ولا توكنات، ولا مفاتيح خدمة، ولا `.git`. كل المفاتيح الحقيقية بتتقرا من متغيرات البيئة على الاستضافة (Vercel).
-
-## الملفات
-
-| الملف | إيه ده |
-|---|---|
-| `index.html` | الموقع كله: المتجر، صفحة المنتج، السلة، الطلبات، الحساب، الستايل، وكل منطق الواجهة. |
-| `admin.js` | لوحة الأدمن (إضافة/تعديل المنتجات، الطلبات، الإعدادات). |
-| `assistant.js` | مساعد المتجر اللي بيرد على العملاء. |
-| `sw.js` | الـ Service Worker: كاش الصفحة والصور والكتالوج، وتحديث النسخة في الخلفية. |
-| `manifest.webmanifest` | بيانات تثبيت التطبيق (الاسم، الأيقونات، الألوان). |
-| `icon-192.png` / `icon-512.png` / `icon-maskable-512.png` / `apple-touch-icon.png` / `favicon-32.png` | أيقونات التطبيق. |
-| `logos/` | لوجوهات الدفع (فوري، جيديا). |
-| `store/play/` | صور جاهزة لصفحة المتجر على المتاجر (سكرين شوتس). |
-| `OneSignalSDKWorker.js` | Service Worker منفصل لإشعارات الويب (OneSignal). |
-| `api/assistant.js` | دالة المساعد (سيرفرلس). |
-| `api/admin-assistant.js` | دالة مساعد لوحة الأدمن. |
-| `api/admin-delete.js` | دالة حذف حساب/بيانات من الأدمن. |
-| `api/push.js` | دالة إرسال الإشعارات. |
-| `api/_lib/` | كود مشترك بين الدوال (استدعاء موديلات الذكاء الاصطناعي، الكتابة في قاعدة البيانات، البرومبتات). |
-
-## تشغيل محلي
-
-الموقع ملفات ستاتيك، بس لازم يفتح من سيرفر (مش `file://`) عشان الـ Service Worker والمسارات:
+## التشغيل
 
 ```bash
-# من جوه المجلد
-python3 -m http.server 8080
-# أو
-npx serve .
+npm install
+npm run dev        # تطوير
+npm test           # اختبارات المقارنة ضد الكود الأصلي + اختبار الإقلاع
+npm run test:e2e   # اختبار متصفح حقيقي: الأصل جنب النسخة الجديدة، خطوة بخطوة (شوف MIGRATION.md §1b)
+npm run build      # بناء للنشر → dist/
+npm run preview    # تجربة النسخة المبنية
 ```
 
-بعدين افتح `http://localhost:8080`.
+## الهيكل
 
-## إعدادات فايربستور
-
-في أول `index.html` فيه متغير اسمه `FB` فيه إعدادات الويب:
-
-```js
-var FB={apiKey:"...",authDomain:"...",projectId:"...",appId:"..."};
+```
+index.html            الـ head الأصلي (21 عنصر) + سكربت الثيم المبكر + الهيكل الأصلي (سبلاش/دوك/شيت/توست) + #react-root
+public/               الأيقونات واللوجوهات و manifest و sw.js و OneSignalSDKWorker.js و admin.js (لوحة الأدمن بتتحمّل عند الطلب)
+api/                  دوال Vercel السيرفرلس (زي الأصل، ما عدا api/assistant.js: إصلاح كروت المساعد)
+src/main.jsx          نقطة الدخول: يشغّل الكود الأصلي ثم يركّب React
+src/App.jsx           الأجزاء اللي اتحوّلت لـ React (hooks)
+src/legacy/           كود الموقع الأصلي اللي لسه ماتحوّلش (app, sheetx, router, select) + boot.js اللي بيشغّلهم بالترتيب
+public/admin.js      لوحة الأدمن (بتفضل زي ما هي بدون تحويل، بتتحمّل عند الطلب)
+src/lib/              موديولات اتحوّلت وتختبرت: searchEngine · pricing · packages · promos · assistantLogic · categories · models · orders · localState · pending · shop · constants · logo · images
+src/hooks/            السلوكيات العامة (SW، الأوفلاين، منع الزووم والنسخ، صور الأقسام)
+src/components/       CsSelect (القايمة المخصصة)
+src/react/            شاشات وشيتات ومكوّنات React الحقيقية + المساعد (assistant/) وروت التشغيل داخل #view و #sheet
+src/styles/           ستايل الموقع الأصلي حرفياً (01..04) + tailwind.css
+tests/                مقارنة آلية (وe2e/: متصفح حقيقي) ضد الأصل (بحث، حسابات، باكدجات، كوبونات ونقاط، المساعد وكروته، الأقسام، موديلات الأجهزة، الطلب والفاتورة، الحالة المحلية، الطلبات الأوفلاين، المخزون والسلة) + smoke test للإقلاع
+legacy/index.html     النسخة الأصلية الكاملة للمقارنة سطر بسطر
 ```
 
-دي إعدادات الويب العامة (بتظهر في سورس أي موقع شغّال بـFirebase)، ومش سر. اللي بيمنع أي حد من الكتابة هو قواعد الأمان في Firestore وصلاحيات الحساب.
-
-## الصور
-
-صور المنتجات روابط Cloudinary متخزنة في الداتابيز في الحقل `img` لكل منتج. مفيش أي مفتاح لـCloudinary في الواجهة، والرفع بيتم من برّه.
-
-## متغيرات البيئة اللي الدوال السيرفرلس بتقراها
-
-أسماء المتغيرات بس (القيم بتتحدد في إعدادات الاستضافة):
-
-- فايربستور: `FIREBASE_PROJECT_ID`, `FIREBASE_SERVICE_ACCOUNT`
-- الإشعارات: `ONESIGNAL_APP_ID`, `ONESIGNAL_REST_KEY`
-- الذكاء الاصطناعي: `GEMINI_API_KEY` (+ `_2`, `_3`), `GEMINI_MODEL`, `GROQ_API_KEY`, `GROQ_MODEL`, `CEREBRAS_API_KEY`, `CEREBRAS_MODEL`, `MISTRAL_API_KEY`, `MISTRAL_MODEL`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `GITHUB_MODELS_TOKEN`, `GITHUB_MODELS_MODEL`, `CLOUDFLARE_AI_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_AI_MODEL`
-- واتساب: `WA_NUMBER`
-
-## ملاحظات
-
-- لوحة الأدمن بتفتح بحساب مالك مسجّل في Firebase Auth، مش بباسورد في الكود.
-- تغيير رقم النسخة في `sw.js` (`VER`) بيخلي المتصفح ينزّل نسخة جديدة وينضّف الكاش القديم.
-- الأسعار في الداتابيز حقل `p`، والمنتج بيظهر في المتجر لو `active` بقيمة `true`.
+## النشر على Vercel
+Framework: **Vite** · Build: `npm run build` · Output: `dist` — ومجلد `api/` بيتنشر لوحده. المتغيرات السرية (أسماؤها في `.env.example`) بتتحط في إعدادات Vercel.

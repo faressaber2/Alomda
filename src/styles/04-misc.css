@@ -1,0 +1,4 @@
+/* قرار فارس: كروت المتجر (١) ولوحة الأدمن (١١) بقت عادية — من غير شفافية ولا blur، الباقي زجاجي */
+.card,.tile,.row,.sum,.list,.pill,.fav,.chips button{background:var(--surf);border:1px solid var(--ln);box-shadow:0 1px 3px rgba(20,24,43,.06);-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-m="dark"] .card,:root[data-m="dark"] .tile,:root[data-m="dark"] .row,:root[data-m="dark"] .sum,:root[data-m="dark"] .list,:root[data-m="dark"] .pill,:root[data-m="dark"] .fav,:root[data-m="dark"] .chips button{background:var(--surf);border-color:var(--ln);box-shadow:0 1px 3px rgba(0,0,0,.25);-webkit-backdrop-filter:none;backdrop-filter:none}
+#adm header,#adm .c,#adm nav button,#adm .dx-g,#adm .svc span,#adm .dx-seg,#adm .dx-qa button,#adm .ax-head,#adm .ax-chips button,#adm .ax-side,#adm .tw{background:var(--surf);border:1px solid var(--ln);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}

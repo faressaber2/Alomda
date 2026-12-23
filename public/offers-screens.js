@@ -203,10 +203,9 @@
     if (!q.length) return [];
     return prods().filter(function (p) {
       if (!p || p.active === false) return false;
-      var nm = String(p.n || "");
-      var ob = anyBrandIn(nm);
-      if (ob && ob !== b.id) return false;               /* ماركة تانية */
-      if (hasSeq(mtok(nm), q)) return true;
+      /* الربط بموديل الاسكرينة اللي الأدمن كتبه (bd/md/cm) — مفيش تحليل لاسم المنتج */
+      if (p.bd && p.bd !== b.id) return false;           /* ماركة تانية */
+      if (p.md && hasSeq(mtok(p.md), q)) return true;
       if (p.cm) {                                        /* موديلات إضافية مكتوبة يدوي */
         var L = String(p.cm).split(/[,،\n;|]+/);
         for (var i = 0; i < L.length; i++) {
@@ -295,7 +294,7 @@
   var CASEMAP = {xiaomi:{redmi:"Redmi","9t":"9T"}, huawei:{nova:"Nova",gr3:"GR3",gr5:"GR5"}, vivo:{iqoo:"iQOO"}, honor:{"8a":"8A"}, tecno:{pop:"Pop"}};
   function osName(bb, m) {
     var s = String(m || "");
-    if (bb && bb.id === "samsung" && !/^galaxy\s/i.test(s)) return "Galaxy " + s;
+    if (bb && bb.id === "samsung" && !/galaxy/i.test(s)) return "Galaxy " + s;
     var cm = bb && CASEMAP[bb.id];
     if (cm) s = s.replace(/^\S+/, function (t) { return cm[t.toLowerCase()] || t; });
     return s;
@@ -304,6 +303,11 @@
   /* دمج سيريز جوّه سيريز أكبر بالاسم (فارس: «Find X» الأصلي يبقى آخر موديل في «Find») */
   var SERALIAS = { oppo: { "find x": "Find" } };
   function serKey(b, m) {
+    /* أسماء السلاسل بقت من ملف الدليل نفسه (window.OMDA_SCREENS.series) — تُعرض زي ما هي مكتوبة */
+    var S = DATA().series || {};
+    var own = S[b && b.id] || {};
+    var lbl = own[m] || own[osName(b, m)];
+    if (lbl) return lbl;
     var k = serieOf(osName(b, m));
     var al = SERALIAS[b && b.id] || {};
     return al[k.toLowerCase()] || k;
@@ -342,7 +346,15 @@
       if (!map[key]) { map[key] = { k: k, n: 0 }; order.push(key); }
       map[key].n++;
     });
-    order.sort(function (a, c) { return map[c].n - map[a].n || (a < c ? -1 : 1); });
+    /* ترتيب السلاسل زي ملف الدليل بالظبط لو موجود */
+    var ORD = (DATA().seriesOrder || {})[b && b.id] || null;
+    if (ORD && ORD.length) {
+      var rank = {}; ORD.forEach(function (l, i) { rank[String(l).toLowerCase()] = i; });
+      order.sort(function (a, c) {
+        var ra = rank[a] === undefined ? 999 : rank[a], rc = rank[c] === undefined ? 999 : rank[c];
+        return ra - rc || map[c].n - map[a].n || (a < c ? -1 : 1);
+      });
+    } else order.sort(function (a, c) { return map[c].n - map[a].n || (a < c ? -1 : 1); });
     if (b && b.id === 'samsung') {
       var si = order.indexOf("s");
       if (si > 0) { order.splice(si, 1); order.unshift("s"); }
@@ -386,7 +398,7 @@
     if (W.OMDA_EXTRA || W.__osExtraLoading) return;
     W.__osExtraLoading = 1;
     var sc = document.createElement("script");
-    sc.src = "screens-extra.js?v=7";
+    sc.src = "screens-extra.js?v=13";
     sc.onload = function () { IDX = null; rerender(); };
     document.head.appendChild(sc);
   }
@@ -407,6 +419,12 @@
       if (seen[k]) return;
       seen[k] = 1; ms.push(e.m);
     });
+    /* ترتيب ملف الدليل: لو الداتا فيها modelOrder نرتب بيه زي ما هو مكتوب في الملف */
+    var MO = (DATA().modelOrder || {})[b && b.id] || null;
+    if (MO) { ms.sort(function (x, y) {
+      var ix = MO[x] === undefined ? 1e9 : MO[x], iy = MO[y] === undefined ? 1e9 : MO[y];
+      return ix - iy;
+    }); }
     var VRE = /(?:\bpro\b|\bmax\b|\bultra\b|\bplus\b|\+)/i;   /* إصدار أعلى من نفس الرقم */
     /* ترتيب الإصدارات جوه الجيل الواحد — كل ماركات الرقم (طلب فارس ١٥ ديسمبر).
        سلم الإصدارات: ٩ برو ماكس/ألترا/برو بلس/Pro+ ← ٨ Plus/Max ← ٧ Turbo Pro ← ٦ Turbo
@@ -442,16 +460,21 @@
       return a ? a[0] * 100 + (a[1] || 0) : 0;
     }
     var NUMGEN = { vivo: 1, oppo: 1, realme: 1, xiaomi: 1, honor: 1, tecno: 1, infinix: 1, nokia: 1 };
-    if (b.id === "apple") {
+    if (MO) {
+      /* الدليل بيملي الترتيب — مفيش أي فرز تاني */
+    } else if (b.id === "apple") {
       /* آبل: الترتيب متكتب في الداتا نفسها (الأحدث فوق) — منرتبهاش هنا */
     } else if (NUMGEN[b.id]) {
-      /* ماركات رقمها بيمشي مع الجيل: رقم الموديل تنازليًا، وبعدين سلم الإصدارات */
+      /* ماركات رقمها بيمشي مع الجيل: الأحدث سنة الأول (طلب فارس ٢٣ ديسمبر)، وبعدين رقم الموديل
+         تنازليًا، وبعدين سلم الإصدارات. الموديلات اللي مالهاش تاريخ بتنزل آخر القايمة. */
       ms.sort(function (x, y) {
+        var ka = yv(x), kc = yv(y);
+        if (ka !== kc) return kc - ka;
         var na = numOf(x), nc = numOf(y);
         if (na !== nc) return nc - na;
         var ta = vtier(x), tc = vtier(y);
         if (ta !== tc) return tc - ta;
-        return 0;   /* نفس الطبقة: ترتيب المصدر زي ما هو (مش بالسنة) */
+        return 0;
       });
     } else {
       /* سامسونج/هواوي/أبل: التاريخ تنازلي، والمجهول تاريخه آخر القايمة */
