@@ -83,7 +83,7 @@ body.pvp #app,body.pvp #view{padding:0}
 .card h3{font-size:13px;line-height:1.3}
 .card .pr b,.card .pr s{line-height:1.2}
 .card .moq{font-size:11px;line-height:1.3}
-.card .add{height:32px;padding:4px 8px}
+.card .add{height:30px;padding:4px 8px}
 .dart{animation:dfloat 4.5s ease-in-out infinite}
 @keyframes dfloat{0%,100%{transform:rotate(-12deg) translateY(0)}50%{transform:rotate(-8deg) translateY(-7px)}}
 /* أثناء الانتقال: نوقف البلور مؤقتًا عشان الحركة تفضل سلسة */
