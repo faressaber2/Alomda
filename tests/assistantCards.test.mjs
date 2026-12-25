@@ -18,6 +18,9 @@ const replyB = assistantLogic.messageItem("bot", "رد تاني", "16:01", [prod
 eq([replyA.k, replyA.text, replyA.cards], ["msg", "رد أول", [productA, productB]], "كروت الرد الأول جزء من نفس الرسالة");
 eq([replyB.k, replyB.text, replyB.cards], ["msg", "رد تاني", [productC]], "كروت الرد التالي تفضل مع رسالته هي");
 eq(assistantLogic.messageItem("bot", "رد من غير كروت", "16:02").cards, undefined, "رسالة المساعد بلا كروت تفضل بالشكل القديم");
+const assistantUI = rd("../src/react/assistant/Assistant.jsx");
+ok(assistantUI.includes('loading="eager"'), "صورة كارت المساعد تبدأ التحميل فور ظهور الرد");
+ok(assistantUI.includes("setImageSrc(fallbackImg(p))"), "فشل الصورة الأصلية يحوّل للكارت الاحتياطي");
 
 /* ================= الجزء 1: السيرفر ================= */
 function loadServer(src) {

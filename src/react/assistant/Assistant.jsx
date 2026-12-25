@@ -40,7 +40,9 @@ function fallbackImg(p) {
 function ProductCard({ p }) {
   const [state, setState] = useState("idle"); // idle | done | no
   const id = p.id;
-  const url = (window.omdaImgUrl ? window.omdaImgUrl(id, 300) : "") || fallbackImg(p);
+  const sourceUrl = (window.omdaImgUrl ? window.omdaImgUrl(id, 300) : "") || "";
+  const [imageSrc, setImageSrc] = useState(sourceUrl || fallbackImg(p));
+  const [usingFallback, setUsingFallback] = useState(!sourceUrl);
   const rawPrice = p.price != null ? p.price : p.p;
   const priceNumber = Number(rawPrice);
   const hasPrice = rawPrice != null && rawPrice !== "" && Number.isFinite(priceNumber);
@@ -57,7 +59,22 @@ function ProductCard({ p }) {
   };
   return (
     <div className="pcard">
-      {url ? <img src={url} alt={p.name || ""} width={124} height={124} loading="lazy" decoding="async" /> : null}
+      {imageSrc ? (
+        <img
+          src={imageSrc}
+          alt={p.name || ""}
+          width={124}
+          height={124}
+          loading="eager"
+          decoding="async"
+          onError={() => {
+            if (!usingFallback) {
+              setUsingFallback(true);
+              setImageSrc(fallbackImg(p));
+            }
+          }}
+        />
+      ) : null}
       <b className="pn">{p.name || ""}</b>
       <span className="pp" dir="ltr">{price}</span>
       {hasOldPrice ? <s className="pold" dir="ltr">{oldPrice}</s> : null}
