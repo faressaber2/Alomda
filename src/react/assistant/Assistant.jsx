@@ -41,7 +41,15 @@ function ProductCard({ p }) {
   const [state, setState] = useState("idle"); // idle | done | no
   const id = p.id;
   const url = (window.omdaImgUrl ? window.omdaImgUrl(id, 300) : "") || fallbackImg(p);
-  const price = window.omdaFmt ? window.omdaFmt(p.price) : String(p.price == null ? "" : p.price);
+  const rawPrice = p.price != null ? p.price : p.p;
+  const priceNumber = Number(rawPrice);
+  const hasPrice = rawPrice != null && rawPrice !== "" && Number.isFinite(priceNumber);
+  const formatPrice = (value) => (window.omdaFmt ? window.omdaFmt(value) : value.toLocaleString("ar-EG") + " ج.م");
+  const price = hasPrice ? formatPrice(priceNumber) : "السعر غير متاح";
+  const rawOldPrice = p.oldPrice != null ? p.oldPrice : p.o;
+  const oldPriceNumber = Number(rawOldPrice);
+  const hasOldPrice = hasPrice && rawOldPrice != null && rawOldPrice !== "" && Number.isFinite(oldPriceNumber) && oldPriceNumber > priceNumber;
+  const oldPrice = hasOldPrice ? formatPrice(oldPriceNumber) : "";
   const click = () => {
     const ok = window.omdaAddToCart ? window.omdaAddToCart(id) : false;
     setState(ok ? "done" : "no");
@@ -49,9 +57,10 @@ function ProductCard({ p }) {
   };
   return (
     <div className="pcard">
-      {url ? <img src={url} alt={p.name || ""} width={124} height={124} decoding="async" /> : null}
+      {url ? <img src={url} alt={p.name || ""} width={124} height={124} loading="lazy" decoding="async" /> : null}
       <b className="pn">{p.name || ""}</b>
-      <span className="pp">{price}</span>
+      <span className="pp" dir="ltr">{price}</span>
+      {hasOldPrice ? <s className="pold" dir="ltr">{oldPrice}</s> : null}
       <button className={"padd" + (state === "done" ? " done" : "")} type="button" data-pid={id} onClick={click}>
         {state === "done" ? "تمت الإضافة ✓" : state === "no" ? "مش متاح دلوقتي" : "اطلب"}
       </button>

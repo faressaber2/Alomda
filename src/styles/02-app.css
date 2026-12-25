@@ -584,6 +584,11 @@ small .sk-t{display:inline-block;width:42px;height:10px;vertical-align:middle}
 .sk-pr{height:20px;width:46%;border-radius:6px}
 .sk-mq{height:18px;width:62%;border-radius:6px}
 .sk-bt{height:37px;width:100%;border-radius:12px}
+/* Match Dyar card placeholders: same shimmer, scaled to product-card dimensions */
+.skc .sk{background:linear-gradient(90deg,#eceff5 25%,#f8fafc,#eceff5 75%) 0 0/936px 104px;animation:1.8s linear infinite shimmer}
+@keyframes shimmer{0%{background-position:-468px 0}to{background-position:468px 0}}
+@media (prefers-reduced-motion:reduce){.skc .sk{animation:none}}
+
 /* بلور الصور: نسخة 20px شديدة البلور = كتلة لون ناعمة، والصورة الحقيقية تدخل بفيد 250ms */
 .art::before,.cimg::before,.pv-gal::before{content:"";position:absolute;inset:-6%;border-radius:inherit;background:#ECEEF4 var(--lq,none) center/cover no-repeat;filter:blur(10px) saturate(1.12);opacity:1;transition:opacity .25s ease;pointer-events:none;box-shadow:inset 0 0 0 999px rgba(255,255,255,.14)}
 :root[data-m="dark"] .art::before,:root[data-m="dark"] .cimg::before{background-color:#232A3A;box-shadow:inset 0 0 0 999px rgba(10,14,30,.3)}

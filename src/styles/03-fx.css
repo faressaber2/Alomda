@@ -76,7 +76,10 @@ body.pvp #app,body.pvp #view{padding:0}
 .fly{position:fixed;left:0;top:0;width:16px;height:16px;border-radius:50%;background:var(--c2);box-shadow:0 2px 10px color-mix(in srgb,var(--c2) 70%,transparent);z-index:45;pointer-events:none}
 /* ظهور الصور وحركة البانر */
 .art img,.th img,#sheet .big img{opacity:0;transition:opacity .45s ease}
-.art img.ld,.th img.ld,#sheet .big img.ld{opacity:1}
+/* Same image load behavior as Dyar: native lazy/async image over a solid placeholder, no LQ blur or fade */
+.card .art.has-photo{background:linear-gradient(135deg,#daeaf8,#c0d8f0)}
+.card .art.has-photo::before{display:none}
+.card .art.has-photo img{opacity:1;transition:none;object-fit:contain}
 .dart{animation:dfloat 4.5s ease-in-out infinite}
 @keyframes dfloat{0%,100%{transform:rotate(-12deg) translateY(0)}50%{transform:rotate(-8deg) translateY(-7px)}}
 /* أثناء الانتقال: نوقف البلور مؤقتًا عشان الحركة تفضل سلسة */

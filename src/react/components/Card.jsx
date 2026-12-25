@@ -1,4 +1,4 @@
-import { lq, picUrl } from "../../lib/images.js";
+import { picUrl } from "../../lib/images.js";
 import { sold, trk } from "../../lib/shop.js";
 import { fmt, num } from "../format.js";
 import { L } from "../legacy.js";
@@ -17,17 +17,15 @@ export default function Card({ p }) {
   const on = L.S.favs.indexOf(p.id) > -1;
   const off = p.o ? Math.round(((p.o - p.p) / p.o) * 100) : 0;
   const m = num(p.m);
-  const blur = lq(p.img);
   const img = picUrl(p, 400, L.CATS);
   const style = { "--h": String(p.h) };
-  if (blur) style["--lq"] = "url(" + blur + ")";
   return (
     <article className="card">
       <button className={"fav " + (on ? "on" : "")} data-fav={p.id} aria-label="المفضلة" onClick={() => fav(p.id)}>
         {on ? "♥" : "♡"}
       </button>
       {off ? <span className="off">{"−" + num(off) + "٪"}</span> : null}
-      <div className="art" style={style} data-open={p.id}>
+      <div className={"art" + (img ? " has-photo" : "")} style={style} data-open={p.id}>
         {img ? <img src={img} alt={p.n} loading="lazy" decoding="async" /> : null}
       </div>
       <h3 data-open={p.id}>{p.n}</h3>

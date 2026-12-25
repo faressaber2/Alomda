@@ -33,7 +33,7 @@ export function SkCards({ n }) {
 export function SkGrid() {
   return (
     <div className="grid" aria-busy="true" aria-label="بيحمّل المنتجات">
-      <SkCards n={4} />
+      <SkCards n={5} />
     </div>
   );
 }

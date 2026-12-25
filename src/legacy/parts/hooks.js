@@ -53,7 +53,7 @@ export function init() {
    setTimeout(function(){try{if(window.omdaPushAsk)omdaPushAsk()}catch(e){}},1500);
   }catch(e){}})();
   window.omdaCatName=function(id){return CN[id]||id};
-  window.omdaImgUrl=function(id,w){try{var p=(window.omdaProducts?window.omdaProducts():[]).filter(function(x){return x.id===id})[0];if(!p)return "";w=w||300;var u=p.img||"";if(u&&/^https:\/\/res\.cloudinary\.com\/[^\/]+\/image\/upload\/(?![a-z]{1,3}_[^\/]*\/)/.test(u))u=u.replace("/image/upload/","/image/upload/f_auto,q_auto:good,c_fill,ar_1:1,w_"+w+"/");return u}catch(e){return ""}};
+  window.omdaImgUrl=function(id,w){try{var p=(window.omdaProducts?window.omdaProducts():[]).filter(function(x){return x.id===id})[0];if(!p)return "";w=w||300;var u=p.img||"";if(u&&/^https:\/\/res\.cloudinary\.com\/[^\/]+\/image\/upload\/(?![a-z]{1,3}_[^\/]*\/)/.test(u))u=u.replace("/image/upload/","/image/upload/f_auto,q_auto:good,w_"+w+"/");return u}catch(e){return ""}};
   window.omdaAddToCart=function(id){try{return add(id)}catch(e){return false}};
   window.omdaFmt=function(n){try{return fmt(n)}catch(e){return String(n)}};
   window.omdaStoreInfo=function(){
