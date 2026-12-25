@@ -12,6 +12,13 @@ let total = 0, bad = 0;
 const ok = (c, msg) => { total++; if (!c) { bad++; console.log("✗", msg); } else console.log("✓", msg); };
 const eq = (a, b, msg) => ok(JSON.stringify(a) === JSON.stringify(b), msg + (JSON.stringify(a) === JSON.stringify(b) ? "" : "\n    فعلي: " + JSON.stringify(a) + "\n    المتوقع: " + JSON.stringify(b)));
 
+const productA = { id: 12 }, productB = { id: 15 }, productC = { id: 18 };
+const replyA = assistantLogic.messageItem("bot", "رد أول", "16:00", [productA, productB]);
+const replyB = assistantLogic.messageItem("bot", "رد تاني", "16:01", [productC]);
+eq([replyA.k, replyA.text, replyA.cards], ["msg", "رد أول", [productA, productB]], "كروت الرد الأول جزء من نفس الرسالة");
+eq([replyB.k, replyB.text, replyB.cards], ["msg", "رد تاني", [productC]], "كروت الرد التالي تفضل مع رسالته هي");
+eq(assistantLogic.messageItem("bot", "رد من غير كروت", "16:02").cards, undefined, "رسالة المساعد بلا كروت تفضل بالشكل القديم");
+
 /* ================= الجزء 1: السيرفر ================= */
 function loadServer(src) {
   const code = src.split("export default")[0].replace(/^import .*$/gm, "");

@@ -106,6 +106,11 @@ export function mergeIds(a, b) {
   return o.slice(0, 3);
 }
 
+export function messageItem(kind, text, time, cards) {
+  var item = { k: 'msg', kind: kind, text: text, time: time };
+  return Array.isArray(cards) && cards.length ? Object.assign({}, item, { cards: cards }) : item;
+}
+
 /* بتحوّل أرقام المنتجات (من السيرفر أو من اسم المنتج في الرد) لمنتجات حقيقية من قايمة التطبيق.
    المطابقة بالنص: السيرفر كان بيرجّع "12" والمنتج رقمه 12 والمقارنة بـ === كانت بتفشل فالكروت بتختفي.
    بترجّع المنتج نفسه (فالـ id الحقيقي بنوعه الأصلي هو اللي بيتستخدم للصورة والإضافة للسلة)، ومن غير تكرار. */

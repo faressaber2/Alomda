@@ -68,12 +68,24 @@ function ProductCard({ p }) {
   );
 }
 
-function Item({ it, whatsapp, getProducts }) {
+function Item({ it, whatsapp }) {
   if (it.k === "msg") {
+    const hasCards = Array.isArray(it.cards) && it.cards.length > 0;
     return (
-      <div className={"row " + (it.kind === "me" ? "u" : "a")}>
+      <div className={"row " + (it.kind === "me" ? "u" : "a") + (hasCards ? " has-products" : "")}>
         <div className="wrap">
-          <div className={"msg " + it.kind}>{it.text}</div>
+          <div className={"msg " + it.kind + (hasCards ? " has-products" : "")}>
+            {hasCards ? (
+              <>
+                <div className="msg-copy">{it.text}</div>
+                <div className="pcwrap">
+                  {it.cards.map((p) => (
+                    <ProductCard key={p.id} p={p} />
+                  ))}
+                </div>
+              </>
+            ) : it.text}
+          </div>
           <div className="meta">{it.time}</div>
         </div>
       </div>
@@ -112,15 +124,6 @@ function Item({ it, whatsapp, getProducts }) {
       </div>
     );
   }
-  if (it.k === "cards") {
-    return (
-      <div className="pcwrap">
-        {it.list.map((p) => (
-          <ProductCard key={p.id} p={p} />
-        ))}
-      </div>
-    );
-  }
   if (it.k === "handoff") {
     return (
       <div className="hocard">
@@ -155,7 +158,7 @@ export default function Assistant({ host, opts }) {
     return id;
   };
   const remove = (id) => setItems((prev) => prev.filter((x) => x.id !== id));
-  const addMsg = (kind, text) => add({ k: "msg", kind, text, time: nowTime() });
+  const addMsg = (kind, text, cards) => add(A.messageItem(kind, text, nowTime(), cards));
 
   /* المحادثة بتفضل ملزوقة في الآخر: لما تيجي رسالة أو كروت جديدة، ولما شريط الاقتراحات
      يكبر/يصغر أو الصور تتحمّل ويتغير ارتفاع المحتوى، منسيبش الكروت مقصوصة تحت */
@@ -319,7 +322,6 @@ export default function Assistant({ host, opts }) {
         const reply = res.json && typeof res.json.reply === "string" ? res.json.reply.trim() : "";
         if (res.ok && reply) {
           const shown = reply.replace(/@@\s*PRODUCTS?\s*:[^@]*@@/gi, "").trim();
-          addMsg("bot", shown || reply);
           r.history.push({ role: "assistant", content: shown || reply });
           let ids = res.json && Array.isArray(res.json.products) ? res.json.products : [];
           if (!ids.length) {
@@ -332,6 +334,7 @@ export default function Assistant({ host, opts }) {
           try {
             ids = A.mergeIds(ids, A.idsFromText(shown, getProducts()));
           } catch (e) {}
+          let cards = [];
           if (ids.length) {
             let list = [];
             try {
@@ -339,9 +342,9 @@ export default function Assistant({ host, opts }) {
             } catch (e) {
               list = [];
             }
-            const cards = A.resolveCards(ids, list);
-            if (cards.length) add({ k: "cards", list: cards });
+            cards = A.resolveCards(ids, list);
           }
+          addMsg("bot", shown || reply, cards);
           const hand = res.json && typeof res.json.handoff === "string" ? res.json.handoff.trim() : "";
           if (hand) {
             let num = "";
@@ -492,7 +495,7 @@ export default function Assistant({ host, opts }) {
           }}
         >
           {items.map((it) => (
-            <Item key={it.id} it={it} whatsapp={whatsapp} getProducts={getProducts} />
+            <Item key={it.id} it={it} whatsapp={whatsapp} />
           ))}
         </div>
         <div className="chips">
