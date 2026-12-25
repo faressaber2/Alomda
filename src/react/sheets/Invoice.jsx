@@ -2,7 +2,7 @@ import { css } from "../format.js";
 
 /* فاتورة البيع (invBody) — بتتعرض جوه iframe فبنحوّلها لنص HTML بـ renderToStaticMarkup (لوحة الأدمن بتنادي invBody كنص).
    منقولة حرفياً من index.html الأصلي. */
-const m = (n) => (Math.round((n || 0) * 100) / 100).toLocaleString("ar-EG") + " ج.م";
+const m = (n) => (Math.round((n || 0) * 100) / 100).toLocaleString("en-US") + " ج.م";
 const d = (t) => new Date(t).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
 const Row = ({ l, v, c }) => (
   <div className={"r" + (c || "")}>

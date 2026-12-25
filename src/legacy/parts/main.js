@@ -1746,7 +1746,7 @@ function init() {
     return document.querySelector(s);
   };
   window.fmt = function (n) {
-    return n.toLocaleString("ar-EG") + " ج.م";
+    return (Number(n) || 0).toLocaleString("en-US") + " ج.م";
   };
   window.PH = {
     1: "1638803782506-d975a6809f43",

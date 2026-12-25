@@ -46,7 +46,7 @@ function ProductCard({ p }) {
   const rawPrice = p.price != null ? p.price : p.p;
   const priceNumber = Number(rawPrice);
   const hasPrice = rawPrice != null && rawPrice !== "" && Number.isFinite(priceNumber);
-  const formatPrice = (value) => (window.omdaFmt ? window.omdaFmt(value) : value.toLocaleString("ar-EG") + " ج.م");
+  const formatPrice = (value) => (window.omdaFmt ? window.omdaFmt(value) : (Number(value) || 0).toLocaleString("en-US") + " ج.م");
   const price = hasPrice ? formatPrice(priceNumber) : "السعر غير متاح";
   const rawOldPrice = p.oldPrice != null ? p.oldPrice : p.o;
   const oldPriceNumber = Number(rawOldPrice);

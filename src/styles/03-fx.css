@@ -125,8 +125,9 @@ body.pvp #app,body.pvp #view{padding:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}.art img,.th img,#sheet .big img{opacity:1}}
 
 /* ==== إصلاحات فحص الجودة ==== */
-.card .pr{display:flex;flex-wrap:wrap;column-gap:8px;row-gap:2px;align-items:baseline;min-width:0}
-.card .pr b,.card .pr s{white-space:nowrap;line-height:1.35}
+.card .pr{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2px;align-items:baseline;min-width:0;overflow:visible}
+.card .pr b{font-size:17px;font-weight:700;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums}
+.card .pr s{font-size:12px;line-height:1.35;white-space:nowrap;margin-inline-start:2px;text-decoration:line-through}
 #sheet{max-height:calc(100dvh - 12px);overflow-y:auto;overscroll-behavior:contain}
 .ckfoot{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .ckfoot .sum{margin:0}
