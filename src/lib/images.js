@@ -14,6 +14,16 @@ export function thumbUrl(u) {
   return CLOUD_RAW.test(u) ? u.replace("/image/upload/", THUMB) : u;
 }
 
+/** نسخة مصغّرة بنفس نسبة الصورة (عرض w) لروابط Cloudinary الخام.
+    كروت المنتجات بتعرض الصورة في مربع ~155px، فبدل ما تحمّل الأصل 1200×1500 (٣٠٠–٤٠٠ كيلو)
+    بنحمّل نفس الصورة بعرض 400 — نفس الشكل بالظبط، وحجم أصغر بمرات كتير. */
+export function sizedUrl(u, w) {
+  try {
+    if (u && CLOUD_RAW.test(u)) return u.replace("/image/upload/", "/image/upload/f_auto,q_auto:good,w_" + (w || 400) + "/");
+  } catch (e) {}
+  return u || "";
+}
+
 /** نفس thumbUrl بس يرجّع "" لو مش Cloudinary خام (سلوك tx في تسخين الصور الأصلي) */
 export function thumbOrEmpty(u) {
   try {
@@ -39,5 +49,5 @@ export function picUrl(p, w, cats) {
       if (_cc) u = _cc[3] || CIMG[_cc[0]] || "";
     } catch (e) {}
   }
-  return u;
+  return sizedUrl(u, w);
 }

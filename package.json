@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node tests/searchEngine.test.mjs && node tests/pricing.test.mjs && node tests/packages.test.mjs && node tests/promos.test.mjs && node tests/assistantLogic.test.mjs && node tests/assistantCards.test.mjs && node tests/categories.test.mjs && node tests/models.test.mjs && node tests/orders.test.mjs && node tests/localState.test.mjs && node tests/pending.test.mjs && node tests/shop.test.mjs && node tests/boot.smoke.test.mjs && node tests/screenParse.test.mjs",
+    "test": "node tests/images.test.mjs && node tests/searchEngine.test.mjs && node tests/pricing.test.mjs && node tests/packages.test.mjs && node tests/promos.test.mjs && node tests/assistantLogic.test.mjs && node tests/assistantCards.test.mjs && node tests/categories.test.mjs && node tests/models.test.mjs && node tests/orders.test.mjs && node tests/localState.test.mjs && node tests/pending.test.mjs && node tests/shop.test.mjs && node tests/boot.smoke.test.mjs && node tests/screenParse.test.mjs",
     "test:e2e": "node tests/e2e/build.mjs && node tests/e2e/compare.mjs",
     "test:e2e:auth": "node tests/e2e/build.mjs && AUTH=1 node tests/e2e/compare.mjs && AUTH=signup node tests/e2e/compare.mjs"
   },

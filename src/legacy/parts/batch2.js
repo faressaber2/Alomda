@@ -1,4 +1,5 @@
 /* batch2 — دوال متنقلة من src/legacy/app.js بنفس الكود بالحرف. */
+import { sizedUrl } from "../../lib/images.js";
 
 function pkgShare(ids,title){
  var list=(ids||"").split(",").map(function(id){return byId(+id)}).filter(Boolean);
@@ -52,7 +53,7 @@ function oEditRead(){
 function ptsMove(delta){var uid=ME&&ME.uid;if(!uid||!delta||!DB)return Promise.resolve(0);var r=DB.doc("shops/"+uid);
  return DB.runTransaction(function(tr){return tr.get(r).then(function(d){var cur=d.exists?(+d.data().pts||0):0,to=Math.max(0,Math.round(cur+delta));tr.set(r,{pts:to},{merge:true});try{ME.s.pts=to}catch(e){}return to})}).catch(function(){return 0})}
 function loadAdmin(){if(window.ADM)return Promise.resolve();if(ADMP)return ADMP;ADMP=new Promise(function(ok,no){var e=document.createElement("script");e.src="admin.js?v=124";e.onload=function(){if(window.ADM)ok();else{ADMP=null;no(new Error("adm"))}};e.onerror=function(){ADMP=null;no(new Error("adm"))};document.head.appendChild(e)});return ADMP}
-function warmImgs(list){try{if(!("serviceWorker" in navigator)||!navigator.serviceWorker.controller)return;var u=[];(list||[]).forEach(function(x){if(!x)return;if(x.img)u.push(x.img);if(x.imgs&&x.imgs.length)u.push.apply(u,x.imgs)});if(u.length){/* كل صور القايمة على دفعات — أول زيارة تحمّل الصور كلها في الخلفية */var CH=150;for(var i=0;i<u.length&&i<900;i+=CH)navigator.serviceWorker.controller.postMessage({type:"WARM",urls:u.slice(i,i+CH)})}}catch(e){}}
+function warmImgs(list){try{if(!("serviceWorker" in navigator)||!navigator.serviceWorker.controller)return;var u=[];(list||[]).forEach(function(x){if(!x)return;/* بنسخّن نفس الروابط اللي الشاشات بتطلبها بالظبط (مصغّرة) — الأصل 1200×1500 كان بيتخزّن كامل */if(x.img)u.push(sizedUrl(x.img,400));if(x.imgs&&x.imgs.length)x.imgs.forEach(function(g){if(g)u.push(sizedUrl(g,800))})});if(u.length){/* كل صور القايمة على دفعات — أول زيارة تحمّل الصور كلها في الخلفية */var CH=150;for(var i=0;i<u.length&&i<900;i+=CH)navigator.serviceWorker.controller.postMessage({type:"WARM",urls:u.slice(i,i+CH)})}}catch(e){}}
 function useCatalog(list,src){if(!list||!list.length)return false;try{warmImgs(list)}catch(e){}list.forEach(function(p){p.m=p.m||1;catFix(p)});list.sort(function(x,y){return x.id-y.id});P=list;CACHED=true;PLOAD=false;PFAIL=false;try{window.__omdaCat=src||"cache"}catch(e){}fixCart();render();loadBest();return true}
 
 export { pkgShare, copyTxt, oEditCalc, shareFallback, pkgAdd, rqLoad, galHTML, oEditRead, ptsMove, loadAdmin, warmImgs, useCatalog };

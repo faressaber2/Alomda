@@ -1,4 +1,4 @@
-import { PH } from "../../lib/images.js";
+import { PH, sizedUrl } from "../../lib/images.js";
 import { ProdSkeleton } from "./Skeletons.jsx";
 import { sold, trk } from "../../lib/shop.js";
 import { fmt, num } from "../format.js";
@@ -20,7 +20,7 @@ const ShareIcon = () => (
 /* صورة كبيرة (picFull) */
 function PicFull({ p }) {
   const u = p.img || (PH[p.id] ? "https://images.unsplash.com/photo-" + PH[p.id] + "?auto=format&fit=max&w=1200&h=1200&q=88" : "");
-  return u ? <img src={u} alt={p.n} loading="eager" decoding="async" /> : null;
+  return u ? <img src={sizedUrl(u, 800)} alt={p.n} loading="eager" decoding="async" /> : null;
 }
 
 /* معرض الصور (pvGal) */
@@ -30,7 +30,7 @@ function PvGal({ p }) {
     <>
       <div className="gal" id="gal">
         {l.map((u, i) => (
-          <img key={i} src={u} alt={p.n} decoding="async" />
+          <img key={i} src={sizedUrl(u, 800)} alt={p.n} decoding="async" />
         ))}
       </div>
       <div className="gald" id="gald">
