@@ -1728,6 +1728,17 @@ function init() {
   /* → src/legacy/parts/hooks.js */
 
   window.__omdaHooks.init();
+  /* قراءة الكتالوج المتخزن قبل أول رسم، عشان الكروت تظهر فورًا والصور تكمل تحميلها بعدها. */
+  try {
+    var _pc = readCatCache();
+    if (_pc && _pc.length) {
+      P = _pc;
+      CACHED = true;
+      PLOAD = false;
+      PFAIL = false;
+      window.__omdaCat = "cache";
+    }
+  } catch (e) {}
   /* حالة المستخدم بتتخزن لكل حساب لوحده (omda-u:<uid>) — محدش يشوف بيانات حساب تاني */
   window.UKEY = "omda-u:";
   window.LASTUID = null;

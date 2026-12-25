@@ -76,10 +76,9 @@ body.pvp #app,body.pvp #view{padding:0}
 .fly{position:fixed;left:0;top:0;width:16px;height:16px;border-radius:50%;background:var(--c2);box-shadow:0 2px 10px color-mix(in srgb,var(--c2) 70%,transparent);z-index:45;pointer-events:none}
 /* ظهور الصور وحركة البانر */
 .art img,.th img,#sheet .big img{opacity:0;transition:opacity .45s ease}
-/* Same image load behavior as Dyar: native lazy/async image over a solid placeholder, no LQ blur or fade */
+/* مساحة الصورة تفضل بلون ثابت أثناء التحميل أو عند فشل الصورة. */
 .card .art.has-photo{background:linear-gradient(135deg,#daeaf8,#c0d8f0)}
-.card .art.has-photo::before{display:none}
-.card .art.has-photo img{opacity:1;transition:none;object-fit:cover}
+#view .art img.img-error{display:none}
 .card h3{font-size:13px;line-height:1.3}
 .card .pr b,.card .pr s{line-height:1.2}
 .card .moq{font-size:11px;line-height:1.3}

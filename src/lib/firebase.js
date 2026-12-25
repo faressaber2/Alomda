@@ -19,14 +19,15 @@ export function createFirebase(env) {
     var _cc = env.readCatCache();
     if (_cc && _cc.length) {
       try {
-        env.useCatalog(_cc, "cache");
-        env.warmImgs(_cc);
+        /* init() بيرطّب نسخة الكاش قبل أول render؛ متعيدش بناء نفس الشاشة هنا. */
+        if (!env.CACHED || !env.P || !env.P.length) env.useCatalog(_cc, "cache");
+        else env.warmImgs(_cc);
       } catch (e) {}
     }
     try { window.__omdaBootCatalog = 1; } catch (e) {}
     if (!env.DB) {
       _bd = true;
-      env.setP([]);
+      if (!env.CACHED || !env.P || !env.P.length) env.setP([]);
       env.setPLOAD(false);
       env.setCACHED(true);
       try {

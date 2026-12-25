@@ -24,8 +24,9 @@ els.forEach(function(e){e.animate([{opacity:0,transform:from},{opacity:1,transfo
 /* lz */
 function lz(){var im=document.querySelectorAll("#view img");
  for(var i=0;i<im.length;i++){var x=im[i];if(x.getAttribute("data-lz"))continue;x.setAttribute("data-lz","1");
-  var done=function(){var a=this.closest?this.closest(".art, .cimg, .pv-gal, .big"):null;this.classList.add("ok");if(a)a.classList.add("ok")};
-  if(x.complete&&x.naturalWidth>0){done.call(x)}else{x.addEventListener("load",done,{once:true});x.addEventListener("error",done,{once:true})}}
+  var done=function(){var a=this.closest?this.closest(".art, .cimg, .pv-gal, .big"):null;this.classList.remove("img-error");this.classList.add("ok");if(a)a.classList.add("ok")};
+  var failed=function(){this.classList.add("img-error")};
+  if(x.complete){if(x.naturalWidth>0)done.call(x);else failed.call(x)}else{x.addEventListener("load",done,{once:true});x.addEventListener("error",failed,{once:true})}}
  hsFx()}
 /* hsFx */
 function hsFx(){var h=document.querySelector("#view .hs");if(!h)return;var b=document.querySelector("#view .hsb");
@@ -42,30 +43,9 @@ function hsFx(){var h=document.querySelector("#view .hs");if(!h)return;var b=doc
  h.__upd&&h.__upd()}
 /* tick */
 function tick(){var el=$("#cd");if(!el)return;var n=new Date(),e=new Date(n);e.setHours(23,59,59,0);var s=Math.max(0,Math.floor((e-n)/1000)),f=function(x){return String(x).padStart(2,"0")};el.textContent="ينتهي خلال "+[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(f).join(":")}
-/* preload صور الرئيسية (أول ١٢ صورة منتج) — بتتحمّل والسبلاش لسه ظاهر */
-var BOOTCAP=6000;
-function preloadHome(){
- var P=(w().P||[]),urls=[],seen={};
- try{
-  var bsl=w().bsList?w().bsList():[];
-  var list=(bsl&&bsl.length?bsl:P);
-  for(var i=0;i<list.length&&urls.length<12;i++){
-   var u="";
-   try{u=w().omdaImgUrl?w().omdaImgUrl(list[i].id,400):""}catch(e){}
-   if(!u){try{u=(list[i]&&list[i].img)||""}catch(e){}}
-   if(u&&!seen[u]){seen[u]=1;urls.push(u)}
-  }
- }catch(e){}
- if(!urls.length)return Promise.resolve();
- return Promise.all(urls.map(function(u){return new Promise(function(res){var im=new Image();im.onload=im.onerror=function(){res()};im.src=u;setTimeout(res,BOOTCAP)})}));
-}
-/* bootCheck: السبلاش يفضل لحد ما صور الرئيسية تتحمّل (بسقف ٦ ثواني) */
-function bootCheck(){if(BOOTD)return;
- var im=[].slice.call(document.querySelectorAll("#view img")).filter(function(x){return x.getBoundingClientRect().top<innerHeight*1.5}).slice(0,12);
- var dec=im.length?Promise.all(im.map(function(x){return (x.decode?x.decode():Promise.resolve()).catch(function(){})})):Promise.resolve();
- var pre=preloadHome();
- Promise.all([dec,pre]).then(bootDone,bootDone);
- setTimeout(bootDone,BOOTCAP)}
+/* إظهار الصفحة بعد جاهزية البيانات، من غير ما نستنى الصور. */
+var BOOTT = 0;
+function bootCheck(){if(BOOTD||BOOTT)return;BOOTT=setTimeout(function(){BOOTT=0;bootDone()},140)}
 /* bootDone */
 function bootDone(){if(BOOTD)return;BOOTD=true;var b=document.getElementById("boot");if(!b)return;b.classList.add("gone");setTimeout(function(){try{b.remove()}catch(e){}},420)}
 

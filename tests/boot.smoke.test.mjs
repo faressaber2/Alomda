@@ -83,6 +83,8 @@ initStore(ctx);
 // عشان الدوال تشوف نفس المتغيرات العامة اللي بيتحطّها على window.
 for (const k of Object.keys(sandbox)) { try { globalThis[k] = sandbox[k]; } catch (e) { /* خاصية للقراءة بس */ } }
 globalThis.window = globalThis;
+// كاش صالح لازم يتقري قبل أول render، ومايخليش صفحة البداية تعرض skeletons.
+store.set("omda-pc2", JSON.stringify({ at: Date.now(), pv: 7, list: [{ id: 701, n: "كابل اختبار", c: "cable", p: 120, img: "https://images.example/test.jpg", active: true }] }));
 try { mainPart.init(); console.log("✓ شغّال بدون أخطاء: parts/main.js"); }
 catch (e) { errors++; console.log("✗ parts/main.js →", e.name + ": " + e.message); }
 try { initSelect(); console.log("✓ شغّال بدون أخطاء: select.js"); } catch (e) { errors++; console.log("✗ select.js →", e.name + ": " + e.message); }
@@ -103,6 +105,7 @@ ok(check("(function(){S.cart={4:2};ME=null;save();clearState();var a=JSON.string
 ok(check("avl({s:2,m:3,t:1,lw:0})===0&&sold({s:9,m:3,t:1})===false&&count()===2&&galList({img:'a'})[0]==='a'&&bsList().length>=0&&typeof waOrder==='function'&&typeof oEditTot==='function'"), "جسور المخزون والسلة والواتساب موصّلة (avl/sold/count/galList/bsList/waOrder/oEditTot)");
 ok(check("typeof search==='function'&&typeof render==='function'&&typeof toast==='function'&&typeof loadProducts==='function'&&typeof warmImgs==='function'"), "دوال التطبيق اللي الـ hooks بتناديها موجودة (search/render/toast/loadProducts/warmImgs)");
 ok(check("typeof PFAIL==='boolean'&&Array.isArray(CATS)&&Array.isArray(P)&&typeof S==='object'"), "المتغيرات العامة (PFAIL/CATS/P/S) موجودة على window");
+ok(check("CACHED===true&&P.length===1&&P[0].id===701&&PLOAD===false"), "الكاش الصالح اتقري قبل أول رسم وبيخلي الكروت جاهزة فورًا");
 
 // تكامل: tot() الأصلية بتعدّي على كل الجسور (باكدج + كوبون + نقاط + شحن) جوه الكود الأصلي نفسه
 try {
