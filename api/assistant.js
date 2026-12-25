@@ -200,18 +200,24 @@ const CAT_WORDS = {
 
 const egp = (n) => Number(n || 0).toLocaleString('en-US') + ' ج.م';
 
+function stripAl(w) { return w.length > 3 && w.startsWith('ال') ? w.slice(2) : w; }
 function bestProduct(q, list) {
-  const qt = q.split(' ').filter((w) => w.length >= 3 || /^\d{1,3}$/.test(w));
+  const qt = q.split(' ').map(stripAl).filter((w) => w.length >= 3 || /^\d{1,3}$/.test(w));
   let best = null;
   let bestScore = 0;
   for (const p of list) {
-    const name = AR_NORM(p.name);
+    const name = AR_NORM(p.name).split(' ').map(stripAl).join(' ');
+    const nameNums = (name.match(/\d+/g) || []);
     let score = 0;
     for (const w of qt) {
+      if (/^\d{1,3}$/.test(w)) {
+        // رقم لازم يطابق رقم كامل في الاسم — «100» مش جزء من «10000»
+        if (nameNums.includes(w)) score += 3;
+        else if (name.includes(w) && !nameNums.some((n) => n.length > w.length && n.includes(w))) score += 1;
+        continue;
+      }
       if (!name.includes(w)) continue;
-      if (/^\d{1,3}$/.test(w)) score += 3;      // رقم في الاسم (٦٥ وات، ٣ متر) بيفرّق كتير
-      else if (w.length >= 5) score += 2;
-      else score += 1;
+      score += w.length >= 5 ? 2 : 1;
     }
     if (score > bestScore) { bestScore = score; best = p; }
   }
@@ -219,6 +225,7 @@ function bestProduct(q, list) {
 }
 
 function catOf(q) {
+  if (/(شحن سريع|للشحن السريع|الشحن السريع|بيشحن|شاحن|شواحن)/.test(q) && !/(الشحن بكام|سعر الشحن|تكلفه الشحن|توصيل|بتوصلوا)/.test(q)) return 'charge';
   for (const [code, words] of Object.entries(CAT_WORDS)) {
     if (words.some((w) => q.includes(AR_NORM(w)))) return code;
   }
@@ -235,13 +242,43 @@ function localAnswer(message, products, store) {
   const minOrder = Number(st.minOrder);
   const hasStore = Number.isFinite(ship) || Number.isFinite(freeShip) || Number.isFinite(minOrder);
 
-  const wantsShip = /(شحن|توصيل|مجاني)/.test(q);
-  const wantsMin = /(اقل|حد ادني)/.test(q);
+  /* شحن فعلي (توصيل/تكلفة) — مش «شحن سريع» ولا «بيشحن» ولا «الشاحن» */
+  const shipQ = /(الشحن بكام|سعر الشحن|تكلفه الشحن|الشحن كام|الشحن مجاني|شحن مجاني|التوصيل|توصيل|بتوصلوا|بتشحنوا لل|الشحن لكام|الشحن لمطروح|الشحن لاسكندرية)/.test(q)
+    && !/(شاحن|بيشحن|شحن سريع|سريع الشحن|شحن سريع)/.test(q);
+  const wantsShip = shipQ;
+  const wantsMin = /(اقل طلب|اقل قيمه|اقل اوردر|حد ادني|الحد الادني|اقل كميه للطلب)/.test(q);
   const wantsPrice = /(بكام|بكم|سعر|كام)/.test(q);
   const wantsStock = /(متوفر|موجود|متاح|مخزون|الكميه|عندكم|فيه|بتبيعوا|بتشتغلوا|في عندكم)/.test(q);
-  const wantsCheap = /(ارخص|اقل سعر|اوفر)/.test(q);
-  const wantsPolicy = /(ضمان|استرجاع|ارجاع|استبدال)/.test(q);
+  const wantsCheap = /(ارخص|اقل سعر|اقل شاحن|اقل كابل|اقل اسكرين|اوفر|رخيص)/.test(q);
+  const wantsPolicy = /(ضمان|استرجاع|ارجاع|ارجع|استبدال|استبدل|مرتجع)/.test(q);
   const cat = catOf(q);
+
+  /* ==== تحيات وشكر وأسئلة عامة: تترد محليًا (كانت بتروح للموديل وترجع فاضية لما المزوّد يقع) ==== */
+  const greetIn = /^(السلام عليكم|سلام عليكم|سلام|اهلا|اهلاً|هاي|هلا|صباح الخير|صباح النور|مساء الخير|ازيك|اخبارك|عامل ايه|منور)/.test(q);
+  const thanksIn = /(شكرا|شكراً|تسلم|تسلم ايدك|ميرسي|thanks|thank you)/.test(q);
+  const byeIn = /^(باي|سلام|مع السلامه|الى اللقاء|تمام شكرا|ماشي|اوك|ok)$/.test(q) || (thanksIn && q.split(' ').length <= 3);
+  if (greetIn && q.split(' ').length <= 6) {
+    return { reply: 'أهلاً بيك في العمدة ستور 👋 بنبيع إكسسوارات المحمول بالجملة — اسألني عن سعر أي صنف، أقل كمية، الشحن، أو المتاح في المخزن.', products: [], handoff: '' };
+  }
+  if (thanksIn || byeIn) {
+    return { reply: 'العفو 🙏 تحت أمرك في أي وقت — لو عايز تسأل عن صنف تاني أنا هنا.', products: [], handoff: '' };
+  }
+  /* أسئلة عن المتجر نفسه (مكان/مواعيد/رقم) — بياناتها مش عندي */
+  if (/(فين المحل|مكانكم|عنوانكم|فرعكم|مواعيد|بتفتحوا|بتقفلوا|رقم الواتس|رقمكم|تليفونكم)/.test(q)) {
+    return { reply: 'مكان المحل ومواعيد العمل والرقم عند خدمة العملاء — أقدر أحوّلك لهم على واتساب ويردوا عليك بالتفاصيل.', products: [], handoff: 'سؤال عن مكان أو مواعيد المحل' };
+  }
+  /* موبايلات/تصليح: إحنا إكسسوارات بس */
+  if (/(موبايلات|تليفونات|ايفون|iphone|سامسونج جالاكسي|بتصلحوا|تصليح|صيانه)/.test(q) && !cat) {
+    return { reply: 'إحنا بنبيع إكسسوارات المحمول بالجملة (شواحن، كابلات، اسكرينات، جرابات) — مفيش موبايلات ولا صيانة. لو بتدور على إكسسوار لموبايلك قوللي نوعه وأنا أرشحلك.', products: [], handoff: '' };
+  }
+  /* الدفع */
+  if (/(الدفع|بدفع|فيزا|كاش|فودافون كاش|انستاباي|محفظه|دفع عند الاستلام)/.test(q)) {
+    return { reply: 'الدفع بيتم عند التسليم أو بتحويل على المحفظة — التفاصيل النهائية وطريقة الدفع المناسبة لطلبك خدمة العملاء تأكدهالك على واتساب.', products: [], handoff: 'سؤال عن طريقة الدفع' };
+  }
+  /* «بكام» لوحدها أو سؤال مبهم */
+  if (/^(بكام|بكم|كام|سعر|الاسعار|اسعار|عندكم ايه|ايه عندكم|فيه ايه)$/.test(q)) {
+    return { reply: 'تحب تعرف سعر أنهي صنف؟ اكتبلي اسمه (مثال: شاحن 25 وات، كابل تايب سي، اسكرين) وأنا أقولك السعر وأقل كمية والمتاح.', products: [], handoff: '' };
+  }
   // أسئلة «إزاي أطلب» متكررة وثابتة — بنرد عليها من غير موديل
   if (/(ازاي اشتري|ازاي اطلب|طريقه الطلب|اطلب ازاي|بتوصلوا ازاي)/.test(q)) {
     return {
@@ -254,7 +291,7 @@ function localAnswer(message, products, store) {
     };
   }
   // أسئلة المقارنة والاختيار محتاجة موديل — منسيبش المسار المحلي يرد عليها بصنف واحد
-  if (/(الفرق بين|الفرق ايه|مقارنه|افضل من|احسن من|ولا |و لا |تنصحني|اقترح|رشح|ايه الافضل)/.test(q)) return null;
+  if (/(الفرق بين|الفرق ايه|مقارنه|افضل من|احسن من|ايه الافضل)/.test(q)) return null;
 
   // سياسات مفيش بياناتها → تحويل مباشر من غير موديل
   if (wantsPolicy) {
@@ -266,7 +303,7 @@ function localAnswer(message, products, store) {
   }
 
   // الشحن / أقل قيمة طلب
-  if (hasStore && (wantsShip || (wantsMin && !wantsPrice))) {
+  if (hasStore && (wantsMin || wantsShip)) {
     const bits = [];
     if (Number.isFinite(ship)) bits.push('الشحن ' + egp(ship));
     if (Number.isFinite(freeShip)) bits.push('مجاني على الطلبات من ' + egp(freeShip));
@@ -277,7 +314,7 @@ function localAnswer(message, products, store) {
   if (!list.length) return null;
 
   // «أرخص» + قسم = أرخص صنف في القسم ده بالتحديد
-  if (wantsCheap && cat) {
+  if (wantsCheap && cat) {   /* أرخص صنف في القسم */
     const inC = list.filter((x) => x.category === cat);
     if (inC.length) {
       const c3 = inC.slice().sort((a, b) => (+a.price || 0) - (+b.price || 0))[0];
@@ -314,6 +351,26 @@ function localAnswer(message, products, store) {
     }
   }
 
+  /* أسئلة الترشيح: نحتاج نعرف الاستخدام — تحويل مباشر */
+  if (/(تنصحني|ترشحلي|اقترح|ايه الافضل|اختار ايه)/.test(q)) {
+    return { reply: 'قوللي استخدامك بالظبط (مثلاً: شحن سريع لموبايل سامسونج، أو كابل طويل للعربية) وأنا أرشحلك الأنسب من المتاح. ولو محتاج مساعدة أسرع، خدمة العملاء على واتساب جاهزة.', products: [], handoff: 'طلب ترشيح منتج' };
+  }
+  /* مدة التوصيل: مش عندي بياناتها */
+  if (/(الشحن بياخد|التوصيل بياخد|كام يوم|امتى يوصل|مدة التوصيل)/.test(q)) {
+    return { reply: 'مدة التوصيل بتختلف حسب المنطقة — خدمة العملاء تأكدلك الميعاد المتوقع لطلبك على واتساب.', products: [], handoff: 'سؤال عن مدة التوصيل' };
+  }
+  /* خصم الجملة: من شرائح الخصم في بيانات المتجر */
+  if (/(خصم|خصومات|تخفيض|عرض|عروض)/.test(q) && Array.isArray(st.disc) && st.disc.length) {
+    const bits = st.disc.map((d) => `من ${egp(d.min)} خصم ${d.pct}%`).join('، ');
+    return { reply: 'خصم الجملة عندنا: ' + bits + '. الخصم بيتحسب تلقائي في السلة.', products: [], handoff: '' };
+  }
+  /* رسالة قصيرة مبهمة: نوضّح بدل ما نسيبها للموديل */
+  if (q.split(' ').length <= 3) {
+    return {
+      reply: 'مش متأكد فهمت قصدك 🤔 أقدر أساعدك في: سعر أي صنف، أقل كمية، الشحن، المتاح في المخزن، أو طريقة الطلب. اكتبلي اسم الصنف أو اختار من اللي تحت.',
+      products: [], handoff: '',
+    };
+  }
   return null;
 }
 

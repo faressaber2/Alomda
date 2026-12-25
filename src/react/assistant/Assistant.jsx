@@ -281,7 +281,10 @@ export default function Assistant({ host, opts }) {
         } catch (e) {}
       }, 0);
     };
-    fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+    /* مهلة ٢٥ ثانية: لو السيرفر اتأخر أو الشبكة قطعت منسيبش العميل معلّق */
+    const AC = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const TO = AC ? setTimeout(() => { try { AC.abort(); } catch (e) {} }, 25000) : 0;
+    fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AC ? AC.signal : undefined })
       .then((res) => res.json().then((j) => ({ ok: res.ok, status: res.status, json: j })))
       .then((res) => {
         if (my !== r.sess) return;
@@ -333,7 +336,7 @@ export default function Assistant({ host, opts }) {
         remove(typing);
         add({ k: "error" });
       })
-      .then(done);
+      .then(() => { clearTimeout(TO); done(); });
   }
 
   // أزرار الأسئلة بتتولّد من أقسام الكتالوج الفعلي (مش قايمة ثابتة)
