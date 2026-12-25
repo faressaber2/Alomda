@@ -34,8 +34,10 @@ function lz(){var im=document.querySelectorAll("#view img");
    حركة المؤشر نفسها بقت CSS scroll-driven (animation-timeline) — على الكومبوزيتور من غير JS. */
 function hsFx(){var h=document.querySelector("#view .hs");if(!h)return;var b=document.querySelector("#view .hsb");
  var upd=function(){if(!b||!b.firstElementChild)return;var m=h.scrollWidth-h.clientWidth;
-  if(m<=4){b.style.display="none";return}b.style.display="block";
-  var w=Math.max(16,Math.round(100*h.clientWidth/Math.max(1,h.scrollWidth)));
+  var show=m>4, w=Math.max(16,Math.round(100*h.clientWidth/Math.max(1,h.scrollWidth)));
+  if(h.__sh===show&&h.__w===w)return;
+  h.__sh=show;h.__w=w;
+  if(!show){b.style.display="none";return}b.style.display="block";
   b.style.setProperty("--hsw",w+"%");b.firstElementChild.style.width=w+"%"};
  if(!h.__fx){h.__fx=1;
   /* سحب بالماوس على الديسكتوب بس (لمس الموبايل سكرول أصلي) — مفيش أي كتابة style أثناء السكرول */
@@ -45,6 +47,10 @@ function hsFx(){var h=document.querySelector("#view .hs");if(!h)return;var b=doc
    var up=function(){h.removeEventListener("pointermove",mv);h.removeEventListener("pointerup",up)};
    h.addEventListener("pointermove",mv);h.addEventListener("pointerup",up)});
   var rt=0;addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(upd,250)});
+  /* إعادة حساب المقاس لما الشريط نفسه يتغيّر حجمه (من غير أي مستمع سكرول) */
+  try{if(window.ResizeObserver){var ro=new ResizeObserver(function(){upd()});ro.observe(h)}}catch(e){}
+  /* وأول ما الصفحة تخلص تحميل، وكمان مرة متأخرة — عشان لو الكروت اتأخرت */
+  addEventListener("load",upd,{once:true});setTimeout(upd,900);setTimeout(upd,2500);
   h.__upd=upd}
  h.__upd&&h.__upd()}
 /* tick */
