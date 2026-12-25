@@ -148,8 +148,26 @@ export default function Assistant({ host, opts }) {
   const remove = (id) => setItems((prev) => prev.filter((x) => x.id !== id));
   const addMsg = (kind, text) => add({ k: "msg", kind, text, time: nowTime() });
 
+  /* المحادثة بتفضل ملزوقة في الآخر: لما تيجي رسالة أو كروت جديدة، ولما شريط الاقتراحات
+     يكبر/يصغر أو الصور تتحمّل ويتغير ارتفاع المحتوى، منسيبش الكروت مقصوصة تحت */
+  const stickBottom = () => {
+    const b = bodyRef.current;
+    if (b && R.current.pin !== false) b.scrollTop = b.scrollHeight;
+  };
   useLayoutEffect(() => {
-    if (bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
+    R.current.pin = true;
+    stickBottom();
+    const t = [60, 240, 600].map((ms) => setTimeout(stickBottom, ms));
+    return () => t.forEach(clearTimeout);
+  }, [items]);
+
+  useEffect(() => {
+    const b = bodyRef.current;
+    if (!b || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => stickBottom());
+    ro.observe(b);
+    for (const el of Array.from(b.children)) ro.observe(el);
+    return () => ro.disconnect();
   }, [items]);
 
   // ألوان الواجهة بتتقرا من متغيرات التطبيق نفسه، فالمساعد بيمشي مع الثيم
@@ -454,7 +472,16 @@ export default function Assistant({ host, opts }) {
             ×
           </button>
         </div>
-        <div className="body" role="log" aria-live="polite" ref={bodyRef}>
+        <div
+          className="body"
+          role="log"
+          aria-live="polite"
+          ref={bodyRef}
+          onScroll={() => {
+            const b = bodyRef.current;
+            if (b) R.current.pin = b.scrollHeight - b.scrollTop - b.clientHeight < 90;
+          }}
+        >
           {items.map((it) => (
             <Item key={it.id} it={it} whatsapp={whatsapp} getProducts={getProducts} />
           ))}
