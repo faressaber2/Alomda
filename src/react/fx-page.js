@@ -32,7 +32,7 @@ function lz(){var im=document.querySelectorAll("#view img");
    المقاس بيتحسب مرة واحدة بعد الرسم (وعند تغيّر مقاس الشاشة بس)، ومفيش أي مستمع سكرول،
    ولا كتابة style، ولا class toggle أثناء السكرول الأفقي أو الرأسي.
    حركة المؤشر نفسها بقت CSS scroll-driven (animation-timeline) — على الكومبوزيتور من غير JS. */
-function hsFx(){var h=document.querySelector("#view .hs");if(!h)return;var b=document.querySelector("#view .hsb");
+function hsFx(){var h=document.querySelector("#view .hs");if(!h)return;var b=document.querySelector("#view .hsbar");
  var upd=function(){if(!b||!b.firstElementChild)return;var m=h.scrollWidth-h.clientWidth;
   var show=m>4, w=Math.max(16,Math.round(100*h.clientWidth/Math.max(1,h.scrollWidth)));
   if(h.__sh===show&&h.__w===w)return;
