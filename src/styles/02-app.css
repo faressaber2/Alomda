@@ -41,8 +41,8 @@ h1,h2,h3,p{margin:0}
 .sec h2{font-size:18px}
 .sec span{color:var(--mut);font-size:13px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:var(--surf);border:1px solid var(--ln);border-radius:20px;padding:10px;position:relative;display:flex;flex-direction:column;gap:6px}
-.art{aspect-ratio:1;border-radius:14px;display:grid;place-items:center;font-size:54px;background:linear-gradient(145deg,hsl(var(--h) 90% var(--art)),hsl(calc(var(--h) + 30) 85% var(--art2)));cursor:pointer}
+.card{background:var(--surf);border:1px solid var(--ln);border-radius:20px;padding:8px;position:relative;display:flex;flex-direction:column;gap:3px}
+.art{aspect-ratio:4/5;border-radius:14px;display:grid;place-items:center;font-size:54px;background:linear-gradient(145deg,hsl(var(--h) 90% var(--art)),hsl(calc(var(--h) + 30) 85% var(--art2)));cursor:pointer}
 .card h3{font-size:14px;font-weight:500;line-height:1.4;min-height:0;cursor:pointer}
 .pr{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
 .pr b{font-size:15px}
