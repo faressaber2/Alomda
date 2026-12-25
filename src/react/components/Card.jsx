@@ -26,7 +26,7 @@ export default function Card({ p }) {
       </button>
       {off ? <span className="off">{"−" + num(off) + "٪"}</span> : null}
       <div className={"art" + (img ? " has-photo" : "")} style={style} data-open={p.id}>
-        {img ? <img src={img} alt={p.n} loading="lazy" decoding="async" /> : null}
+        {img ? <img src={img} alt={p.n} loading="eager" decoding="async" /> : null}
       </div>
       <h3 data-open={p.id}>{p.n}</h3>
       <div className="pr">

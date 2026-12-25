@@ -1,36 +1,11 @@
-/* العمدة — Service Worker (تحديث تلقائي) */
-const VER = 'omda-v268';           // غيّر الرقم لو عدّلت ملفات الأيقونات أو الـ manifest 
+/* العمدة — Service Worker (تحديث تلقائي + ممنوع يخدم ملف قديم) */
+const VER = 'omda-v269';           // غيّر الرقم مع أي تعديل في ملفات public
 const SHELL = 'shell-' + VER;
 const RUNTIME = 'rt-' + VER;
 const IMGC = 'img-' + VER;   // صور المنتجات: كاش دائم (cache-first)
 const PRECACHE = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
   './apple-touch-icon.png', './favicon-32.png', './admin.js', './offers-screens.js',
   './screens-data.js', './screens-extra.js', './screens-parse.js', './OneSignalSDKWorker.js'];
-/* كل ملفات الموقع: نقرا index.html ونستخرج الـassets والـCSS والخطوط، ونضيف ملفات public الثابتة */
-async function precacheAll() {
-  const c = await caches.open(SHELL);
-  const urls = new Set(PRECACHE.concat(['./', './index.html']));
-  try {
-    const html = await (await fetch('./index.html', { cache: 'no-store' })).text();
-    const re = /(?:src|href)="([^"]+)"/g; let m;
-    while ((m = re.exec(html))) {
-      const u = m[1];
-      if (!u || /^https?:\/\//i.test(u) || u.startsWith('data:') || u.startsWith('#')) continue;
-      urls.add(u.startsWith('/') ? '.' + u : './' + u.replace(/^\.\//, ''));
-    }
-  } catch (e) {}
-  let ok = 0, bytes = 0;
-  for (const u of urls) {
-    try {
-      if (await c.match(u)) { ok++; continue; }
-      const r = await fetch(u, { cache: 'reload' });
-      if (r && r.ok) { const b = await r.clone().blob(); bytes += b.size; await c.put(u, r); ok++; }
-    } catch (e) {}
-  }
-  const total = await caches.open(IMGC);
-  const imgs = (await total.keys()).length;
-  return { assets: ok, bytes, images: imgs };
-}
 const INDEX = './index.html';
 const HASH_KEY = './__index-hash';
 
@@ -64,22 +39,43 @@ async function checkUpdate() {
   } catch (e) { /* مفيش نت */ }
 }
 
+/* تخزين الشل: كل ملف لوحده — أي ملف فاشل مش بيوقف تنصيب الـ SW (ده كان بيخلّي النسخة القديمة عالقة) */
+async function precacheAll() {
+  const c = await caches.open(SHELL);
+  const urls = new Set(PRECACHE.concat(['./', INDEX]));
+  try {
+    const html = await (await fetch(INDEX, { cache: 'no-store' })).text();
+    const re = /(?:src|href)="([^"]+)"/g; let m;
+    while ((m = re.exec(html))) {
+      const u = m[1];
+      if (!u || /^https?:\/\//i.test(u) || u.startsWith('data:') || u.startsWith('#')) continue;
+      urls.add(u.startsWith('/') ? '.' + u : './' + u.replace(/^\.\//, ''));
+    }
+  } catch (e) {}
+  let ok = 0, bytes = 0;
+  for (const u of urls) {
+    try {
+      const r = await fetch(u, { cache: 'no-store' });
+      if (r && r.ok) { const b = await r.clone().blob(); bytes += b.size; await c.put(u, r); ok++; }
+    } catch (e) {}
+  }
+  let images = 0;
+  try { images = (await caches.open(IMGC).then(x => x.keys())).length; } catch (e) {}
+  return { assets: ok, bytes, images };
+}
+
 self.addEventListener('install', e => {
-  e.waitUntil((async () => {
-    const c = await caches.open(SHELL);
-    await c.addAll(PRECACHE);
-    try { const r = await fetch(INDEX, { cache: 'no-store' }); if (r.ok) await storeIndex(r); } catch (err) {}
-    self.skipWaiting();
-    self.__precacheP = precacheAll().catch(() => null);   /* بعد أول رسم، مش بيأخّر التنصيب */
-  })());
+  // الأول: النسخة الجديدة تاخد السيطرة فورًا، من غير ما تستنى المستخدم يقفل كل الصفحات
+  self.skipWaiting();
+  e.waitUntil(precacheAll().catch(() => null));
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(k => ![SHELL, RUNTIME, IMGC].includes(k)).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => ![SHELL, RUNTIME, IMGC].includes(k)).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 
 // تسخين الصور: كل صور المنتجات تتخزّن بعد أول زيارة، فمفيش تحميل تاني ليها
@@ -97,12 +93,17 @@ async function warm(urls) {
 }
 
 self.addEventListener('message', e => {
-  if (e.data && e.data.type === 'CHECK') e.waitUntil(checkUpdate());
-  if (e.data && e.data.type === 'PRECACHE_ALL') e.waitUntil(precacheAll());
-  if (e.data && e.data.type === 'WARM' && Array.isArray(e.data.urls)) e.waitUntil(warm(e.data.urls));
+  if (!e.data) return;
+  if (e.data.type === 'CHECK') e.waitUntil(checkUpdate());
+  if (e.data.type === 'PRECACHE_ALL') e.waitUntil(precacheAll());
+  if (e.data.type === 'WARM' && Array.isArray(e.data.urls)) e.waitUntil(warm(e.data.urls));
+  if (e.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 const STATIC_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com', 'res.cloudinary.com', 'images.unsplash.com'];
+
+/* ملف اسمه فيه بصمة (assets/index-abc123.js): لو في الكاش يبقى هو الصح للأبد */
+const HASHED = /\/assets\/.+-[A-Za-z0-9_-]{6,}\.(?:js|css|woff2?|ttf|otf|png|svg|jpe?g|webp|avif)$/i;
 
 self.addEventListener('fetch', e => {
   const req = e.request;
@@ -110,28 +111,46 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.pathname === '/api/version') return;   /* بصمة النسخة: شبكة دايمًا */
 
-  // الصفحة: الشبكة أولاً، ولو مفيش نت تفتح آخر نسخة محفوظة
+  // 1) الصفحة: الشبكة أولاً (من غير كاش HTTP)، ولو مفيش نت تفتح آخر نسخة محفوظة
   if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req)
-        .then(res => { if (res.ok) e.waitUntil(storeIndex(res.clone()).catch(() => {})); return res; })
-        .catch(() => caches.match(INDEX))
-    );
+    e.respondWith((async () => {
+      try {
+        const res = await fetch(req, { cache: 'no-store' });
+        if (res && res.ok) { e.waitUntil(storeIndex(res.clone()).catch(() => {})); return res; }
+        throw new Error('bad');
+      } catch (err) {
+        return (await caches.match(INDEX)) || (await caches.match('./')) || Response.error();
+      }
+    })());
     return;
   }
 
-  // ملفات التطبيق: من الكاش فوراً وتتحدث في الخلفية
+  // 2) ملفات التطبيق من نفس الأصل
   if (url.origin === location.origin) {
-    e.respondWith(
-      caches.open(SHELL).then(cache => cache.match(req).then(hit => {
-        const net = fetch(req).then(res => { if (res.ok) cache.put(req, res.clone()); return res; }).catch(() => hit);
-        return hit || net;
-      }))
-    );
+    // ملفات الـbuild (اسمها فيه بصمة): من الكاش — اسمها بيتغيّر مع كل build فمفيش خطر قديم
+    if (HASHED.test(url.pathname)) {
+      e.respondWith(
+        caches.open(SHELL).then(cache => cache.match(req).then(hit => hit || fetch(req).then(res => {
+          if (res && res.ok) cache.put(req, res.clone());
+          return res;
+        })))
+      );
+      return;
+    }
+    // ملفات ثابتة الاسم (screens-data.js، admin.js، sw.js…): الشبكة الأول دايمًا، والكاش وقت انقطاع النت بس
+    e.respondWith((async () => {
+      try {
+        const res = await fetch(req, { cache: 'no-cache' });
+        if (res && res.ok) { const cache = await caches.open(SHELL); cache.put(req, res.clone()); }
+        return res;
+      } catch (err) {
+        return (await caches.match(req)) || Response.error();
+      }
+    })());
     return;
   }
 
-  // الصور والخطوط: من الكاش فورًا ولو مش موجودة تتحمّل مرة واحدة وتتحفظ
+  // 3) الصور والخطوط: من الكاش فورًا ولو مش موجودة تتحمّل مرة واحدة وتتحفظ
   if (STATIC_HOSTS.includes(url.hostname) || /\.(png|jpe?g|webp|avif|gif|svg|woff2?)$/i.test(url.pathname)) {
     e.respondWith(
       caches.open(IMGC).then(cache => cache.match(req).then(hit => {
@@ -146,9 +165,3 @@ self.addEventListener('fetch', e => {
   }
   // Firebase Auth / Firestore وغيرها: بدون كاش
 });
-
-/* deploy retry: omda-v250 */
-
-/* deploy retry: omda-v253 */
-
-// retrigger 2026-12-16T07:07:31Z

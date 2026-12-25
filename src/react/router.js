@@ -36,7 +36,7 @@ var j=i>0?t.lastIndexOf(k,i-1):-1,closing=over(old)&&!over(s);
 /* قفل نافذة أو رجوع من جوه التطبيق: نرجع في التاريخ بدل ما نزوّد خطوة */
 if(j>-1&&(j===i-1||closing||(j===0&&k==="home"))){wait=setTimeout(function(){wait=0},1000);history.go(j-i);return}
 if(closing||(old.u&&!s.u)){t[i]=k;put("replaceState",s,i,t);return}
-old.y=Y;put("replaceState",old,i,t);put("pushState",s,i+1,t.concat(k))}
+old.y=(typeof scrollY==="number"?scrollY:0);put("replaceState",old,i,t);put("pushState",s,i+1,t.concat(k))}
 /* رسم الشاشة المحفوظة */
 function apply(t){
 if(Q("#sheet.show"))window.closeSheet();
@@ -65,7 +65,7 @@ var now=read();if(!now)return;
 /* لو الرجوع اترفض (مثلاً تعديلات مخزون لسه ما اتحفظتش) نفضل مكاننا */
 if(back&&key(now)===k){put("pushState",cur,n.i+1,n.t.slice(0,n.i+1).concat(k));return}
 now.y=n.s.y;put("replaceState",now,n.i,n.t.slice(0,n.i).concat(key(now)))});
-addEventListener("scroll",function(){Y=scrollY},{passive:true});
+/* مفيش مستمع سكرول: بنقرا scrollY وقت الحفظ بس */
 new MutationObserver(sync).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});
 sync();
 

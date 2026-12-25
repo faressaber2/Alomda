@@ -1776,7 +1776,7 @@ function init() {
         if (_cc) u = _cc[3] || CIMG[_cc[0]] || "";
       } catch (e) {}
     }
-    return u ? '<img src="' + esc(u) + '" alt="' + esc(p.n) + '" loading="lazy" decoding="async">' : "";
+    return u ? '<img src="' + esc(u) + '" alt="' + esc(p.n) + '" loading="eager" decoding="async">' : "";
   };
   window.picFull = function (p) {
     var u = p.img || (PH[p.id] ? "https://images.unsplash.com/photo-" + PH[p.id] + "?auto=format&fit=max&w=1200&h=1200&q=88" : "");

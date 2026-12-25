@@ -189,7 +189,7 @@ function Cart0() {
         return (
           <div className="row" key={id}>
             <div className="th" style={{ "--h": String(p.h) }}>
-              {img ? <img src={img} alt={p.n} loading="lazy" decoding="async" /> : null}
+              {img ? <img src={img} alt={p.n} loading="eager" decoding="async" /> : null}
             </div>
             <div className="inf">
               <h3>{p.n}</h3>

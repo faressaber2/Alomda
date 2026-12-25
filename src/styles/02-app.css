@@ -388,10 +388,16 @@ body.authing #app{padding:0 18px}
 .hcats button i{font-style:normal;font-size:27px;line-height:1}
 .hcats button:active{transform:scale(.95)}
 .inf1{margin:10px 2px 18px;font-size:12px;color:var(--mut);text-align:center}
-.hs{display:flex;gap:12px;overflow-x:auto;margin:0 -16px 20px;padding:2px 18px 10px;scroll-snap-type:x mandatory;scroll-padding-inline:18px;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;overscroll-behavior-x:contain;cursor:grab;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100)}
+.hs{display:flex;gap:12px;overflow-x:auto;margin:0 -16px 20px;padding:2px 18px 10px;scroll-snap-type:x mandatory;scroll-padding-inline:18px;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;overscroll-behavior-x:contain;cursor:grab;contain:content;scroll-timeline-name:--hsx;scroll-timeline-axis:x}
 .hs:active{cursor:grabbing}
 .hsbar{display:none;width:104px;height:4px;border-radius:99px;margin:-8px auto 18px;overflow:hidden;background:color-mix(in srgb,var(--ink) 12%,transparent)}
-.hsbar i{display:block;height:100%;width:30%;border-radius:99px;background:var(--ac);transition:margin-inline-start .15s ease,width .15s ease}
+.hsbar i{display:block;height:100%;width:30%;border-radius:99px;background:var(--ac);transition:none}
+/* مؤشر الشريط بيتحرك من الكومبوزيتور (CSS scroll timeline) — صفر JS وصفر رسم أثناء السكرول */
+#hs{timeline-scope:--hsx}
+@supports (animation-timeline:scroll()){
+ .hsbar i{animation:hsprog linear both;animation-timeline:--hsx}
+ @keyframes hsprog{from{margin-inline-start:0%}to{margin-inline-start:calc(100% - var(--hsw,30%))}}
+}
 .hs::-webkit-scrollbar{display:none}
 .hs .card{flex:none;width:162px;scroll-snap-align:start;scroll-snap-stop:always}
 .mk{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 6px}

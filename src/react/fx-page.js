@@ -28,18 +28,24 @@ function lz(){var im=document.querySelectorAll("#view img");
   var failed=function(){this.classList.add("img-error")};
   if(x.complete){if(x.naturalWidth>0)done.call(x);else failed.call(x)}else{x.addEventListener("load",done,{once:true});x.addEventListener("error",failed,{once:true})}}
  hsFx()}
-/* hsFx */
+/* hsFx — شريط الأكثر مبيعًا: صفر شغل وقت السكرول.
+   المقاس بيتحسب مرة واحدة بعد الرسم (وعند تغيّر مقاس الشاشة بس)، ومفيش أي مستمع سكرول،
+   ولا كتابة style، ولا class toggle أثناء السكرول الأفقي أو الرأسي.
+   حركة المؤشر نفسها بقت CSS scroll-driven (animation-timeline) — على الكومبوزيتور من غير JS. */
 function hsFx(){var h=document.querySelector("#view .hs");if(!h)return;var b=document.querySelector("#view .hsb");
+ var upd=function(){if(!b||!b.firstElementChild)return;var m=h.scrollWidth-h.clientWidth;
+  if(m<=4){b.style.display="none";return}b.style.display="block";
+  var w=Math.max(16,Math.round(100*h.clientWidth/Math.max(1,h.scrollWidth)));
+  b.style.setProperty("--hsw",w+"%");b.firstElementChild.style.width=w+"%"};
  if(!h.__fx){h.__fx=1;
-  var upd=function(){if(!b)return;var m=h.scrollWidth-h.clientWidth;if(m<=4){b.style.display="none";return}b.style.display="block";
-   var w=Math.max(16,Math.round(100*h.clientWidth/h.scrollWidth)),pos=m?h.scrollLeft/m:0;b.firstElementChild.style.width=w+"%";b.firstElementChild.style.marginInlineStart=(pos*(100-w))+"%"};
-  h.addEventListener("scroll",upd,{passive:true});
+  /* سحب بالماوس على الديسكتوب بس (لمس الموبايل سكرول أصلي) — مفيش أي كتابة style أثناء السكرول */
   h.addEventListener("pointerdown",function(e){if(e.pointerType!=="mouse")return;var sx=e.clientX,sl=h.scrollLeft;
-   try{h.setPointerCapture(e.pointerId)}catch(x){}h.style.scrollSnapType="none";h.style.scrollBehavior="auto";
+   try{h.setPointerCapture(e.pointerId)}catch(x){}
    var mv=function(ev){h.scrollLeft=sl-(ev.clientX-sx)};
-   var up=function(){h.removeEventListener("pointermove",mv);h.removeEventListener("pointerup",up);h.style.scrollSnapType="";h.style.scrollBehavior="";upd()};
+   var up=function(){h.removeEventListener("pointermove",mv);h.removeEventListener("pointerup",up)};
    h.addEventListener("pointermove",mv);h.addEventListener("pointerup",up)});
-  addEventListener("resize",upd);h.__upd=upd}
+  var rt=0;addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(upd,250)});
+  h.__upd=upd}
  h.__upd&&h.__upd()}
 /* tick */
 function tick(){var el=$("#cd");if(!el)return;var n=new Date(),e=new Date(n);e.setHours(23,59,59,0);var s=Math.max(0,Math.floor((e-n)/1000)),f=function(x){return String(x).padStart(2,"0")};el.textContent="ينتهي خلال "+[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(f).join(":")}

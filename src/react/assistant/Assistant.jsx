@@ -166,6 +166,7 @@ export default function Assistant({ host, opts }) {
   const [, setChipsTick] = useState(0);
   const R = useRef({ history: [], started: false, sess: 0, open: false, busy: false, id: 0 });
   const bodyRef = useRef(null);
+  const pinT = useRef(0);   // مؤقت قراءة موضع السكرول — بعد ما السكرول يهدى، مش أثناءه
   const inputRef = useRef(null);
   const panelOpen = useRef(false);
 
@@ -507,8 +508,12 @@ export default function Assistant({ host, opts }) {
           aria-live="polite"
           ref={bodyRef}
           onScroll={() => {
-            const b = bodyRef.current;
-            if (b) R.current.pin = b.scrollHeight - b.scrollTop - b.clientHeight < 90;
+            /* صفر قراءة layout أثناء السكرول: بنقرا مرة واحدة بعد ما السكرول يهدى */
+            clearTimeout(pinT.current);
+            pinT.current = setTimeout(() => {
+              const b = bodyRef.current;
+              if (b) R.current.pin = b.scrollHeight - b.scrollTop - b.clientHeight < 90;
+            }, 140);
           }}
         >
           {items.map((it) => (
